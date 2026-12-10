@@ -12,98 +12,99 @@ def shot(t, clip, ino=0.0, motion="push", **kw): S.append(dict(t=t, clip=clip, i
 # ---- Title / intro: rain, harmonium (no vocals until 22.9s)
 shot(0.0,   20311, 3.0, "push", trans=("k", 2.0))                 # rain on glass
 shot(8.6,   9595,  3.0, "still", speed=0.8, trans=("x", 2.0))     # mosque above the mist - title is written here
-# ---- Intro vocal
+# ---- Intro vocal: nobody walks with you
 shot(ls(0,0.25), 35426, 2.0, "push", trans=("x", 1.8))            # ആരും കൂടെ വരില്ല - a lone figure at dusk
-shot(ls(1,0.25), "pirmard", 0, "push", fx=0.50, fy=0.52, fy1=0.64, trans=("x", 1.4))   # ആരും കൂടെ നിൽക്കില്ല - an old man prays alone
+shot(ls(1,0.25), "pirmard", 0, "push", fx=0.50, fy=0.52, fy1=0.64, trans=("x", 1.4))   # ആരും കൂടെ നിൽക്കില്ല - one man prays alone in a vast empty courtyard
 shot(ls(2,0.25), "baqi_walk", 0, "push", fx=0.5, fy=0.62, trans=("x", 1.6))            # മണ്ണിലേക്ക് മടങ്ങുന്ന വഴിയിൽ - the road to al-Baqi'
-shot(ls(3,0.25), 33968, 0.0, "push", trans=("x", 1.4))            # നീയും ഒറ്റക്കല്ലേ - alone on the bench
-shot(47.9,  46762, 3.0, "still", trans=("x", 1.8))                # ആ... raised hand against the sky (dua)
+shot(ls(3,0.25), "navy", 0, "push", fx=0.5, fy=0.55, trans=("x", 1.4))                 # നീയും ഒറ്റക്കല്ലേ - alone on a stone slab, in prayer
+shot(47.9,  46762, 3.0, "still", trans=("x", 1.8))                # ആ... raised hand against the sky
 shot(52.1,  28342, 0.0, "left", trans=("x", 1.8))
 shot(56.0,  50867, 0.0, "rise", trans=("x", 1.8))
 shot(62.0,  2846,  3.0, "push", trans=("x", 2.0))
 # ---- Verse 1
-shot(ls(7,0.3), 21449, 0.4, "push", fy=0.38, trans=("x", 1.8))    # yesterday's face -> a photograph
-shot(ls(9,0.3), 52199, 0.0, "right", speed=0.95, trans=("x", 1.6))# the voice that spoke yesterday - a recording
-shot(ls(10,0.3), 39179, 2.0, "pull", trans=("x", 1.6))            # silent: an empty mosque
-shot(ls(11,0.3), 3977, 0.0, "push", trans=("x", 1.6))             # rooms that kept dreams
-shot(ls(12,0.3), 28085, 0.0, "push", trans=("x", 1.4))            # rooms weep silently (rain)
-shot(ls(13,0.25), 49020, 0.0, "still", trans=("x", 1.4))          # knowing you will not return
-shot(ls(14,0.25), 35896, 0.0, "push", trans=("x", 1.2))           # the doors wait
-# ---- Pre-chorus
-shot(ls(15,0.25), 34209, 0.0, "still", trans=("x", 1.4))          # ഓ മനുഷ്യാ - a man at dua
-shot(ls(16,0.25), 46365, 2.0, "push", trans=("x", 1.0))           # your very breath
-shot(ls(17,0.45), 28890, 0.0, "still", trans=("x", 1.2))          # is not yours
+shot(ls(7,0.3), "boy_smile", 0, "push", fx=0.5, fy=0.60, fy1=0.64, zoom=0.04, trans=("x", 1.6))   # ഇന്നലെ ചിരിച്ച മുഖം - a young Muslim's laughing face
+shot(ls(8,0.3), "framed_pic", 0, "push", fx=0.5, fy=0.5, zoom=0.07, trans=("x", 2.2))   # ഇന്ന് ചിത്രമായി മാറി - the same smile, now a photograph on the wall
+shot(ls(9,0.3), "eid_friends", 0, "push", fx=0.5, fy=0.22, fy1=0.27, zoom=0.06, trans=("x", 1.6)) # ഇന്നലെ സംസാരിച്ച ശബ്ദം - friends together, talking
+shot(ls(10,0.3), "jz_b", 0, "push", fx=0.5, fy=0.62, zoom=0.10, trans=("x", 1.8))     # ഇന്ന് നിശബ്ദമായി - silent: the covered bier, the mourners
+shot(ls(11,0.3), "door_sand", 0, "push", fx=0.5, fy=0.5, trans=("x", 1.6))             # സ്വപ്നങ്ങൾ സൂക്ഷിച്ച മുറികൾ - the rooms that kept dreams, silent and emptied
+shot(ls(12,0.3), 28085, 0.0, "push", trans=("x", 1.4))            # മൗനമായി കരയുന്നു - weeping silently (rain)
+shot(ls(13,0.25), "elder", 0, "push", fx=0.62, fy=0.46, zoom=0.10, trans=("x", 1.4))   # തിരിച്ചു വരില്ലെന്ന് അറിഞ്ഞിട്ടും - an old man who still waits
+shot(ls(14,0.25), "door_sand", 0, "push", fx=0.585, fy=0.47, fx1=0.585, fy1=0.47, zoom=0.30, dim=0.95, trans=("x", 1.4))  # വാതിലുകൾ കാത്തിരിക്കുന്നു - the doors wait, open
+# ---- Pre-chorus: your breath belongs to Allah
+shot(ls(15,0.25), 34209, 0.0, "still", trans=("x", 1.4))          # ഓ മനുഷ്യാ - a man before the Quran
+shot(ls(16,0.25), "dua_man", 0, "push", fx=0.5, fy=0.50, fy1=0.46, trans=("x", 1.2))   # നിന്റെ ശ്വാസം പോലും - hands raised: everything is asked of Him
+shot(ls(17,0.45), "dua_sil", 0, "push", fx=0.55, fy=0.40, zoom=0.14, trans=("x", 1.4)) # നിനക്കുള്ളതല്ല - it is His, not yours
 # ---- Pallavi 1
-shot(ls(18,0.35), 33418, 2.0, "push", fy=0.40, trans=("x", 1.6))  # these eyes will close
-shot(ls(19,0.5),  52452, 2.0, "push", trans=("x", 1.4))           # the world falls behind
-shot(ls(20,0.3),  "baqi_mound", 0, "push", fx=0.40, fy=0.72, fx1=0.5, trans=("x", 1.4)) # only soil remains
-shot(ls(21,0.3),  47899, 0.0, "push", trans=("x", 1.0))           # life that came crying
-shot(ls(22,0.3),  "jan07", 0, "fall", zoom=0.0, trans=("x", 1.0)) # leaves others crying - the funeral prayer
-shot(ls(23,0.3),  "qiyam", 0, "push", fx=0.62, fy=0.50, trans=("x", 1.0)) # what goes with you
-shot(ls(24,0.3),  "sajda", 0, "push", fx=0.55, fy=0.56, fy1=0.62, trans=("x", 1.2)) # deeds - sajda
-shot(157.9, 45584, 2.0, "still", trans=("x", 2.0))                # the echo "one day..." - moon
+shot(ls(18,0.35), 900001, 0.0, "push", speed=0.62, zoom=0.08, trans=("x", 1.6))    # ഒരു ദിവസം ഈ കണ്ണുകൾ അടയും - the eye closes
+shot(ls(19,0.5),  40640, 2.0, "pull", trans=("x", 1.4))           # ഈ ലോകം പിന്നിലാകും - the world's lights left behind
+shot(ls(20,0.3),  "baqi_mound", 0, "push", fx=0.40, fy=0.72, fx1=0.5, trans=("x", 1.4)) # മണ്ണ് മാത്രം ബാക്കിയാകും - only soil remains
+shot(ls(21,0.3),  47899, 0.0, "push", trans=("x", 1.0))           # കരഞ്ഞു വന്ന ജീവിതം - a life that came crying
+shot(ls(22,0.3),  "jz_e", 0, "push", fx=0.52, fy=0.58, zoom=0.14, trans=("x", 1.0))    # കരയിച്ചു മടങ്ങുമ്പോൾ - leaves others weeping at the janazah
+shot(ls(23,0.3),  "qiyam", 0, "push", fx=0.62, fy=0.50, trans=("x", 1.0)) # കൂടെ വരുന്നത്
+shot(ls(24,0.3),  "sajda", 0, "push", fx=0.55, fy=0.56, fy1=0.62, trans=("x", 1.2)) # അമലുകൾ മാത്രം - deeds: sujood
+shot(158.4, 46741, 0.0, "push", cool=0.4, trans=("x", 2.0))       # ഒരു ദിവസം ഈ കണ്ണുകൾ അടയും - the eye fades into darkness
 # ---- Verse 2
-shot(ls(26,0.25), 8864,  0.0, "push", trans=("x", 1.6))           # all you called yours
-shot(ls(27,0.25), 46092, 0.5, "still", trans=("x", 1.4))          # in another's hands
-shot(ls(28,0.3),  5028,  2.0, "still", trans=("x", 1.4))          # what you held as 'mine'
-shot(ls(29,0.3),  9727,  0.0, "right", trans=("x", 1.4))          # crumbles to dust
-shot(ls(30,0.3),  46119, 0.0, "still", trans=("x", 1.4))          # in the night's darkness
-shot(ls(31,0.2),  32827, 0.8, "still", trans=("x", 1.0))          # the grave calls
-shot(ls(32,0.3),  40640, 2.0, "push", trans=("x", 0.8))           # rank and fame
-shot(ls(33,0.25), "baqi_9", 0, "push", fx=0.5, fy=0.70, trans=("x", 0.8))   # fall silent there
+shot(ls(26,0.25), 18296, 0.0, "push", trans=("x", 1.6))           # നീ സ്വന്തമെന്ന് പറഞ്ഞതെല്ലാം - everything you called yours (wealth)
+shot(ls(27,0.25), 18263, 0.0, "push", trans=("x", 1.4))           # മറ്റൊരാളുടെ കൈകളിലാകും - poured into another's hands
+shot(ls(28,0.3),  38406, 0.0, "push", trans=("x", 1.4))           # നീ "എന്റെത്" എന്ന് ചേർത്തുവെച്ചത് - what you hoarded as 'mine'
+shot(ls(29,0.3),  9727,  0.0, "right", trans=("x", 1.4))          # ഓർമ്മയായി പൊടിഞ്ഞുപോകും - crumbles to dust
+shot(ls(30,0.3),  46119, 0.0, "still", trans=("x", 1.4))          # രാത്രിയുടെ ഇരുട്ടിൽ - in the night's darkness
+shot(ls(31,0.2),  "jan07", 0, "push", fx=0.5, fy=0.50, fy1=0.60, trans=("x", 1.0))   # ഖബർ നിന്നെ വിളിക്കുമ്പോൾ - the grave calls
+shot(ls(32,0.3),  "taj", 0, "push", fx=0.52, fy=0.36, zoom=0.16, trans=("x", 0.8))   # പദവിയും പ്രശസ്തിയും - rank and fame: a great mausoleum
+shot(ls(33,0.25), "baqi_9", 0, "push", fx=0.5, fy=0.70, trans=("x", 0.8))   # അവിടെ മൗനമാകും - fall silent there
 # ---- Build up
-shot(ls(34,0.2),  11924, 0.5, "push", trans=("x", 1.4))           # ഓ ഹൃദയമേ
-shot(ls(35,0.2),  4285,  0.0, "push", trans=("x", 1.2))           # do not forget the way back
-shot(ls(36,0.25), "quran_tn", 0, "push", fx=0.5, fy=0.5, trans=("x", 1.0))   # do not forget - the Quran
-shot(ls(37,0.25), 29351, 0.0, "push", trans=("x", 1.6))           # this earth...
-shot(ls(39,0.2),  4149,  0.0, "push", trans=("x", 1.6))           # ...is never your home
+shot(ls(34,0.2),  34188, 0.5, "push", trans=("x", 1.4))           # ഓ ഹൃദയമേ - a finger on the lines of the Quran
+shot(ls(35,0.2),  52452, 0.0, "push", trans=("x", 1.2))           # തിരിച്ചു പോകേണ്ട വഴി - the road you must go back on
+shot(ls(36,0.25), "quran_tn", 0, "push", fx=0.5, fy=0.5, trans=("x", 1.0))   # മറക്കരുത് - do not forget - the Quran
+shot(ls(37,0.25), 29351, 0.0, "push", trans=("x", 1.6))           # ഈ ഭൂമി - this earth...
+shot(ls(39,0.2),  4149,  0.0, "push", trans=("x", 1.6))           # ...is never your home - dunes, a place one passes through
 # ---- Pallavi 2
-shot(ls(40,0.3), 35364, 0.0, "push", trans=("x", 1.6))
-shot(ls(41,0.4), 48202, 1.0, "still", trans=("x", 1.4))           # this breath will fall silent
-shot(ls(42,0.2), 34296, 0.0, "push", trans=("x", 1.2))            # the noises of the world
-shot(ls(43,0.2), 11922, 4.0, "pull", trans=("x", 1.4))            # fade far away
-shot(ls(44,0.3), 45360, 0.0, "still", trans=("x", 1.4))           # a life that came crying
-shot(ls(45,0.3), "baqi_men", 0, "push", fx=0.5, fy=0.55, trans=("x", 1.4)) # ... and goes, leaving others crying
-shot(ls(46,0.3), "ikt2", 0, "push", fy=0.5, trans=("x", 1.2))     # what goes with you
-shot(ls(47,0.3), 34186, 4.0, "still", trans=("x", 1.2))           # only deeds
+shot(ls(40,0.3), 900001, 0.0, "push", speed=0.61, fx=0.5, fy=0.5, zoom=0.12, trans=("x", 1.6))   # ഒരു ദിവസം ഈ കണ്ണുകൾ അടയും
+shot(ls(41,0.4), 48202, 1.0, "still", trans=("x", 1.4))           # ഈ ശ്വാസം നിശബ്ദമാകും - the oxygen mask: this breath will fall silent
+shot(ls(42,0.2), 34296, 0.0, "push", trans=("x", 1.2))            # ദുനിയാവിൻ ശബ്ദങ്ങൾ - the noises of the world
+shot(ls(43,0.2), 11922, 4.0, "pull", trans=("x", 1.4))            # ദൂരെയായി മറയും - fade far away
+shot(ls(44,0.3), 47899, 1.5, "push", cool=0.2, trans=("x", 1.4))  # കരഞ്ഞു വന്ന ജീവിതം
+shot(ls(45,0.3), "jz_a", 0, "push", fx=0.5, fy=0.62, trans=("x", 1.4)) # കരയിച്ചു മടങ്ങുമ്പോൾ - the janazah prayer
+shot(ls(46,0.3), "ikt2", 0, "push", fy=0.5, trans=("x", 1.2))     # കൂടെ വരുന്നത്
+shot(ls(47,0.3), 34186, 4.0, "still", trans=("x", 1.2))           # അമലുകൾ മാത്രം
 # ---- Bridge: dua
-shot(ls(48,0.3), 34209, 8.0, "still", trans=("x", 1.4))           # يا رب
-shot(ls(49,0.3), 46762, 0.0, "push", trans=("x", 1.4))            # إنا ضعفاء
+shot(ls(48,0.3), "dua_boy", 0, "push", fx=0.62, fy=0.5, zoom=0.14, trans=("x", 1.4))   # يا رب
+shot(ls(49,0.3), "dua_tasbih", 0, "push", fx=0.5, fy=0.20, fy1=0.28, trans=("x", 1.4)) # إنا ضعفاء - we are weak: open hands
 shot(ls(50,0.3), 4312, 0.0, "push", trans=("x", 1.4))             # فارحم قلوبنا
 shot(ls(51,0.3), 11422, 0.0, "push", trans=("x", 1.2))            # يا الله
 shot(ls(52,0.3), "pwindow", 0, "push", fx=0.45, fy=0.55, trans=("x", 1.4))  # لا تتركنا
 shot(ls(53,0.3), "baqi_13", 0, "push", fx=0.5, fy=0.66, dim=0.8, trans=("x", 1.6))  # في ظلمة القبور
 # ---- Verse 3
-shot(ls(54,0.35), 5959, 0.0, "push", trans=("k", 1.6))            # the last breath
-shot(ls(55,0.3),  46365, 6.0, "push", trans=("x", 1.2))           # trembling in the chest
-shot(ls(56,0.25), "jan07", 0, "rise", zoom=0.0, trans=("x", 1.4)) # even those around turn to tears
-shot(ls(57,0.25), 45372, 2.0, "still", trans=("x", 1.2))          # tears
-shot(ls(58,0.25), 23818, 0.0, "push", trans=("x", 1.2))           # who walked hand in hand
-shot(ls(59,0.2),  9632,  0.0, "still", trans=("x", 1.0))          # will not come as far as the grave
-shot(ls(60,0.2),  "sajda", 0, "push", fx=0.55, fy=0.60, fx1=0.50, trans=("x", 1.2))  # only the tears of sajda
-shot(ls(61,0.2),  34208, 0.0, "push", trans=("x", 1.6))           # will hold you
-# ---- Emotional drop: the opening lines return
+shot(ls(54,0.35), 46365, 0.0, "push", trans=("k", 1.6))           # അവസാന ശ്വാസം - the monitor: the last breath
+shot(ls(55,0.3),  46365, 6.0, "push", trans=("x", 1.2))           # നെഞ്ചിൽ വിറക്കുമ്പോൾ - trembling in the chest
+shot(ls(56,0.25), "jz_c", 0, "push", fx=0.5, fy=0.45, trans=("x", 1.4))  # ചുറ്റും നിൽക്കുന്നവർ പോലും - those standing around
+shot(ls(57,0.25), "jz_d", 0, "push", fx=0.52, fy=0.45, zoom=0.14, trans=("x", 1.2))  # കണ്ണീരായി മാറും - turn to tears
+shot(ls(58,0.25), "baqi_walk", 0, "push", fx=0.5, fy=0.40, zoom=0.18, trans=("x", 1.2))  # കൈ പിടിച്ചു നടന്നവർ - those who walked beside you
+shot(ls(59,0.2),  9632,  0.0, "still", trans=("x", 1.0))          # ഖബറുവരെ വരില്ല - will not come as far as the grave
+shot(ls(60,0.2),  "sajda", 0, "push", fx=0.55, fy=0.60, fx1=0.50, trans=("x", 1.2))  # സജ്ദയിൽ വീണ കണ്ണുനീർ
+shot(ls(61,0.2),  34208, 0.0, "push", trans=("x", 1.6))           # നിന്നെ ചേർത്ത് നിൽക്കും
+# ---- Emotional drop: the opening lines return, in the cold light
 shot(ls(62,0.25), 35426, 8.0, "push", cool=0.5, trans=("x", 1.6))
-shot(ls(63,0.2),  25896, 10.0, "push", cool=0.5, trans=("x", 1.0))
-shot(ls(64,0.2),  23818, 0.0, "pull", cool=0.5, trans=("x", 1.0))
-shot(ls(65,0.2),  46776, 10.0, "push", cool=0.5, trans=("x", 1.0))
+shot(ls(63,0.2),  "pirmard", 0, "push", fx=0.50, fy=0.55, fy1=0.64, cool=0.5, trans=("x", 1.0))
+shot(ls(64,0.2),  "baqi_walk", 0, "pull", fx=0.5, fy=0.62, cool=0.5, trans=("x", 1.0))
+shot(ls(65,0.2),  "navy", 0, "push", fx=0.5, fy=0.55, cool=0.5, trans=("x", 1.0))
 # ---- Final pallavi
-shot(ls(66,0.25), 33934, 0.0, "still", trans=("x", 1.8))          # one day... time runs out
-shot(ls(67,0.25), 39179, 12.0, "pull", trans=("x", 1.2))          # this voice will stop - an empty mosque
-shot(ls(68,0.3),  "enzan2", 0, "push", fx=0.5, fy=0.62, trans=("x", 1.2))  # this body will turn to soil
-shot(ls(69,0.3),  "lions1", 0, "push", fx=0.35, fy=0.50, trans=("x", 1.2)) # names fade away
-shot(ls(70,0.3),  9603,  0.0, "still", trans=("x", 1.2))          # these eyes close
-shot(ls(72,0.3),  44651, 1.0, "still", trans=("x", 1.0))          # the world behind
-shot(ls(73,0.3),  "baqi_8", 0, "push", fx=0.55, fy=0.66, trans=("x", 1.0))  # only soil
-shot(ls(74,0.3),  47899, 1.0, "push", trans=("x", 0.8))
-shot(ls(75,0.3),  "jan06", 0, "push", fx=0.5, fy=0.5, trans=("x", 0.8))
-shot(ls(76,0.2),  11924, 40.0, "still", trans=("x", 0.8))
-shot(ls(77,0.3),  34223, 1.5, "still", trans=("x", 1.0))          # deeds - men in prayer
+shot(ls(66,0.25), 33934, 0.0, "still", trans=("x", 1.8))          # ഒരു ദിവസം - the hourglass at sunset
+shot(ls(67,0.25), "azan_ear", 0, "push", fx=0.5, fy=0.22, zoom=0.10, trans=("x", 1.2))  # ഈ ശബ്ദം നിലക്കും - the voice that called the adhan
+shot(ls(68,0.3),  "jan08", 0, "push", fx=0.5, fy=0.42, fy1=0.52, trans=("x", 1.2))  # ഈ ശരീരം മണ്ണാകും - to the soil
+shot(ls(69,0.3),  "lions1", 0, "push", fx=0.35, fy=0.50, trans=("x", 1.2)) # പേരുകൾ മാഞ്ഞുപോകും - names fade away
+shot(321.5, 46741, 0.0, "push", cool=0.4, trans=("x", 1.4))       # ഒരു ദിവസം ഈ കണ്ണുകൾ അടയും - the eye fades into darkness
+shot(ls(72,0.3),  40640, 8.0, "pull", trans=("x", 1.0))           # ഈ ലോകം പിന്നിലാകും
+shot(ls(73,0.3),  "baqi_8", 0, "push", fx=0.55, fy=0.66, trans=("x", 1.0))  # മണ്ണ് മാത്രം ബാക്കിയാകും
+shot(ls(74,0.3),  47899, 1.0, "push", trans=("x", 0.8))           # കരഞ്ഞു വന്ന ജീവിതം
+shot(ls(75,0.3),  "jan06", 0, "push", fx=0.5, fy=0.5, trans=("x", 0.8)) # കരയിച്ചു മടങ്ങുമ്പോൾ
+shot(ls(76,0.2),  11924, 40.0, "still", trans=("x", 0.8))         # കൂടെ വരുന്നത്
+shot(ls(77,0.3),  34223, 1.5, "still", trans=("x", 1.0))          # അമലുകൾ മാത്രം - men in prayer
 # ---- Outro
-shot(ls(78,0.35), "baqi_10", 0, "push", fx=0.5, fy=0.68, trans=("x", 1.8))   # beneath the soil
-shot(ls(79,0.1),  9632, 5.0, "pull", trans=("x", 1.6))            # all alike
-shot(ls(80,0.2),  "baqi_mosque", 0, "push", fx=0.5, fy=0.55, trans=("x", 1.6))   # what remains
-shot(ls(81,0.4),  "sajda", 0, "push", fx=0.55, fy=0.56, fy1=0.60, zoom=0.14, trans=("x", 1.8))  # only what you did remains
+shot(ls(78,0.35), "baqi_10", 0, "push", fx=0.5, fy=0.68, trans=("x", 1.8))   # മണ്ണിന് താഴെ - beneath the soil
+shot(ls(79,0.1),  "cem_a", 0, "push", fx=0.5, fy=0.55, trans=("x", 1.6))     # എല്ലാവരും ഒരുപോലെ - all alike
+shot(ls(80,0.2),  "baqi_mosque", 0, "push", fx=0.5, fy=0.55, trans=("x", 1.6))   # ശേഷിക്കുന്നത്
+shot(ls(81,0.4),  "sajda", 0, "push", fx=0.55, fy=0.56, fy1=0.60, zoom=0.14, trans=("x", 1.8))  # ചെയ്ത അമലുകൾ മാത്രം
 
 END_AUDIO = 363.62
 END_VIDEO = 369.5   # tail for end card, silence after the song fades
