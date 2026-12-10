@@ -107,3 +107,10 @@ Photographs via Wikimedia Commons:
 ```
 
 Photographs are graded (colour, crop, slow pan) for the film; this counts as an adaptation under CC BY / CC BY-SA.
+
+## Channel assets and opening credits
+
+- Logo: Mirayastudio circular logo supplied by the channel owner (`studio/assets/logo/logo.png`, cut from the supplied PNG). Used as the top-right watermark and on the end card.
+- Intro: 8-second channel intro supplied by the channel owner (HLG 4K, converted to SDR 1080p/24). Its own sound is kept; it carries a small "Veo" mark in the lower-right corner and its large tagline reads "A RELECTION FOR THE HEART" (missing F) — see notes in the delivery message.
+- Opening credits (on screen, before the first lyric): Miraya Studio presents · Lyrics: Jabir Varikkodan · Sung by: Miraya · Editing: Jabir Varikkodan.
+- End card: logo + "Visuals · Mixkit · Wikimedia Commons contributors".

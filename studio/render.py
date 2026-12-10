@@ -257,45 +257,64 @@ def draw_line(canvas, ln, p, fade, cx, cy, tint=1.0):
     col = col * d_[..., None] * tint
     reg[:] = reg * (1 - a_[..., None]) + col * a_[..., None]
 
-# ----------------------------------------------------------------- overlays: logo, title, end card
+# ----------------------------------------------------------------- overlays: logo, credits, title, end card
+CREDITS = [  # (English label, Malayalam name) - shown in the black caption bar before the first lyric
+    ("LYRICS",   "ജാബിർ വരിക്കോടൻ"),
+    ("SUNG BY",  "മിറായ"),
+    ("EDITING",  "ജാബിർ വരിക്കോടൻ"),
+]
+CARD_T0, CARD_DT = 14.4, 2.5
+
 class Branding:
     def __init__(self):
-        self.logo_big = brand.logo(150); self.logo_small = brand.logo(44)
-        self.tag1 = brand.tagline("A  MIRAYA  STUDIO  ORIGINAL", 24, 8)
+        self.logo_bug = brand.logo(56)
+        self.logo_end = brand.logo(540)
+        self.pres_en = brand.tagline("MIRAYA  STUDIO  PRESENTS", 27, 11)
+        self.labels = [brand.tagline(lbl, 25, 11) for lbl, _ in CREDITS]
+        self.attrib = brand.tagline("VISUALS  \u00b7  MIXKIT  \u00b7  WIKIMEDIA COMMONS CONTRIBUTORS", 17, 5)
         self.title_lines = None
-    def _title(self):
+    def _lazy(self):
         if self.title_lines is None:
             self.title_lines = [Line("മണ്ണിലേക്ക്", ML_FONT, 175, nib=0.05), Line("മടങ്ങും മുമ്പേ", ML_FONT, 175, nib=0.05)]
-            self.end_name = Line("മിറായ സ്റ്റുഡിയോ", ML_FONT, 88, nib=0.05)
+            self.pres_ml = Line("മിറായ സ്റ്റുഡിയോ അവതരിപ്പിക്കുന്നു", ML_FONT, 84, nib=0.05)
+            self.names = [Line(n, ML_FONT, 66, nib=0.05) for _, n in CREDITS]
         return self.title_lines
     def draw(self, frame, t, pic_dim):
-        # intro wordmark over the opening rain shot
-        if 1.2 < t < 7.0:
-            a = sm((t - 1.2) / 1.4) * (1 - sm((t - 5.4) / 1.4))
-            sc = 1.035 - 0.035 * sm((t - 1.2) / 3.0)
-            brand.paste_rgba(frame, self.logo_big, W / 2, PIC_Y0 + PIC_H / 2, a, sc)
+        tl = self._lazy() if t < 22.5 else None
+        cy = PIC_Y0 + PIC_H / 2
+        # "Miraya Studio presents" over the opening rain shot
+        if 1.4 < t < 8.2:
+            fade = sm((t - 1.4) / 0.01) * (1 - sm((t - 6.6) / 1.4))
+            p = (t - 1.6) / 3.6
+            if p > 0: draw_line(frame, self.pres_ml, min(p, 1.4), fade, W / 2, cy - 14)
+            if t > 4.6:
+                a = sm((t - 4.6) / 1.2) * (1 - sm((t - 6.6) / 1.4)) * 0.9
+                brand.paste_rgba(frame, self.pres_en, W / 2, cy + 78, a)
         # title card
         if 9.6 < t < 21.8:
-            tl = self._title()
             fade = sm((t - 9.6) / 0.01) * (1 - sm((t - 20.2) / 1.5))
-            cy = PIC_Y0 + PIC_H / 2
-            p1 = (t - 10.2) / 2.6; p2 = (t - 12.6) / 3.2
+            p1 = (t - 9.8) / 2.4; p2 = (t - 11.8) / 2.8
             if p1 > 0: draw_line(frame, tl[0], min(p1, 1.4), fade, W / 2, cy - 108)
             if p2 > 0: draw_line(frame, tl[1], min(p2, 1.4), fade, W / 2, cy + 78)
-            if t > 16.6:
-                a = sm((t - 16.6) / 1.4) * (1 - sm((t - 20.2) / 1.5)) * 0.9
-                brand.paste_rgba(frame, self.tag1, W / 2, cy + 232, a)
+        # opening credits, one card at a time in the black bar (clear of the picture)
+        for k in range(len(CREDITS)):
+            t0 = CARD_T0 + k * CARD_DT
+            if t0 <= t < t0 + CARD_DT:
+                u = t - t0
+                a = sm(u / 0.45) * (1 - sm((u - (CARD_DT - 0.45)) / 0.45))
+                brand.paste_rgba(frame, self.labels[k], W / 2, CAP_CY - 40, a * 0.95)
+                p = (u - 0.25) / 1.15
+                if p > 0: draw_line(frame, self.names[k], min(p, 1.4), a, W / 2, CAP_CY + 22)
         # watermark bug (top bar, right)
         if 22.0 < t < 361.0:
-            a = 0.55 * sm((t - 22.0) / 2.0) * (1 - sm((t - 359.5) / 1.5))
-            brand.paste_rgba(frame, self.logo_small, W - 110, PIC_Y0 / 2, a)
+            a = 0.72 * sm((t - 22.0) / 2.0) * (1 - sm((t - 359.5) / 1.5))
+            brand.paste_rgba(frame, self.logo_bug, W - 64, PIC_Y0 / 2, a)
         # end card
         if t > 361.4:
-            tl = self._title()
             a = sm((t - 362.0) / 1.6) * (1 - sm((t - 368.4) / 1.0))
-            brand.paste_rgba(frame, self.logo_big, W / 2, H / 2 - 60, a, 1.0)
-            p = (t - 363.6) / 2.4
-            if p > 0: draw_line(frame, self.end_name, min(p, 1.4), a, W / 2, H / 2 + 112)
+            brand.paste_rgba(frame, self.logo_end, W / 2, H / 2 - 36, a, 1.0)
+            a2 = sm((t - 364.0) / 1.4) * (1 - sm((t - 368.4) / 1.0)) * 0.6
+            brand.paste_rgba(frame, self.attrib, W / 2, H - 70, a2)
 
 # ----------------------------------------------------------------- compositor
 class Compositor:
