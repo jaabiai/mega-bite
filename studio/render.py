@@ -19,13 +19,29 @@ BOT_Y0 = PIC_Y0 + PIC_H                  # caption bar starts here (198 px tall)
 CAP_CY = BOT_Y0 + 100
 CLIPDIR = "/tmp/claude-0/s/988578884311/scratchpad/work/clips"
 CACHE = "/tmp/claude-0/s/988578884311/scratchpad/work/cache"; os.makedirs(CACHE, exist_ok=True)
+PHOTODIR = "/tmp/claude-0/s/988578884311/scratchpad/work/photos"
+MAXSIDE = 2900
 ML_FONT = os.path.join(HERE, "assets/fonts/Manjari-Thin.ttf")
 AR_FONT = os.path.join(HERE, "assets/fonts/ArefRuqaa-Regular.ttf")
 IVORY = np.array([244, 234, 212], np.float32); GOLD = np.array([255, 190, 108], np.float32)
+LUMA = np.array([0.2126, 0.7152, 0.0722], np.float32)
 sm = lambda x: (lambda y: y * y * (3 - 2 * y))(min(1.0, max(0.0, x)))
 
 # ----------------------------------------------------------------- clip info / stats
+_photo_cache = {}
+def load_photo(key):
+    """Still photograph -> RGB uint8 working copy (long side <= MAXSIDE)."""
+    if key not in _photo_cache:
+        im = cv2.imread(os.path.join(PHOTODIR, key + ".jpg"), cv2.IMREAD_COLOR)[:, :, ::-1]
+        h, w = im.shape[:2]; k = MAXSIDE / max(h, w)
+        if k < 1: im = cv2.resize(im, (int(w * k), int(h * k)), interpolation=cv2.INTER_AREA)
+        _photo_cache.clear(); _photo_cache[key] = np.ascontiguousarray(im)
+    return _photo_cache[key]
+
 def clip_info(c):
+    if isinstance(c, str):                      # photograph
+        im = load_photo(c); sm_ = cv2.resize(im, (64, 36), interpolation=cv2.INTER_AREA)
+        return [im.shape[1], im.shape[0], 24.0, float((sm_.astype(np.float32) @ LUMA).mean() / 255.0)]
     p = os.path.join(CACHE, "clipinfo.json")
     d = json.load(open(p)) if os.path.exists(p) else {}
     if str(c) not in d:
@@ -61,7 +77,6 @@ class Reader:
         except Exception: pass
 
 # ----------------------------------------------------------------- grade
-LUMA = np.array([0.2126, 0.7152, 0.0722], np.float32)
 def grade(img_u8, gain, cool=0.0, dim=1.0):
     x = img_u8.astype(np.float32) * (1.0 / 255.0)
     x *= gain * dim
@@ -114,15 +129,18 @@ class ShotRT:
         self.vis0 = s["t"] - (s["trans"][1] / 2 if i > 0 else 0)
         self.vis1 = s["t_end"] + (nxt["trans"][1] / 2 if nxt else 0)
         self.reader = None
+        self.photo = isinstance(s["clip"], str)
+        self.gimg = None
     def src_time(self, t):
         return self.s["ino"] + max(0.0, t - self.s["t"]) * self.s["speed"]
     def raw(self, t):
+        if self.photo: return load_photo(self.s["clip"])
         st = self.src_time(t)
         if self.reader is None: self.reader = Reader(self.s["clip"], st)
-        f = st * self.fps; i0 = int(math.floor(f)); a = f - i0
+        f = st * self.fps; i0 = int(math.floor(f + (0.5 if self.s["speed"] >= 0.97 else 0.0))); a = f - i0 if self.s["speed"] < 0.97 else 0.0
         A = self.reader.frame(i0)
         if A is None: return None
-        if a > 0.04:
+        if a > 0.04 and self.s["speed"] < 0.97:             # blend only when slowed; at 1x show the nearest frame (no ghosting)
             B = self.reader.frame(i0 + 1)
             if B is not None and B is not A: return cv2.addWeighted(A, 1 - a, B, a, 0)
         return A
@@ -133,9 +151,11 @@ class ShotRT:
         u = 0.5 * u + 0.5 * (0.5 - 0.5 * math.cos(math.pi * u))
         m = self.s["motion"]; fx = self.s.get("fx", 0.5); fy = self.s.get("fy", 0.5)
         s0 = max(W / self.w, PIC_H / self.h); Wc, Hc = W / s0, PIC_H / s0
-        cx, cy = fx * self.w, fy * self.h
-        if m == "push": z = 1.0 + 0.085 * u
-        elif m == "pull": z = 1.085 - 0.085 * u
+        fx1 = self.s.get("fx1", fx); fy1 = self.s.get("fy1", fy)       # optional pan target
+        cx, cy = (fx + (fx1 - fx) * u) * self.w, (fy + (fy1 - fy) * u) * self.h
+        zz = self.s.get("zoom", 0.085 if not self.photo else 0.11)
+        if m == "push": z = 1.0 + zz * u
+        elif m == "pull": z = 1.0 + zz - zz * u
         elif m == "still": z = 1.0 + 0.028 * u
         elif m in ("left", "right"):
             z = 1.14
@@ -144,35 +164,63 @@ class ShotRT:
         if m == "left": cx = (self.w - ww / 2) * (1 - u) + (ww / 2) * u if fx == 0.5 else cx
         if m == "right": cx = (ww / 2) * (1 - u) + (self.w - ww / 2) * u if fx == 0.5 else cx
         if m == "rise": cy = (self.h - hh / 2) * (1 - u) * 0.85 + (hh / 2 + (self.h - hh) * 0.15) * u + 0.0
+        if m == "fall": cy = (hh / 2) * (1 - u) + (self.h - hh / 2) * u
         cx = min(max(cx, ww / 2), self.w - ww / 2); cy = min(max(cy, hh / 2), self.h - hh / 2)
         sc = W / ww
         return np.array([[sc, 0, W / 2 - sc * cx], [0, sc, PIC_H / 2 - sc * cy]], np.float32)
     def pic(self, t):
-        fr = self.raw(t)
-        if fr is None: return None
-        g = grade(fr, self.gain, self.s.get("cool", 0.0), self.s.get("dim", 1.0))
+        if self.photo:
+            if self.gimg is None:
+                self.gimg = grade(load_photo(self.s["clip"]), self.gain, self.s.get("cool", 0.0), self.s.get("dim", 1.0))
+            g = self.gimg
+        else:
+            fr = self.raw(t)
+            if fr is None: return None
+            g = grade(fr, self.gain, self.s.get("cool", 0.0), self.s.get("dim", 1.0))
         return cv2.warpAffine(g, self.window(t), (W, PIC_H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 
 # ----------------------------------------------------------------- captions
 T = json.load(open(os.path.join(HERE, "timing.json")))
+LEAD = 0.10            # ink reaches a letter slightly before its sung peak
 def autosize(text, font, base, maxw, rtl=False):
     f = ImageFont.truetype(font, base)
     kw = dict(direction="rtl", language="ar") if rtl else {}
-    wd = f.getlength(text, **kw) if not rtl else f.getlength(text, **kw)
+    wd = f.getlength(text, **kw)
     return int(base * min(1.0, maxw / (wd * 1.04)))
 
 def caption_schedule():
     out = []
     n = len(T)
     for i, l in enumerate(T):
-        s, e = l["s"], l["e"]; nxt = T[i + 1]["s"] if i + 1 < n else 1e9
-        t0 = s - 0.12
-        wd = float(np.clip(0.88 * (e - s), 1.1, 4.0))
-        if nxt - e < 2.0: f0, f1 = nxt - 0.40, nxt + 0.10
-        else: f0, f1 = e + 0.9, e + 1.7
-        out.append(dict(i=i, text=l["text"], kind=l["kind"], t0=t0, wd=wd, f0=max(f0, t0 + wd + 0.2), f1=max(f1, t0 + wd + 0.7), echo=l.get("echo", False)))
+        chars = l["chars"]; s, e = chars[0], l["e"]
+        t0 = s - LEAD - 0.18                                    # pen touches paper
+        nxt = (T[i + 1]["chars"][0] - LEAD - 0.18) if i + 1 < n else 1e9
+        f0 = e + 0.8; f1 = f0 + 0.9
+        if nxt < f1:
+            f1 = nxt + 0.12; f0 = f1 - 0.50
+        out.append(dict(i=i, text=l["text"], kind=l["kind"], t0=t0, f0=f0, f1=f1, echo=l.get("echo", False), chars=chars, wl=l["wl"]))
     return out
 CAPS = caption_schedule()
+
+def build_knots(ln, c):
+    """(times, progress) pairs: ink position follows the sung characters (time of each romanised letter)."""
+    words = c["text"].split(); wl = c["wl"]; chars = c["chars"]
+    spans = ln.word_spans(len(words), rtl=(c["kind"] == "ar"))
+    kt, kp = [chars[0] - LEAD - 0.18], [0.0]
+    k = 0
+    for w, n in enumerate(wl):
+        p0, p1 = spans[w]
+        for j in range(n):
+            kt.append(chars[k] - LEAD); kp.append(p0 + (p1 - p0) * j / n); k += 1
+        last = chars[k - 1]
+        nxt = chars[k] if k < len(chars) else None
+        end = last + (min(0.30, 0.5 * (nxt - last)) if nxt is not None else 0.45)
+        if nxt is None: end = max(end, chars[0] - LEAD + 1.4)       # never write a line faster than 1.4 s
+        kt.append(end); kp.append(p1)
+    kt = np.array(kt); kp = np.array(kp)
+    for i in range(1, len(kt)): kt[i] = max(kt[i], kt[i - 1] + 0.01)
+    kp = np.maximum.accumulate(kp)
+    return kt, kp
 
 class CaptionCache:
     def __init__(self): self.lines = {}
@@ -188,6 +236,7 @@ class CaptionCache:
             if ln.h > 176:
                 k = 176.0 / ln.h; size = int(size * k)
                 ln = Line(c["text"], AR_FONT if c["kind"] == "ar" else ML_FONT, size, rtl=(c["kind"] == "ar"), **(dict(nib_angle=30, nib=0.018) if c["kind"] == "ar" else {}))
+            ln.kt, ln.kp = build_knots(ln, c)
             self.lines[c["i"]] = ln
         return self.lines[c["i"]]
     def drop(self, i): self.lines.pop(i, None)
@@ -301,7 +350,7 @@ class Compositor:
         for c in CAPS:
             if c["t0"] - 0.1 <= t <= c["f1"] + 0.1:
                 ln = self.caps.get(c)
-                p = (t - c["t0"]) / c["wd"]
+                p = float(np.interp(t, ln.kt, ln.kp, left=-1.0, right=1.0))
                 if p < 0: continue
                 fade = 1.0 - sm((t - c["f0"]) / max(0.1, c["f1"] - c["f0"]))
                 if fade <= 0.002: continue

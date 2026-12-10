@@ -123,3 +123,30 @@ class Line:
         if not hasattr(self, "_dens"):
             self._dens = cv2.resize(self.density, (self.w, self.h), interpolation=cv2.INTER_AREA)
         return self._dens
+
+    def word_spans(self, nwords, rtl=False):
+        """Writing-progress range (p0,p1) of each word (reading order), found from the ink gaps of the rendered line."""
+        ink = (self.mask > 0).any(axis=0)
+        xs = np.nonzero(ink)[0]; x0, x1 = int(xs.min()), int(xs.max())
+        gaps, run = [], None
+        for x in range(x0, x1 + 1):
+            if not ink[x]:
+                if run is None: run = x
+            elif run is not None:
+                gaps.append((x - run, run, x - 1)); run = None
+        big = sorted(gaps, key=lambda g: -g[0])[:max(0, nwords - 1)]
+        big.sort(key=lambda g: g[1])
+        edges = [x0 - 1] + [(g[1] + g[2]) // 2 for g in big] + [x1 + 1]
+        spans = [(edges[k] + 1, edges[k + 1]) for k in range(len(edges) - 1)]
+        if rtl: spans = spans[::-1]
+        pr = []
+        for a, b in spans:
+            v = self.T[:, a:b + 1]; v = v[v < 9]
+            pr.append((float(np.percentile(v, 2)), float(np.percentile(v, 98))) if v.size else (0.0, 1.0))
+        out = []
+        for k, (p0, p1) in enumerate(pr):
+            lo = 0.0 if k == 0 else 0.5 * (pr[k - 1][1] + p0)
+            hi = 1.0 if k == len(pr) - 1 else 0.5 * (p1 + pr[k + 1][0])
+            out.append((min(lo, hi), max(lo, hi)))
+        return out
+
