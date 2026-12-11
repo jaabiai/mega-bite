@@ -18,24 +18,15 @@ HOOK = {
  2: ("ഓ മനുഷ്യാ… നിന്റെ ശ്വാസം പോലും നിനക്കുള്ളതല്ല… ഒരു ദിവസം ഈ കണ്ണുകൾ അടയും…", "#മണ്ണിലേക്ക്മടങ്ങുംമുമ്പേ #മിറായസ്റ്റുഡിയോ #ഓർമ്മപ്പെടുത്തൽ #ആഖിറത്ത് #Nasheed #Akhirah #Reminder"),
  3: ("يا رب… إنا ضعفاء… فارحم قلوبنا — കൈ പിടിച്ചു നടന്നവർ ഖബറുവരെ വരില്ല… സജ്ദയിൽ വീണ കണ്ണുനീർ മാത്രം നിന്നെ ചേർത്ത് നിൽക്കും", "#യാറബ്ബ് #ദുആ #മിറായസ്റ്റുഡിയോ #മണ്ണിലേക്ക്മടങ്ങുംമുമ്പേ #Dua #Nasheed #Akhirah"),
 }
-out = []
+THEME = {
+ 1: "Theme: old projector film - yesterday runs in warm colour, today freezes and drains to grey, the voice goes flat, rain on the glass.",
+ 2: "Theme: night sky - a breath that leaves, eyelids closing, the world falling away, a life as a shooting star, one golden star (the deeds).",
+ 3: "Theme: light through a carved lattice window - the du'a, the grave's darkness, a heartbeat, people as orbs that become tears, a golden tear of sujood.",
+}
+out = ["All three reels are lyric reels: no stock footage or photographs. Background animation is generated for this song; audio is the song's own track only.", ""]
 for n in (1, 2, 3):
-    spec = RR.load_reel(n)
-    keys = []; ids = []
-    for s in RR.SB.S:
-        c = s["clip"]
-        if isinstance(c, str):
-            k = "boy_smile" if c == "framed_pic" else c
-            if k not in keys: keys.append(k)
-        elif c not in ids and c != 900001: ids.append(c)
-    hook, tags = HOOK[n]
-    out.append(f"=== {spec['slug']}  (song {spec['a']:.2f}–{spec['b']:.2f} s, {spec['total']:.1f} s) ===")
+    spec = RR.REELS[n]; hook, tags = HOOK[n]
+    out.append(f"=== {spec['slug']}  (song {spec['a']:.2f}-{spec['b']:.2f} s, {spec['b']-spec['a']+RR.TAIL:.1f} s) ===")
+    out.append(THEME[n])
     out.append(f"Hook: {hook}\nSuggested post text:\n{hook}\n\nമണ്ണിലേക്ക് മടങ്ങും മുമ്പേ — മിറായ സ്റ്റുഡിയോ · പൂർണ്ണ ഗാനം Mirayastudio YouTube ചാനലിൽ\n{tags}\n")
-    out.append("Visual credits (put in the post caption / first comment):")
-    out.append("Stock video: Mixkit (mixkit.co) — free licence, attribution not required: " + ", ".join(str(i) for i in ids) + " (+ 17702, slowed eye)" if any(s["clip"] == 900001 for s in RR.SB.S) else "Stock video: Mixkit (mixkit.co) — free licence, attribution not required: " + ", ".join(str(i) for i in ids))
-    for k in keys:
-        t, a, lic, page = row(k)
-        free = re.search(r"CC0|[Pp]ublic|PD", lic)
-        out.append(f'- "{t}" by {a} — {lic}' + ("" if free else f" (https://creativecommons.org/licenses/{LURL.get(lic,'by-sa/4.0')}/)") + f" — {page}")
-    out.append("")
 open(sys.argv[1], "w").write("\n".join(out)); print("\n".join(out))
