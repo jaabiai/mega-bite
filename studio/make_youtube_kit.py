@@ -60,7 +60,7 @@ HASH = "#മണ്ണിലേക്ക്മടങ്ങുംമുമ്പ�
 DESC = f"""ഇന്നലെ ചിരിച്ച മുഖം… ഇന്ന് ചിത്രമായി മാറി…
 മരണത്തെയും ഖബറിനെയും ആഖിറത്തെയും ഓർമ്മപ്പെടുത്തുന്ന ഒരു മലയാളം ഇസ്ലാമിക ഗാനം — മണ്ണിലേക്ക് മടങ്ങും മുമ്പേ.
 
-A Malayalam Islamic song on death, the grave and the Hereafter — a reminder before we return to the soil. Lyric film with hand-written (pen) Malayalam & Arabic calligraphy.
+A Malayalam Islamic song on death, the grave and the Hereafter — a reminder before we return to the soil. Lyric film with animated pen-written Malayalam & Arabic calligraphy.
 
 Chapters
 {chap_txt}
@@ -110,12 +110,12 @@ SHORTS = [
      "يا رب… إنا ضعفاء… فارحم قلوبنا\nيا الله… لا تتركنا في ظلمة القبور\n\nസജ്ദയിൽ വീണ കണ്ണുനീർ മാത്രം നിന്നെ ചേർത്ത് നിൽക്കും…",
      "#യാറബ്ബ് #Dua #Shorts #MalayalamIslamicSong #MirayaStudio"),
 ]
-SHORT_FOOT = "\n\nപൂർണ്ണ ഗാനം (full song): [PASTE FULL VIDEO LINK HERE]\nമണ്ണിലേക്ക് മടങ്ങും മുമ്പേ — Miraya Studio\nLyrics: Jabir Varikkodan · Sung by: Miraya · Editing: Jabir Varikkodan\nAnimated lyric reel — no stock footage or photographs."
+SHORT_FOOT = "\n\nമണ്ണിലേക്ക് മടങ്ങും മുമ്പേ — Miraya Studio\nLyrics: Jabir Varikkodan · Sung by: Miraya · Editing: Jabir Varikkodan\nAnimated lyric reel — no stock footage or photographs."
 
 # ------------------------------------------------------------------ write everything
 if os.path.exists(KIT): shutil.rmtree(KIT)
 L = f"{KIT}/1_LONG_VIDEO"; S = f"{KIT}/2_SHORTS"
-write(f"{L}/title.txt", TITLE + "\n\n(optional SEO title for A/B: " + TITLE + " | Malayalam Islamic Song | മരണം ഓർമ്മപ്പെടുത്തൽ — Miraya Studio)")
+write(f"{L}/title.txt", TITLE)
 write(f"{L}/description.txt", DESC)
 write(f"{L}/tags.txt", tags_txt)
 write(f"{L}/pinned_comment_1_lyrics.txt", PIN1)
@@ -123,6 +123,7 @@ def _safe_url(m):
     # percent-encode ( ) and non-ASCII so YouTube's auto-linker keeps the whole URL
     from urllib.parse import quote
     return quote(m.group(0), safe=":/%?=&#_-.,~+")
+full_credits = re.sub(r" \(https://creativecommons[^)]*\)", "", full_credits)
 full_credits_links = re.sub(r"https://commons\.wikimedia\.org/wiki/\S+", _safe_url, full_credits)
 write(f"{L}/comment_2_photo_credits_with_links.txt", "Photo credits with source links:\n\n" + full_credits_links)
 write(f"{L}/lyrics_ml.srt", "\n".join(srt))
@@ -143,7 +144,6 @@ def put(src, dst):
 up = os.path.join(OUTROOT, "upload", TITLE + ".mp4")          # file name == YouTube title
 assert os.path.exists(up), up
 put(up, f"{L}/{TITLE}.mp4")
-subprocess.run([sys.executable, os.path.join(HERE, "make_thumbs.py"), f"{L}/thumbnails"], check=True)
 for sl, *_ in SHORTS:
     n_ = sl.split("_")[0].replace("Short", "")
     slug = sl.split("_", 1)[1]
@@ -151,64 +151,14 @@ for sl, *_ in SHORTS:
     put(os.path.join(OUTROOT, "reels", f"Reel{n_}_cover.jpg"), f"{S}/{sl}/cover.jpg")
 put(os.path.join(OUTROOT, "reels", "REELS_Post_Text_and_Credits.txt"), f"{S}/Instagram_Facebook_post_text.txt")
 
-README = f"""YOUTUBE UPLOAD KIT — {TITLE}   (Miraya Studio / മിറായ സ്റ്റുഡിയോ)
-================================================================
 
-ഈ ഫോൾഡറിൽ ഉള്ളത്
-  1_LONG_VIDEO/
-     {TITLE}.mp4         ← അപ്‌ലോഡ് ചെയ്യേണ്ട ഫുൾ വീഡിയോ (ഫയൽ പേര് = YouTube title)
-     title.txt · description.txt · tags.txt · chapters.txt
-     lyrics_ml.srt                    ← മലയാളം സബ്‌ടൈറ്റിൽ (timed)
-     pinned_comment_1_lyrics.txt      ← വരികൾ (ഇത് PIN ചെയ്യുക)
-     comment_2_photo_credits_with_links.txt ← ഫോട്ടോ ക്രെഡിറ്റ് + ലിങ്കുകൾ
-     thumbnails/ Thumbnail_A_eye.jpg · Thumbnail_B_photograph.jpg · Thumbnail_C_soil.jpg  (1280×720)
-  2_SHORTS/
-     Short1_… Short2_… Short3_…  ← ഓരോന്നിലും: വീഡിയോ (.mp4, 1080×1920), cover.jpg, title.txt, description.txt
-     Instagram_Facebook_post_text.txt ← ഇൻസ്റ്റഗ്രാം/ഫേസ്ബുക്ക് റീൽസിനുള്ള ക്യാപ്ഷൻ
-
-ക്രമം (ശുപാർശ): ഫുൾ വീഡിയോ ആദ്യം → പിന്നെ Shorts
-
-STEP 1 — ഫുൾ വീഡിയോ അപ്‌ലോഡ്  (YouTube Studio → Create → Upload videos)
-  1. {TITLE}.mp4 തിരഞ്ഞെടുക്കുക.
-  2. Title: title.txt-ലെ ആദ്യ വരി മാത്രം ( {TITLE} ).
-  3. Description: description.txt മുഴുവൻ copy-paste. (ചാപ്റ്ററുകൾ 0:00-ൽ തുടങ്ങുന്നതിനാൽ YouTube
-     സ്വയം ചാപ്റ്റർ ആക്കും; ക്രെഡിറ്റ് ഭാഗം ഒഴിവാക്കരുത് — CC BY / BY-SA ഫോട്ടോകൾക്ക് attribution നിർബന്ധമാണ്.)
-  4. Thumbnail: Thumbnail_A_eye.jpg അപ്‌ലോഡ് ചെയ്യുക. (ചാനലിൽ "Test & compare" കാണുന്നുണ്ടെങ്കിൽ
-     A, B, C മൂന്നും ഒരുമിച്ച് ചേർത്ത് A/B ടെസ്റ്റ് ചെയ്യാം; ഇല്ലെങ്കിൽ A ഇട്ട് 3–4 ദിവസം കഴിഞ്ഞ് CTR കുറവാണെങ്കിൽ B/C മാറ്റി നോക്കുക.)
-  5. Playlist: "Malayalam Islamic Songs" പോലെ ഒരു playlist ഉണ്ടാക്കി ചേർക്കുക.
-  6. Audience: "No, it's not made for kids".   Age restriction: No.
-  7. Show more →
-       • Tags: tags.txt-ലെ വരി copy-paste (ആകെ {len(tags_txt)} അക്ഷരം; limit 500)
-       • Language: Malayalam      • Category: Music      • License: Standard YouTube License
-       • Comments: On ("Hold potentially inappropriate comments" ഇടുന്നത് നല്ലത്)
-       • "Altered content" / synthetic content ചോദ്യം: ശ്രദ്ധിച്ച് സത്യസന്ധമായി ഉത്തരം നൽകുക —
-         ഗാനത്തിന്റെ ശബ്ദം/സംഗീതം AI (Suno) ഉപയോഗിച്ചുള്ളതാണെങ്കിൽ YouTube-ന്റെ നിയമപ്രകാരം disclose ചെയ്യേണ്ടി വരാം.
-  8. Subtitles: Subtitles ടാബ് → Add language → Malayalam → Upload file → "With timing" → lyrics_ml.srt.
-  9. Video elements → End screen: വീഡിയോയുടെ അവസാന ~17 സെക്കൻഡിൽ (6:00–6:17, ലോഗോ end card ഭാഗം)
-     Subscribe button + "Best for viewer"/ഒരു video element ചേർക്കുക.
- 10. Visibility: Schedule (വൈകുന്നേരം 7–9 pm IST നല്ലതാണ്; വെള്ളിയാഴ്ച ജുമുഅ ദിവസം നല്ലൊരു തിരഞ്ഞെടുപ്പ്) അല്ലെങ്കിൽ Public.
-
-STEP 2 — പബ്ലിഷ് ചെയ്ത ഉടനെ
-  • pinned_comment_1_lyrics.txt comment ആയി പോസ്റ്റ് ചെയ്ത് ⋮ → Pin. (ഒരു സമയം ഒരു കമന്റ് മാത്രമേ pin ചെയ്യാനാകൂ.)
-  • comment_2_photo_credits_with_links.txt വേറൊരു കമന്റായി (pin വേണ്ട) പോസ്റ്റ് ചെയ്യുക. ലിങ്കുകൾ കൂടുതലായതിനാൽ YouTube
-    ചിലപ്പോൾ "review"-ന് പിടിച്ചുവെക്കാം; അങ്ങനെയാണെങ്കിൽ രണ്ടായി പകുതി വീതം പോസ്റ്റ് ചെയ്യുക.
-  • വീഡിയോയുടെ ലിങ്ക് (Share → Copy link) എടുത്തുവെക്കുക — അടുത്ത ഘട്ടത്തിന്.
-
-STEP 3 — 3 Shorts  (ഓരോന്നും വെവ്വേറെ ദിവസം: Day 1, Day 2, Day 3)
-  1. Create → Upload videos → Short*_….mp4 (1080×1920, ≤3 മിനിറ്റ് → Shorts ആയി തിരിച്ചറിയും).
-  2. title.txt (അവസാനം #Shorts ഉണ്ട്) ; description.txt-ൽ [PASTE FULL VIDEO LINK HERE] മാറ്റി ഫുൾ വീഡിയോയുടെ ലിങ്ക് ഇടുക.
-  3. Details → "Related video" → ഫുൾ വീഡിയോ തിരഞ്ഞെടുക്കുക (Shorts കണ്ടവരെ ഫുൾ സോങ്ങിലേക്ക് എത്തിക്കും).
-  4. Audience: Not made for kids · Category: Music · Language: Malayalam.
-  5. cover.jpg: ഇൻസ്റ്റഗ്രാം/ഫേസ്ബുക്ക് റീൽസിന്റെ cover ആയി ഉപയോഗിക്കാം (YouTube Shorts-ന്റെ thumbnail മാറ്റാനുള്ള
-     ഓപ്ഷൻ ചില ചാനലുകളിൽ ഇല്ല).  Instagram_Facebook_post_text.txt-ൽ അതിനുള്ള ക്യാപ്ഷൻ ഉണ്ട്.
-
-ശ്രദ്ധിക്കേണ്ടത് (honest notes)
-  • ഇത് Suno-ൽ ഉണ്ടാക്കിയ ഗാനമാണ്: Monetisation / commercial ഉപയോഗം ചെയ്യുന്നതിനു മുമ്പ് നിങ്ങളുടെ Suno plan-ന്റെ terms
-    പരിശോധിക്കുക (free plan-ൽ ഉണ്ടാക്കിയ പാട്ടുകൾ സാധാരണയായി non-commercial ആണ്).
-  • ഫുൾ വീഡിയോയിലെ ഫോട്ടോകൾ Wikimedia Commons (CC BY / CC BY-SA / CC0) ആണ്; വീഡിയോകൾ Mixkit license. attribution
-    description-ലും കമന്റിലും ഉണ്ട് — ഇത് നീക്കം ചെയ്യരുത്. Reels-ൽ ഫോട്ടോ/ഫൂട്ടേജ് ഇല്ല (animated lyrics മാത്രം), അതിനാൽ അവയ്ക്ക് photo credit വേണ്ട.
-  • കാലിഗ്രഫി pen-simulated (എഴുതുന്ന രീതിയിൽ ആനിമേറ്റ് ചെയ്തത്) ആണ്, യഥാർത്ഥ കൈ-എഴുത്തിന്റെ റെക്കോർഡിങ് അല്ല.
-  • വീഡിയോയിൽ ഗാനത്തിന്റെ സ്വന്തം ശബ്ദം മാത്രമേ ഉള്ളൂ (പശ്ചാത്തല സംഗീതം/SFX ചേർത്തിട്ടില്ല).
-"""
-write(f"{KIT}/00_README_UPLOAD_STEPS.txt", README)
+SEP = "\n\n" + "=" * 70 + "\n"
+def rd(path): return open(path, encoding="utf-8").read().strip()
+parts = [("1) TITLE", rd(f"{L}/title.txt")), ("2) DESCRIPTION", rd(f"{L}/description.txt")), ("3) TAGS (comma separated)", rd(f"{L}/tags.txt")),
+         ("4) COMMENT 1 — lyrics (post, then Pin)", rd(f"{L}/pinned_comment_1_lyrics.txt")),
+         ("5) COMMENT 2 — photo credits (post, do not pin)", rd(f"{L}/comment_2_photo_credits_with_links.txt"))]
+for sl, title, desc, tags in SHORTS:
+    parts.append((f"{sl.split('_')[0].upper()} TITLE", rd(f"{S}/{sl}/title.txt")))
+    parts.append((f"{sl.split('_')[0].upper()} DESCRIPTION", rd(f"{S}/{sl}/description.txt")))
+write(f"{KIT}/UPLOAD_COPY_PASTE.txt", SEP.join(f"##### {h}\n\n{b}" for h, b in parts))
 print("kit ready:", KIT)
