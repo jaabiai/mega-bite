@@ -1,14 +1,12 @@
 {
-  "name": "Your Name",
-  "bio": "Content Creator",
+  "name": "Your Store Name",
   "url": "https://www.example.com",
   "lang": "en",
-  "description": "Handpicked gadgets, kitchen finds, toys and everyday deals from Amazon, Flipkart, Shopsy, Meesho and more.",
+  "description": "Compare prices for the same product on Amazon, Flipkart, Shopsy and Meesho, then buy from the store you prefer.",
   "contactEmail": "you@example.com",
 
-  "cover": "/images/cover.svg",
-  "photo": "/images/profile.svg",
-  "accent": "#000000",
+  "logo": "",
+  "accent": "#4f46e5",
 
   "social": {
     "youtube": "",
@@ -37,6 +35,13 @@
     "disclosure": "As an Amazon Associate I earn from qualifying purchases."
   },
 
+  "prices": {
+    "show": true,
+    "hideFor": [],
+    "currency": "₹",
+    "maxAgeDays": 7
+  },
+
   "adsense": {
     "publisherId": "",
     "slots": {
@@ -44,10 +49,10 @@
       "bottom": "",
       "article": ""
     },
-    "inFeedEvery": 6
+    "inFeedEvery": 8
   },
 
   "ui": {
-    "blocksTitle": "Find products here 👇"
+    "heroTitle": "Compare prices before you buy"
   }
 }

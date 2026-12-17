@@ -1,6 +1,6 @@
-# Affiliate Storefront + AdSense
+# Price-Comparison Affiliate Store + AdSense
 
-ഒരു content creator-ന്റെ **affiliate ഉൽപ്പന്ന സൈറ്റ്**. Amazon, Flipkart, Shopsy, Meesho തുടങ്ങിയ സ്റ്റോറുകളിലേക്കുള്ള ലിങ്കുകൾ ഒരു മൊബൈൽ-ഫ്രണ്ട്ലി പേജിൽ കാണിക്കുന്നു. കൂടെ **Google AdSense** ചേർക്കാനുള്ള സൗകര്യവും, AdSense അംഗീകാരത്തിന് വേണ്ട പേജുകളും (Blog, About, Contact, Privacy Policy, Affiliate Disclosure, Terms) ഉണ്ട്.
+ഒരേ ഉൽപ്പന്നം **Amazon, Flipkart, Shopsy, Meesho** (കൂടാതെ Myntra, AJIO, Nykaa) എന്നിവയിൽ ഏത് വിലയ്ക്ക് കിട്ടും എന്ന് ഒരുമിച്ച് കാണിക്കുന്ന ഇ-കൊമേഴ്സ് ശൈലിയിലുള്ള affiliate സൈറ്റ്. ഓരോ സ്റ്റോറിനും സ്വന്തം affiliate ലിങ്കും വിലയും **Buy** ബട്ടണും ഉണ്ട്; ബട്ടൺ അമർത്തിയാൽ ആ സ്റ്റോറിലേക്ക് നേരിട്ട് പോകും. കൂടെ **Google AdSense** ചേർക്കാനുള്ള സൗകര്യവും, അംഗീകാരത്തിന് വേണ്ട പേജുകളും (ഉൽപ്പന്ന പേജുകൾ, Blog, About, Contact, Privacy Policy, Affiliate Disclosure, Terms).
 
 ഡിപൻഡൻസികൾ ഒന്നും ഇല്ല. Node.js 18 അല്ലെങ്കിൽ പുതിയത് മാത്രം മതി.
 
@@ -18,78 +18,89 @@ npm run build        # deploy ചെയ്യാനുള്ള ഫയലുക�
 
 | ഫയൽ | എന്തിന് |
 |---|---|
-| `data/site.json` | നിങ്ങളുടെ പേര്, ബയോ, ഫോട്ടോ, categories, affiliate tag, AdSense ID |
+| `data/site.json` | സ്റ്റോർ പേര്, categories, Amazon tag, വില ക്രമീകരണം, AdSense ID |
 | `data/products.json` | ഉൽപ്പന്നങ്ങൾ (ഇവിടെയാണ് ദിവസവും ചേർക്കുന്നത്) |
-| `public/images/` | നിങ്ങളുടെ ഫോട്ടോകൾ. `public/images/products/` ൽ ഉൽപ്പന്ന ചിത്രങ്ങൾ |
+| `public/images/products/` | ഉൽപ്പന്ന ചിത്രങ്ങൾ |
 | `content/pages/*.md` | About, Contact, Privacy, Disclosure, Terms |
 | `content/posts/*.md` | Blog ലേഖനങ്ങൾ |
-| `src/style.css`, `src/app.js` | ഡിസൈനും search/filter-ഉം |
+| `src/style.css`, `src/app.js` | ഡിസൈനും search/filter/sort-ഉം |
 
-## 3. നിങ്ങളുടെ വിവരങ്ങൾ ചേർക്കാൻ (`data/site.json`)
+## 3. ഒരു ഉൽപ്പന്നം ചേർക്കാൻ (`data/products.json`)
 
-- `name`, `bio`: ഉദാ. "Sethu Sush", "Content Creator"
-- `url`: നിങ്ങളുടെ domain, ഉദാ. `https://www.yourname.com`
-- `contactEmail`: Contact, Privacy പേജുകളിൽ കാണിക്കും
-- `photo`, `cover`: `public/images/` ലെ ഫയൽ പേര് (ഉദാ. `/images/me.jpg`)
-- `categories`: ചിപ്പുകളുടെ ക്രമം. ഉൽപ്പന്നം ഉള്ള categories മാത്രമേ കാണിക്കൂ.
-- `accent`: ബട്ടൺ നിറം (കറുപ്പ് `#000000` ആണ് ആ സൈറ്റിലേത്)
-- `ui`: ഏതെങ്കിലും എഴുത്ത് മലയാളത്തിലോ മറ്റോ മാറ്റാൻ. ഉദാ. `"buyNow": "വാങ്ങൂ"`. മുഴുവൻ പട്ടിക `build.js` ലെ `UI_DEFAULTS` ൽ ഉണ്ട്.
-
-## 4. ഉൽപ്പന്നം ചേർക്കാൻ (`data/products.json`)
-
-പുതിയ ഉൽപ്പന്നം **ലിസ്റ്റിന്റെ തുടക്കത്തിൽ** ചേർത്താൽ സൈറ്റിൽ ഏറ്റവും മുകളിൽ വരും.
-
-**ഒറ്റ ഉൽപ്പന്നം** ("BUY NOW" ബട്ടൺ):
+ഉദാഹരണം: ഒരു വാച്ച്, 4 സ്റ്റോറിലും ഉണ്ട്. **പുതിയ ഉൽപ്പന്നം ലിസ്റ്റിന്റെ തുടക്കത്തിൽ** ചേർത്താൽ സൈറ്റിൽ ഏറ്റവും മുകളിൽ വരും.
 
 ```json
 {
-  "title": "3 in 1 Peeler",
-  "category": "Kitchen",
-  "image": "/images/products/peeler.jpg",
-  "link": "https://www.meesho.com/...നിങ്ങളുടെ affiliate ലിങ്ക്...",
+  "title": "Smart Watch XYZ",
+  "category": "Tech & Gadgets",
+  "brand": "XYZ",
+  "summary": "ഒറ്റ വരിയിൽ ഉൽപ്പന്നത്തെക്കുറിച്ച്",
+  "images": ["/images/products/watch-1.jpg", "/images/products/watch-2.jpg"],
+  "description": "നിങ്ങളുടെ സ്വന്തം വാക്കുകളിൽ വിവരണം (50 വാക്കെങ്കിലും). എന്തിന് കൊള്ളാം, ആർക്ക് ചേരും, എന്താണ് കുറവ്...",
+  "highlights": ["1.8 ഇഞ്ച് ഡിസ്പ്ലേ", "7 ദിവസം ബാറ്ററി"],
   "reel": "https://www.youtube.com/shorts/xxxxx",
-  "description": "ഒന്നോ രണ്ടോ വരിയിൽ നിങ്ങളുടെ സ്വന്തം അഭിപ്രായം (ഓപ്ഷണൽ)"
-}
-```
-
-**Collection** (ഒന്നിലധികം ഉൽപ്പന്നങ്ങൾ, "3 ITEMS" ബാഡ്ജും "VIEW COLLECTION" ബട്ടണും):
-
-```json
-{
-  "title": "String Lights",
-  "category": "Lights & Decor",
-  "image": "/images/products/lights.jpg",
-  "reel": "https://www.youtube.com/shorts/xxxxx",
-  "items": [
-    { "title": "Warm white, 10 m", "link": "https://www.amazon.in/dp/...", "image": "/images/products/l1.jpg" },
-    { "title": "Multicolour", "link": "https://www.flipkart.com/..." }
+  "priceUpdated": "2026-12-17",
+  "offers": [
+    { "link": "https://www.amazon.in/dp/XXXXXXXXXX", "price": 1499 },
+    { "link": "https://www.flipkart.com/...നിങ്ങളുടെ affiliate ലിങ്ക്...", "price": 1399 },
+    { "link": "https://www.shopsy.in/...", "price": 1349 },
+    { "link": "https://www.meesho.com/...", "price": 1299 }
   ]
 }
 ```
 
-- `reel`, `description`, `image` (collection-ന്) എന്നിവ ഓപ്ഷണലാണ്. `title`, `category`, `link` ആണ് വേണ്ടത്.
-- Store പേര് (Amazon / Flipkart / Shopsy / Meesho / Myntra / AJIO / Nykaa) ലിങ്കിൽ നിന്ന് തനിയെ തിരിച്ചറിഞ്ഞ് കാർഡിൽ കാണിക്കും. മറ്റ് ലിങ്കുകൾക്ക് `"store": "Name"` ചേർക്കാം.
-- എല്ലാ affiliate ലിങ്കുകൾക്കും `rel="sponsored nofollow noopener"` തനിയെ വരും (Google ആവശ്യപ്പെടുന്നത്).
+- **വേണ്ടത്:** `title`, `offers` (ഓരോന്നിനും `link`). ബാക്കിയെല്ലാം ഓപ്ഷണൽ ആണ്, പക്ഷേ `description` ഉം `images` ഉം ഉണ്ടെങ്കിൽ പേജ് നന്നാകും.
+- **Store പേര്** ലിങ്കിൽ നിന്ന് തനിയെ തിരിച്ചറിയും (Amazon, Flipkart, Shopsy, Meesho, Myntra, AJIO, Nykaa). മറ്റ് ലിങ്കുകൾക്ക് `"store": "Name"` ചേർക്കുക.
+- **ഇപ്പോൾ ഒരു സ്റ്റോറിൽ മാത്രമേ ഉള്ളൂ / മറ്റുള്ളവയ്ക്ക് അപേക്ഷിച്ചിട്ടില്ല?** അത്രയും `offers` മാത്രം കൊടുക്കുക (1 മുതൽ എത്രയും). പിന്നീട് Meesho അംഗീകാരം കിട്ടുമ്പോൾ ആ വരി കൂടി ചേർത്താൽ മതി.
+- **വില അറിയില്ലെങ്കിൽ** `price` ഒഴിവാക്കുക: ബട്ടൺ പ്രവർത്തിക്കും, വിലയുടെ സ്ഥാനത്ത് "Check" എന്ന് കാണിക്കും.
+- സൈറ്റ് ഓരോ ഉൽപ്പന്നത്തിലും **വില കുറഞ്ഞത് ആദ്യം** വരുന്ന രീതിയിൽ ക്രമീകരിക്കുകയും ഏറ്റവും കുറഞ്ഞതിന് "Best price" പച്ച ഹൈലൈറ്റ് നൽകുകയും ചെയ്യും. `price` അക്കമായി എഴുതുക (`1499`; `"₹1,499"` എന്നെഴുതിയാലും വായിക്കും).
+- എല്ലാ store ലിങ്കുകൾക്കും `rel="sponsored nofollow noopener"` തനിയെ വരും (Google ആവശ്യപ്പെടുന്നത്).
 - JSON-ൽ അവസാന വരിക്ക് ശേഷം കോമ ഇടരുത്. തെറ്റിയാൽ `build` പിശക് പറയും.
 - **ആദ്യം `"sample": true` ഉള്ള 8 സാമ്പിൾ ഉൽപ്പന്നങ്ങൾ ഉണ്ട്. എല്ലാം മായ്ച്ച് നിങ്ങളുടേത് ചേർക്കുക.**
 
-## 5. Affiliate ലിങ്കുകൾ എവിടെ നിന്ന്
+### സൈറ്റിൽ ഒരു ഉൽപ്പന്നത്തിന് എന്ത് കാണിക്കും
+- **ഹോം പേജ്:** ഉൽപ്പന്ന കാർഡ്: ചിത്രം, പേര്, "From ₹…", ഓരോ സ്റ്റോറിന്റെയും വില, ഓരോ സ്റ്റോറിലേക്കും നേരിട്ടുള്ള ബട്ടൺ. Search, category, store filter, price sort.
+- **ഉൽപ്പന്ന പേജ്** (`/p/<name>/`): വലിയ ചിത്രങ്ങൾ, "Compare prices" പട്ടിക (ഓരോ സ്റ്റോറിനും "Buy on …" ബട്ടൺ), നിങ്ങളുടെ വിവരണവും highlights-ഉം, സമാന ഉൽപ്പന്നങ്ങൾ. ഇത്തരം സ്വന്തം വിവരണമുള്ള പേജുകൾ AdSense അംഗീകാരത്തിനും സഹായിക്കും.
+
+## 4. വിലയെക്കുറിച്ച് (പ്രധാനം)
+
+വിലകൾ നിങ്ങൾ **കൈകൊണ്ട്** ചേർക്കുന്നതാണ്. അവ ഓരോ സ്റ്റോറിലും മാറിക്കൊണ്ടിരിക്കും. അതിനാൽ:
+
+- ഓരോ ഉൽപ്പന്നത്തിലും `priceUpdated` (തീയതി) ചേർക്കുക. പേജിൽ "Prices as last checked on …" എന്ന് കാണിക്കും. `maxAgeDays` (സ്ഥിരമായി 7 ദിവസം) കഴിഞ്ഞ വിലകളെ `build` മുന്നറിയിപ്പായി പറയും.
+- **Affiliate പ്രോഗ്രാമുകളുടെ നിയമങ്ങൾ വായിക്കുക.** ഉദാഹരണത്തിന്, Amazon Associates സാധാരണയായി വില കാണിക്കാൻ അനുവദിക്കുന്നത് അവരുടെ സ്വന്തം API-യിൽ നിന്നുള്ള വിലകൾ മാത്രമാണ് (പുതുമയും സമയവും സഹിതം). കൈകൊണ്ട് എഴുതിയ വിലകൾ അവരുടെ നിബന്ധന ലംഘിക്കാം, അതിന്റെ ഫലം Associates അക്കൗണ്ട് റദ്ദാക്കപ്പെടുന്നതുവരെ ആകാം. Flipkart, Meesho, Shopsy എന്നിവയ്ക്കും വില സംബന്ധിച്ച നിബന്ധനകൾ ഉണ്ടാകാം. ഇപ്പോഴത്തെ നിബന്ധനകൾ അവരുടെ ഔദ്യോഗിക പേജിൽ നോക്കുക.
+- ഒരു സ്റ്റോറിന്റെ വില മാത്രം ഒഴിവാക്കാൻ `data/site.json` ൽ:
+  ```json
+  "prices": { "show": true, "hideFor": ["Amazon"], "currency": "₹", "maxAgeDays": 7 }
+  ```
+  ആ സ്റ്റോറിന്റെ ബട്ടൺ പ്രവർത്തിക്കും, വിലയുടെ സ്ഥാനത്ത് "Check" എന്ന് കാണിക്കും. എല്ലാ വിലയും ഒഴിവാക്കാൻ `"show": false`.
+- വിലകൾ ഓട്ടോമാറ്റിക്കായി പുതുക്കുന്ന രീതി (stores-ന്റെ affiliate API വഴി) പിന്നീട് ചേർക്കാവുന്നതാണ്.
+
+## 5. സ്റ്റോർ വിവരങ്ങൾ (`data/site.json`)
+
+- `name`: സ്റ്റോറിന്റെ പേര്. `logo`: ലോഗോ ഫയൽ (ഓപ്ഷണൽ; ഇല്ലെങ്കിൽ പേരിന്റെ ആദ്യ അക്ഷരം).
+- `url`: നിങ്ങളുടെ domain, ഉദാ. `https://www.yourstore.com`. `contactEmail`: Contact, Privacy പേജുകളിൽ കാണിക്കും.
+- `accent`: പ്രധാന നിറം (ബട്ടൺ, ഹീറോ ബാനർ). സ്ഥിരം `#4f46e5` (ഇൻഡിഗോ).
+- `categories`: ചിപ്പുകളുടെ ക്രമം. ഉൽപ്പന്നം ഉള്ളവ മാത്രം കാണിക്കും.
+- `affiliate.amazonTag`: നിങ്ങളുടെ Amazon tag (ഉദാ. `yourname-21`). കൊടുത്താൽ പ്ലെയിൻ `amazon.in/dp/...` ലിങ്കുകളിൽ അത് തനിയെ ചേരും. ഉള്ള tag മാറ്റില്ല.
+- `ui`: ഏതെങ്കിലും എഴുത്ത് മലയാളത്തിലോ മറ്റോ മാറ്റാൻ. ഉദാ. `"buyNow": "വാങ്ങൂ"`. മുഴുവൻ പട്ടിക `build.js` ലെ `UI_DEFAULTS` ൽ ഉണ്ട്.
+
+## 6. Affiliate ലിങ്കുകൾ എവിടെ നിന്ന്
 
 ഓരോ സ്റ്റോറിന്റെയും affiliate പ്രോഗ്രാമിൽ ചേർന്ന് അംഗീകാരം കിട്ടണം. ലിങ്ക് ഉണ്ടാക്കേണ്ടത് അവരുടെ ഡാഷ്ബോർഡിൽ നിന്നാണ്.
 
-- **Amazon:** Amazon Associates (India). `site.json` ൽ `affiliate.amazonTag` ൽ നിങ്ങളുടെ tag (ഉദാ. `yourname-21`) കൊടുത്താൽ പ്ലെയിൻ `amazon.in/dp/...` ലിങ്കുകളിൽ അത് തനിയെ ചേരും. ഉള്ള tag മാറ്റില്ല. `amzn.to` ചെറിയ ലിങ്കുകളിൽ tag ഉള്ളിൽ തന്നെയുണ്ട്.
-- **Flipkart, Shopsy, Meesho, Myntra:** അവയുടെ സ്വന്തം affiliate പ്രോഗ്രാമിലൂടെയോ, EarnKaro, Cuelinks, INRDeals പോലുള്ള affiliate നെറ്റ്വർക്കുകളിലൂടെയോ. ഏതൊക്കെ ലഭ്യമാണെന്ന് അവരുടെ സൈറ്റിൽ ഇപ്പോൾ നോക്കുക.
+- **Amazon:** Amazon Associates (India). **Flipkart:** Flipkart Affiliate (നിങ്ങൾക്ക് അനുമതി കിട്ടിയവ).
+- **Meesho, Shopsy, Myntra തുടങ്ങിയവ:** അവയുടെ സ്വന്തം പ്രോഗ്രാമിലൂടെയോ, EarnKaro, Cuelinks, INRDeals പോലുള്ള affiliate നെറ്റ്വർക്കുകളിലൂടെയോ. ഏതൊക്കെ ലഭ്യമാണെന്ന് അവരുടെ സൈറ്റിൽ ഇപ്പോൾ നോക്കുക.
 - **YouTube Shopping:** നിങ്ങൾ YouTube Partner Program-ൽ യോഗ്യരാണെങ്കിൽ ലിങ്കുകൾ അതുവഴിയും കിട്ടും.
 
-ഓരോ പ്രോഗ്രാമിന്റെയും നിബന്ധനകൾ വായിക്കുക. ഉദാഹരണത്തിന് Amazon, API വഴിയല്ലാതെ വില കൈകൊണ്ട് എഴുതുന്നത് വിലക്കുന്നു. അതുകൊണ്ടാണ് ഈ സൈറ്റിൽ വില കാണിക്കാത്തത്. `site.json` ലെ `affiliate.disclosure` ൽ ഉള്ളത് Amazon-ന് വേണ്ട വാചകമാണ്. Amazon ഉപയോഗിക്കുന്നില്ലെങ്കിൽ അത് മാറ്റുകയോ ഒഴിവാക്കുകയോ ചെയ്യാം.
+`site.json` ലെ `affiliate.disclosure` ൽ ഉള്ളത് Amazon-ന് വേണ്ട വാചകമാണ്. Amazon ഉപയോഗിക്കുന്നില്ലെങ്കിൽ അത് മാറ്റുകയോ ഒഴിവാക്കുകയോ ചെയ്യാം.
 
-## 6. Google AdSense ചേർക്കാൻ
+## 7. Google AdSense ചേർക്കാൻ
 
-1. സൈറ്റ് **സ്വന്തം domain-ൽ ലൈവ് ആക്കുക** (താഴെ ഭാഗം 7). `*.pages.dev` പോലുള്ള സൗജന്യ subdomain സാധാരണ AdSense അംഗീകരിക്കില്ല.
+1. സൈറ്റ് **സ്വന്തം domain-ൽ ലൈവ് ആക്കുക** (താഴെ ഭാഗം 8). `*.pages.dev` പോലുള്ള സൗജന്യ subdomain സാധാരണ AdSense അംഗീകരിക്കില്ല.
 2. [adsense.google.com](https://adsense.google.com) ൽ അക്കൗണ്ട് എടുത്ത് സൈറ്റ് ചേർക്കുക. അവിടെ കാണിക്കുന്ന **Publisher ID** (`ca-pub-...`) പകർത്തുക.
 3. `data/site.json` ൽ:
    ```json
-   "adsense": { "publisherId": "ca-pub-1234567890123456", "slots": {}, "inFeedEvery": 6 }
+   "adsense": { "publisherId": "ca-pub-1234567890123456", "slots": {}, "inFeedEvery": 8 }
    ```
    deploy ചെയ്യുക. ഇതോടെ AdSense verification കോഡും `ads.txt` ഉം തനിയെ വരും.
 4. Google സൈറ്റ് അവലോകനം ചെയ്യും (ദിവസങ്ങളോ ആഴ്ചകളോ എടുക്കാം). **അംഗീകാരം കിട്ടിയ ശേഷം** AdSense-ൽ "Ad units" ഉണ്ടാക്കി അവയുടെ slot നമ്പറുകൾ ചേർക്കുക:
@@ -98,22 +109,23 @@ npm run build        # deploy ചെയ്യാനുള്ള ഫയലുക�
    ```
    - `inFeed`: ഉൽപ്പന്ന ഗ്രിഡിനിടയിൽ (ഓരോ `inFeedEvery` ഉൽപ്പന്നങ്ങൾക്ക് ശേഷം)
    - `bottom`: ഹോം പേജിന്റെ അടിയിൽ
-   - `article`: ഓരോ ലേഖനത്തിന്റെയും അവസാനം
+   - `article`: ഉൽപ്പന്ന പേജുകളിലും ലേഖനങ്ങളിലും
    
-   slot ഒന്നും കൊടുത്തില്ലെങ്കിൽ AdSense-ന്റെ "Auto ads" ഡാഷ്ബോർഡിൽ നിന്ന് ഓൺ ചെയ്യാം.
+   slot ഒന്നും കൊടുത്തില്ലെങ്കിൽ AdSense-ന്റെ "Auto ads" ഡാഷ്ബോർഡിൽ നിന്ന് ഓൺ ചെയ്യാം. പരസ്യം ലഭ്യമല്ലാത്തപ്പോൾ ആ സ്ഥലം തനിയെ ചുരുങ്ങും.
 5. AdSense-ൽ **Privacy & messaging** ൽ Google-ന്റെ consent message ഓൺ ചെയ്യുക. EU/UK സന്ദർശകർക്ക് ഇത് ആവശ്യമാണ്. Privacy Policy-യിലും ഇത് പറയുന്നുണ്ട്.
 
 ### AdSense അംഗീകാരം കിട്ടാൻ (പ്രധാനം)
 
-ഉൽപ്പന്ന ലിങ്കുകൾ മാത്രമുള്ള സൈറ്റുകൾ "low value content" എന്ന കാരണത്താൽ പലപ്പോഴും നിരസിക്കപ്പെടാറുണ്ട്. അതിനാൽ:
+ഉൽപ്പന്ന ലിങ്കുകളും വിലകളും മാത്രമുള്ള സൈറ്റുകൾ "low value content" എന്ന കാരണത്താൽ പലപ്പോഴും നിരസിക്കപ്പെടാറുണ്ട്. അതിനാൽ:
 
-- **സ്വന്തം വാക്കുകളിൽ എഴുതിയ ലേഖനങ്ങൾ** `content/posts/` ൽ ചേർക്കുക: buying guides, ഉൽപ്പന്ന അനുഭവങ്ങൾ, താരതമ്യങ്ങൾ. എത്ര വേണമെന്ന് Google കൃത്യമായി പറയുന്നില്ല, എന്നാൽ കൂടുതൽ നല്ല ഉള്ളടക്കം ഉള്ളത് സഹായിക്കും. മറ്റുള്ളവരുടെ ടെക്സ്റ്റ് പകർത്തരുത്.
-- `content/pages/about.md` യും `content/posts/welcome.md` ലെയും `[[EDIT: ...]]` ഭാഗങ്ങൾ നിങ്ങളുടെ സ്വന്തം വാക്കുകളിലേക്ക് മാറ്റുക. `build` അവ ബാക്കിയുണ്ടെങ്കിൽ മുന്നറിയിപ്പ് തരും.
+- **ഓരോ ഉൽപ്പന്നത്തിനും സ്വന്തം വാക്കുകളിലുള്ള `description`** (50+ വാക്ക്) എഴുതുക. നിർമ്മാതാവിന്റെയോ സ്റ്റോറിന്റെയോ വിവരണം പകർത്തരുത്. ഇല്ലാത്തവയെ `build` മുന്നറിയിപ്പായി പറയും.
+- **സ്വന്തം ലേഖനങ്ങൾ** `content/posts/` ൽ ചേർക്കുക: buying guides, താരതമ്യങ്ങൾ, അനുഭവങ്ങൾ. എത്ര വേണമെന്ന് Google കൃത്യമായി പറയുന്നില്ല, കൂടുതൽ നല്ല ഉള്ളടക്കം സഹായിക്കും.
+- `content/pages/about.md` യും `content/posts/welcome.md` ലെയും `[[EDIT: ...]]` ഭാഗങ്ങൾ നിങ്ങളുടെ സ്വന്തം വാക്കുകളിലേക്ക് മാറ്റുക. ബാക്കിയുണ്ടെങ്കിൽ `build` മുന്നറിയിപ്പ് തരും.
 - സ്വന്തം പരസ്യങ്ങളിൽ ക്ലിക്ക് ചെയ്യരുത്, ക്ലിക്ക് ചെയ്യാൻ ആരോടും ആവശ്യപ്പെടരുത് (അക്കൗണ്ട് നിരോധിക്കപ്പെടും).
 - Privacy Policy, Disclosure, Terms എന്നിവ **മാതൃകകൾ മാത്രമാണ്, നിയമോപദേശമല്ല.** വായിച്ച് നിങ്ങളുടെ സാഹചര്യത്തിന് ചേർന്നതാക്കുക.
 - AdSense, Amazon Associates നിബന്ധനകൾ മാറിക്കൊണ്ടിരിക്കും. അവയുടെ ഔദ്യോഗിക പേജുകൾ ഇടയ്ക്ക് പരിശോധിക്കുക.
 
-## 7. ലൈവ് ആക്കാൻ (Deploy)
+## 8. ലൈവ് ആക്കാൻ (Deploy)
 
 ### a) Cloudflare Pages (സൗജന്യം, ശുപാർശ)
 1. ഈ റിപ്പോ GitHub-ൽ ഉണ്ടാകണം.
@@ -127,12 +139,13 @@ Build command `node build.js`, Publish directory `dist`. ബാക്കി ഒ�
 ### Domain
 Namecheap, GoDaddy, Cloudflare Registrar തുടങ്ങിയവയിൽ നിന്ന് domain വാങ്ങി, Pages/Netlify-ലെ "Custom domains" ൽ ചേർക്കുക. തുടർന്ന് `site.json` ലെ `url` മാറ്റുക.
 
-## 8. ലൈവ് ആക്കുന്നതിന് മുമ്പുള്ള ചെക്ക്‌ലിസ്റ്റ്
+## 9. ലൈവ് ആക്കുന്നതിന് മുമ്പുള്ള ചെക്ക്‌ലിസ്റ്റ്
 
 - [ ] `npm run build` ന്റെ ⚠ ലിസ്റ്റ് ശൂന്യമാണ്
-- [ ] സാമ്പിൾ ഉൽപ്പന്നങ്ങൾ മായ്ച്ച്, സ്വന്തം ഉൽപ്പന്നങ്ങളും ചിത്രങ്ങളും ചേർത്തു
+- [ ] സാമ്പിൾ ഉൽപ്പന്നങ്ങൾ മായ്ച്ച്, സ്വന്തം ഉൽപ്പന്നങ്ങൾ, ചിത്രങ്ങൾ, വിവരണങ്ങൾ ചേർത്തു
 - [ ] Affiliate ലിങ്കുകൾ നിങ്ങളുടെ ID-യോടെയാണ്, ഓരോന്നും തുറന്ന് ശരിയെന്ന് നോക്കി
-- [ ] പേര്, ഇമെയിൽ, domain, ഫോട്ടോ ശരിയാക്കി
+- [ ] വിലകൾ ശരിയാണ്, `priceUpdated` തീയതി ഉണ്ട്; ഓരോ പ്രോഗ്രാമിന്റെയും വില സംബന്ധിച്ച നിയമം പരിശോധിച്ചു
+- [ ] സ്റ്റോർ പേര്, ഇമെയിൽ, domain ശരിയാക്കി
 - [ ] About, ആദ്യ ലേഖനം സ്വന്തം വാക്കുകളിൽ എഴുതി
 - [ ] Privacy, Disclosure, Terms വായിച്ച് ഉറപ്പാക്കി
-- [ ] ഫോണിൽ തുറന്ന് search, categories, collections പരീക്ഷിച്ചു
+- [ ] ഫോണിൽ തുറന്ന് search, categories, filter, Buy ബട്ടണുകൾ പരീക്ഷിച്ചു

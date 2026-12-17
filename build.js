@@ -2,7 +2,7 @@
 'use strict';
 
 /*
- * Static site generator for the affiliate storefront.
+ * Static site generator for the price-comparison affiliate store.
  *
  *   node build.js                  -> writes ./dist
  *   node build.js --show-ad-slots  -> also draws dashed boxes where AdSense units will go
@@ -31,27 +31,55 @@ const warn = (m) => warnings.push(m);
 /* ------------------------------------------------------------------ config */
 
 const UI_DEFAULTS = {
-  blocksTitle: 'Find products here 👇',
-  searchPlaceholder: 'Search products, collections',
+  search: 'Search',
+  searchPlaceholder: 'Search products',
+  heroTitle: 'Compare prices before you buy',
+  heroText: '',
+  trust: [
+    'The same product from several stores, side by side',
+    'Buttons go straight to the store you pick',
+    'Free to use, no extra cost to you',
+  ],
   all: 'All',
+  categories: 'Categories',
+  sortBy: 'Sort',
+  sortNew: 'Newest first',
+  sortLow: 'Price: low to high',
+  sortHigh: 'Price: high to low',
+  storeFilter: 'Store',
+  allStores: 'All stores',
+  productCount: '{n} products',
+  productCountOne: '1 product',
+  from: 'From',
+  bestPrice: 'Best price',
+  checkPriceShort: 'Check',
+  checkPriceLong: 'Check price on store',
   buyNow: 'Buy now',
-  watchReel: 'Watch reel',
-  viewCollection: 'View collection',
-  itemsBadge: '{n} items',
-  noResults: 'No products found. Try a different search.',
+  buyOn: 'Buy on {store}',
+  viewDetails: 'View details',
+  comparePrices: 'Compare prices',
+  watchVideo: 'Watch video',
+  aboutProduct: 'About this product',
+  highlights: 'Highlights',
+  related: 'You may also like',
+  home: 'Home',
+  priceAsOf: 'Prices as last checked on {date}.',
+  priceNote:
+    'Prices and availability change often and are set by the stores. Please confirm the final price on the store before you buy.',
   affiliateLine:
     'Some links on this site are affiliate links. If you buy through them I may earn a small commission at no extra cost to you.',
   learnMore: 'Learn more',
-  shop: 'Shop',
+  noResults: 'No products found. Try a different search or filter.',
   blog: 'Blog',
   about: 'About',
   contact: 'Contact',
   privacy: 'Privacy Policy',
   disclosure: 'Affiliate Disclosure',
   terms: 'Terms',
-  close: 'Close',
+  explore: 'Explore',
+  legal: 'Legal',
+  compareAt: 'Compare prices at',
   advertisement: 'Advertisement',
-  scrollCategories: 'Scroll categories',
   blogIntro: 'Guides, tips and notes about the products I share.',
   noPosts: 'No articles yet.',
   backToShop: '← Back to products',
@@ -62,17 +90,16 @@ const UI_DEFAULTS = {
 
 const DEFAULT_SITE = {
   name: 'My Store',
-  bio: '',
   url: '',
   lang: 'en',
   description: '',
   contactEmail: '',
-  cover: '',
-  photo: '',
-  accent: '#000000',
+  logo: '',
+  accent: '#4f46e5',
   social: {},
   categories: [],
   affiliate: { amazonTag: '', disclosure: '' },
+  prices: { show: true, hideFor: [], currency: '₹', maxAgeDays: 7 },
   adsense: { publisherId: '', slots: {}, inFeedEvery: 8 },
   ui: UI_DEFAULTS,
 };
@@ -106,7 +133,9 @@ if (!Array.isArray(rawProducts)) {
 const BASE = String(site.url || '').trim().replace(/\/+$/, '');
 const YEAR = new Date().getFullYear();
 
-const accent = /^#[0-9a-f]{6}$/i.test(site.accent) ? site.accent : (warn('site.json: "accent" must look like #000000'), '#000000');
+const accent = /^#[0-9a-f]{6}$/i.test(site.accent)
+  ? site.accent
+  : (warn('site.json: "accent" must look like #4f46e5'), '#4f46e5');
 
 function inkFor(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -176,6 +205,14 @@ function withAmazonTag(url) {
   return url;
 }
 
+const slugify = (s) =>
+  String(s)
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+
 /* ------------------------------------------------------------ url helpers */
 
 let depth = 0; // directory depth of the page being rendered (used by --relative)
@@ -202,6 +239,8 @@ function write(rel, data) {
 function fileHash(rel) {
   return crypto.createHash('md5').update(fs.readFileSync(path.join(ROOT, rel))).digest('hex').slice(0, 8);
 }
+
+const placeholders = new Map(); // web path -> svg (written after dist/ is cleaned)
 
 function prepareDist() {
   if (DIST === ROOT || ROOT.startsWith(DIST + path.sep) || DIST === path.parse(DIST).root) {
@@ -293,8 +332,23 @@ const posts = loadMdDir('content/posts').sort((a, b) => (a.date < b.date ? 1 : -
 /* --------------------------------------------------------------- products */
 
 const AFF_REL = 'sponsored nofollow noopener';
+const priceCfg = site.prices;
+const hideFor = new Set((priceCfg.hideFor || []).map((s) => String(s).toLowerCase()));
 
-const placeholders = new Map(); // web path -> svg (written after dist/ is cleaned)
+const money = (n) => `${priceCfg.currency}${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+
+function parsePrice(v) {
+  if (v === undefined || v === null || v === '') return null;
+  const n = Number(String(v).replace(/[^\d.]/g, ''));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+const fmtDate = (d) => {
+  const t = new Date(d);
+  return Number.isNaN(t.getTime())
+    ? ''
+    : t.toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+};
 
 function placeholder(title, key) {
   let hue = 0;
@@ -310,77 +364,134 @@ function placeholder(title, key) {
   const webPath = `/images/ph/${key}.svg`;
   placeholders.set(
     webPath,
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="hsl(${hue} 45% 90%)"/>` +
-      `<text x="300" y="345" font-family="Poppins,Arial,sans-serif" font-size="160" font-weight="600" text-anchor="middle" fill="hsl(${hue} 35% 45%)">${esc(letters)}</text></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="hsl(${hue} 45% 92%)"/>` +
+      `<text x="300" y="345" font-family="Inter,Arial,sans-serif" font-size="160" font-weight="600" text-anchor="middle" fill="hsl(${hue} 35% 45%)">${esc(letters)}</text></svg>`,
   );
   return webPath;
 }
 
-function normItem(x, label, key, fallbackTitle, isSample) {
-  const link = String((x && x.link) || '').trim();
+function normOffer(o, label, defaultUpdated) {
+  const link = String((o && o.link) || '').trim();
   if (!/^https?:\/\//i.test(link)) {
-    warn(`${label}: "link" must start with http:// or https:// — item skipped`);
+    warn(`${label}: an offer's "link" must start with http:// or https:// — that offer was skipped`);
     return null;
   }
-  const title = String(x.title || fallbackTitle || '').trim();
-  const image = String(x.image || '').trim();
-  if (!image && !isSample) warn(`${label}: no "image" — a grey placeholder is shown`);
-  return {
-    title,
-    link: withAmazonTag(link),
-    image: image || placeholder(title || key, key),
-    store: String(x.store || '').trim() || storeOf(link),
-    description: String(x.description || '').trim(),
-  };
+  const store = String(o.store || '').trim() || storeOf(link) || hostOf(link).replace(/^www\./, '');
+  let price = parsePrice(o.price);
+  if (o.price !== undefined && o.price !== '' && price === null) warn(`${label}: could not read the price "${o.price}" for ${store}`);
+  if (!priceCfg.show || hideFor.has(store.toLowerCase())) price = null;
+  const updated = String(o.updated || defaultUpdated || '').trim();
+  if (updated && !/^\d{4}-\d{2}-\d{2}$/.test(updated)) warn(`${label}: dates must look like 2026-12-31 (got "${updated}")`);
+  return { store, key: slugify(store) || 'store', link: withAmazonTag(link), price, updated };
 }
 
-const categories = [];
 const products = [];
-let sampleCount = 0;
+const usedSlugs = new Set();
+const sampleTitles = [];
+const noDescription = [];
+const missingDate = [];
+const stale = [];
 
 rawProducts.forEach((p, i) => {
-  const label = `products.json #${i + 1} (${p.title || 'untitled'})`;
-  const id = `c${i + 1}`;
   const title = String(p.title || '').trim();
-  if (!title) warn(`${label}: missing "title"`);
-  const items = (Array.isArray(p.items) ? p.items : [p])
-    .map((it, j) =>
-      normItem(it, Array.isArray(p.items) ? `${label} item ${j + 1}` : label, `${id}-${j + 1}`, title, Boolean(p.sample)),
-    )
-    .filter(Boolean);
-  if (!items.length) return;
-  if (p.sample) sampleCount++;
-  const category = String(p.category || '').trim();
-  if (!category) warn(`${label}: no "category" — it will only appear under "All"`);
-  if (category && !categories.includes(category)) categories.push(category);
+  const label = `products.json #${i + 1} (${title || 'untitled'})`;
+  if (!title) {
+    warn(`${label}: missing "title" — skipped`);
+    return;
+  }
+  const rawOffers = Array.isArray(p.offers) ? p.offers : p.link ? [{ link: p.link, price: p.price, store: p.store }] : [];
+  const seen = new Set();
+  const offers = rawOffers
+    .map((o) => normOffer(o, label, String(p.priceUpdated || '').trim()))
+    .filter(Boolean)
+    .filter((o) => {
+      if (seen.has(o.key)) {
+        warn(`${label}: store "${o.store}" is listed twice — the duplicate was ignored`);
+        return false;
+      }
+      seen.add(o.key);
+      return true;
+    });
+  if (!offers.length) {
+    warn(`${label}: no valid store links under "offers" — skipped`);
+    return;
+  }
+
+  // cheapest first; offers without a price keep their order at the end
+  const priced = offers.filter((o) => o.price !== null).sort((a, b) => a.price - b.price);
+  const sorted = [...priced, ...offers.filter((o) => o.price === null)];
+  const min = priced.length ? priced[0].price : null;
+  const showBest = priced.length >= 2 && priced[priced.length - 1].price > min;
+  sorted.forEach((o) => {
+    o.best = showBest && o.price === min;
+  });
+
+  let slug = slugify(p.slug || title) || `product-${i + 1}`;
+  for (let n = 2; usedSlugs.has(slug); n++) slug = `${slugify(p.slug || title) || 'product'}-${n}`;
+  usedSlugs.add(slug);
+
+  const images = [].concat(p.images || p.image || []).map((s) => String(s).trim()).filter(Boolean);
+  const description = String(p.description || '').trim();
+  const isSample = Boolean(p.sample);
+  if (isSample) sampleTitles.push(title);
+  else {
+    if (!images.length) warn(`${label}: no "image" — a grey placeholder is shown`);
+    if (!p.category) warn(`${label}: no "category" — it will only appear under "All"`);
+    if (description.split(/\s+/).filter(Boolean).length < 40) noDescription.push(title);
+    for (const o of priced) {
+      if (!o.updated) missingDate.push(title);
+      else if ((Date.now() - Date.parse(`${o.updated}T00:00:00Z`)) / 86400000 > Number(priceCfg.maxAgeDays || 7)) stale.push(title);
+    }
+  }
+
+  const dates = offers.filter((o) => o.price !== null && o.updated).map((o) => o.updated).sort();
   products.push({
-    id,
-    title: title || items[0].title,
-    category,
-    description: items.length === 1 ? items[0].description : String(p.description || '').trim(),
+    order: products.length,
+    slug,
+    url: `/p/${slug}/`,
+    title,
+    category: String(p.category || '').trim(),
+    brand: String(p.brand || '').trim(),
+    summary: String(p.summary || '').trim(),
+    description,
+    highlights: (Array.isArray(p.highlights) ? p.highlights : []).map((h) => String(h).trim()).filter(Boolean),
+    tags: (Array.isArray(p.tags) ? p.tags : []).map((t) => String(t).trim()).filter(Boolean),
     reel: /^https?:\/\//i.test(String(p.reel || '')) ? String(p.reel).trim() : '',
-    image: String(p.image || '').trim() || items[0].image,
-    items,
+    images: images.length ? images : [placeholder(title, `p${i + 1}`)],
+    offers: sorted,
+    lowest: min,
+    priceCount: priced.length,
+    updated: dates.length ? dates[dates.length - 1] : '',
   });
 });
 
-if (sampleCount) warn(`${sampleCount} sample product(s) in data/products.json are still there — replace them with your own`);
+const uniq = (list) => [...new Set(list)];
+if (sampleTitles.length) warn(`${sampleTitles.length} sample product(s) in data/products.json are still there — replace them with your own`);
+if (noDescription.length) warn(`${noDescription.length} product(s) have no real "description" (under 40 words): add your own text, it helps AdSense approval — e.g. ${uniq(noDescription).slice(0, 3).join(', ')}`);
+if (missingDate.length) warn(`${uniq(missingDate).length} product(s) show prices but have no "priceUpdated" date — e.g. ${uniq(missingDate).slice(0, 3).join(', ')}`);
+if (stale.length) warn(`${uniq(stale).length} product(s) have prices older than ${priceCfg.maxAgeDays} days — update them or remove the price: ${uniq(stale).slice(0, 3).join(', ')}`);
 
-// Category chips: configured order first (only those in use), then any extra ones.
+const categories = uniq(products.map((p) => p.category).filter(Boolean));
 const chipCategories = [
   ...site.categories.filter((c) => categories.includes(c)),
   ...categories.filter((c) => !site.categories.includes(c)),
 ];
+const storeNames = uniq(products.flatMap((p) => p.offers.map((o) => o.store)));
 
 /* -------------------------------------------------------------- templates */
 
 const ARROW =
-  '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+  '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+const SEARCH_ICON =
+  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+
+const dot = (o) => `<span class="dot s-${o.key}" aria-hidden="true">${esc([...o.store][0].toUpperCase())}</span>`;
+const fill2 = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 
 function head({ title, description, urlPath, type = 'website', noindex = false, image = '' }) {
   const canonical = BASE ? `${BASE}${urlPath}` : '';
   const fonts =
-    'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Noto+Sans+Malayalam:wght@400;600&display=swap';
+    'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;600&display=swap';
   return [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -409,20 +520,54 @@ function head({ title, description, urlPath, type = 'website', noindex = false, 
     .join('\n');
 }
 
-function footerHtml() {
-  const links = [
-    ['blog', ui.blog],
-    ...pages.map((p) => [p.slug, ui[p.slug] || p.title]),
-  ];
-  return (
-    '<footer class="foot">' +
-    `<nav aria-label="Footer">${links.map(([s, l]) => `<a href="${u(`/${s}/`)}">${esc(l)}</a>`).join('')}</nav>` +
-    (site.affiliate.disclosure ? `<p>${esc(site.affiliate.disclosure)}</p>` : '') +
-    `<p>© ${YEAR} ${esc(site.name)}</p></footer>`
-  );
+function brandHtml() {
+  const mark = site.logo
+    ? `<img class="brand-logo" src="${u(site.logo)}" alt="" width="36" height="36">`
+    : `<span class="brand-mark" aria-hidden="true">${esc([...site.name][0].toUpperCase())}</span>`;
+  return `<a class="brand" href="${u('/')}">${mark}<span class="brand-name">${esc(site.name)}</span></a>`;
 }
 
-function shell({ title, description, urlPath, body, wide = false, type, noindex, image, bodyClass = '' }) {
+function siteHeader() {
+  return `<header class="site-head"><div class="wrap head-row">
+${brandHtml()}
+<form class="head-search" id="search-form" action="${u('/')}" method="get" role="search">
+<input id="q" name="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="${esc(ui.searchPlaceholder)}" aria-label="${esc(ui.searchPlaceholder)}">
+<button type="submit" aria-label="${esc(ui.search)}">${SEARCH_ICON}</button>
+</form>
+<nav class="head-nav" aria-label="Main"><a href="${u('/blog/')}">${esc(ui.blog)}</a><a href="${u('/about/')}">${esc(ui.about)}</a></nav>
+</div></header>`;
+}
+
+function footerHtml() {
+  const label = (p) => ui[p.slug] || p.title;
+  const legalSlugs = ['privacy', 'disclosure', 'terms'];
+  const explore = [
+    `<li><a href="${u('/blog/')}">${esc(ui.blog)}</a></li>`,
+    ...pages.filter((p) => !legalSlugs.includes(p.slug)).map((p) => `<li><a href="${u(`/${p.slug}/`)}">${esc(label(p))}</a></li>`),
+  ];
+  const legal = pages.filter((p) => legalSlugs.includes(p.slug)).map((p) => `<li><a href="${u(`/${p.slug}/`)}">${esc(label(p))}</a></li>`);
+  const socials = [
+    ['YouTube', site.social.youtube],
+    ['Instagram', site.social.instagram],
+    ['Facebook', site.social.facebook],
+    ['X', site.social.x],
+  ].filter(([, url]) => /^https?:\/\//i.test(url || ''));
+  return `<footer class="foot"><div class="wrap foot-grid">
+<div class="foot-brand">${brandHtml()}${site.description ? `<p>${esc(site.description)}</p>` : ''}${
+    socials.length ? `<p class="foot-social">${socials.map(([n, url]) => `<a href="${esc(url)}" target="_blank" rel="me noopener">${n}</a>`).join('')}</p>` : ''
+  }</div>
+<nav aria-label="${esc(ui.explore)}"><h4>${esc(ui.explore)}</h4><ul>${explore.join('')}</ul></nav>
+<nav aria-label="${esc(ui.legal)}"><h4>${esc(ui.legal)}</h4><ul>${legal.join('')}</ul></nav>
+</div>
+<div class="wrap foot-bottom">
+${storeNames.length ? `<p>${esc(ui.compareAt)}: ${esc(storeNames.join(' · '))}</p>` : ''}
+${site.affiliate.disclosure ? `<p>${esc(site.affiliate.disclosure)}</p>` : ''}
+<p>© ${YEAR} ${esc(site.name)}</p>
+</div></footer>`;
+}
+
+function shell({ title, description, urlPath, body, type, noindex, image, bodyClass = '' }) {
+  const needsJs = bodyClass === 'is-home' || bodyClass === 'is-product';
   return `<!DOCTYPE html>
 <html lang="${esc(site.lang)}" style="--accent:${accent};--accent-ink:${inkFor(accent)}">
 <head>
@@ -430,64 +575,45 @@ ${head({ title, description, urlPath, type, noindex, image })}
 </head>
 <body class="${bodyClass}">
 <a class="skip" href="#main">Skip to content</a>
-<div class="page${wide ? ' page--wide' : ''}">
+${siteHeader()}
 ${body}
 ${footerHtml()}
-</div>
-${bodyClass === 'is-home' ? `<script src="${u('/app.js')}?v=${fileHash('src/app.js')}" defer></script>` : ''}
+${needsJs ? `<script src="${u('/app.js')}?v=${fileHash('src/app.js')}" defer></script>` : ''}
 </body>
 </html>
 `;
 }
 
-/* ---- home ---- */
+/* ---- product cards ---- */
 
-function reelButton(p) {
-  return p.reel
-    ? `<a class="btn btn-outline btn-reel" href="${esc(p.reel)}" target="_blank" rel="noopener">${esc(ui.watchReel)}</a>`
-    : '';
+function cardOffer(p, o) {
+  const aria = fill2(ui.buyOn, { store: o.store }) + (o.price !== null ? ` — ${money(o.price)}` : '');
+  return (
+    `<li><a class="offer${o.best ? ' is-best' : ''}" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}" aria-label="${esc(aria)}">` +
+    `${dot(o)}<span class="o-name">${esc(o.store)}</span>` +
+    `<span class="o-price">${o.price !== null ? esc(money(o.price)) : `<span class="muted">${esc(ui.checkPriceShort)}</span>`}</span>` +
+    `<span class="o-go"><span class="o-go-text">${esc(ui.buyNow)}</span>${ARROW}</span></a></li>`
+  );
 }
 
 function card(p, index) {
-  const multi = p.items.length > 1;
-  const stores = [...new Set(p.items.map((i) => i.store).filter(Boolean))].join(' · ');
-  const search = [p.title, p.category, p.description, stores, ...p.items.map((i) => i.title)].join(' ').toLowerCase();
-  const badge = multi ? `<span class="badge">${esc(ui.itemsBadge.replace('{n}', p.items.length))}</span>` : '';
-  const img = `<img src="${u(p.image)}" alt="${esc(p.title)}" width="600" height="600" decoding="async"${index > 3 ? ' loading="lazy"' : ''}>${badge}`;
-  const first = p.items[0];
-
-  const media = multi
-    ? `<button type="button" class="card-media" data-open="${p.id}" aria-label="${esc(`${ui.viewCollection}: ${p.title}`)}">${img}</button>`
-    : `<a class="card-media" href="${esc(first.link)}" target="_blank" rel="${AFF_REL}">${img}</a>`;
-  const main = multi
-    ? `<button type="button" class="btn btn-solid btn-main" data-open="${p.id}">${esc(ui.viewCollection)} ${ARROW}</button>`
-    : `<a class="btn btn-solid btn-main" href="${esc(first.link)}" target="_blank" rel="${AFF_REL}">${esc(ui.buyNow)} ${ARROW}</a>`;
-
-  const sheet = multi
-    ? `<dialog class="sheet" id="${p.id}" aria-labelledby="${p.id}-t"><div class="sheet-body">` +
-      `<div class="sheet-head"><h3 id="${p.id}-t">${esc(p.title)}</h3><button type="button" class="sheet-close" data-close aria-label="${esc(ui.close)}">×</button></div>` +
-      `<ul class="sheet-list">${p.items
-        .map(
-          (it) =>
-            `<li class="sheet-item"><img src="${u(it.image)}" alt="" width="72" height="72" loading="lazy">` +
-            `<div><p class="sheet-title">${esc(it.title || p.title)}</p>${it.store ? `<p class="store">${esc(it.store)}</p>` : ''}</div>` +
-            `<a class="btn btn-solid btn-sm" href="${esc(it.link)}" target="_blank" rel="${AFF_REL}">${esc(ui.buyNow)} ${ARROW}</a></li>`,
-        )
-        .join('')}</ul></div></dialog>`
-    : '';
-
+  const search = [p.title, p.category, p.brand, p.summary, ...p.tags, ...p.offers.map((o) => o.store)].join(' ').toLowerCase();
+  const priceLine =
+    p.lowest !== null
+      ? `<p class="card-price">${p.priceCount > 1 ? `<span>${esc(ui.from)}</span> ` : ''}<strong>${esc(money(p.lowest))}</strong></p>`
+      : `<p class="card-price"><span>${esc(ui.checkPriceLong)}</span></p>`;
   return (
-    `<article class="card" data-cat="${esc(p.category)}" data-search="${esc(search)}">` +
-    media +
-    `<h3 class="card-title">${esc(p.title)}</h3>` +
-    (stores ? `<p class="store">${esc(stores)}</p>` : '') +
-    (p.description ? `<p class="desc">${esc(p.description)}</p>` : '') +
-    main +
-    reelButton(p) +
-    sheet +
-    '</article>'
+    `<article class="card" data-cat="${esc(p.category)}" data-search="${esc(search)}" data-price="${p.lowest ?? ''}" ` +
+    `data-stores="${esc(p.offers.map((o) => o.key).join(' '))}" data-order="${p.order}">` +
+    `<a class="card-media" href="${u(p.url)}" tabindex="-1" aria-hidden="true"><img src="${u(p.images[0])}" alt="" width="600" height="600" decoding="async"${index > 3 ? ' loading="lazy"' : ''}></a>` +
+    `<div class="card-body"><h3 class="card-title"><a href="${u(p.url)}">${esc(p.title)}</a></h3>` +
+    priceLine +
+    `<ul class="offers">${p.offers.map((o) => cardOffer(p, o)).join('')}</ul>` +
+    `<a class="details" href="${u(p.url)}">${esc(ui.viewDetails)} →</a></div></article>`
   );
 }
+
+/* ---- home ---- */
 
 function homeBody() {
   const every = Number(site.adsense.inFeedEvery) || 0;
@@ -500,47 +626,32 @@ function homeBody() {
     }
   });
 
-  const cover = site.cover
-    ? `<div class="cover-img"><img src="${u(site.cover)}" alt="" width="1280" height="720"></div>`
-    : '<div class="cover-img"></div>';
-  const photo = site.photo
-    ? `<div class="photo"><img src="${u(site.photo)}" alt="${esc(site.name)}" width="104" height="104"></div>`
-    : '';
-  const socials = [
-    ['YouTube', site.social.youtube],
-    ['Instagram', site.social.instagram],
-    ['Facebook', site.social.facebook],
-    ['X', site.social.x],
-  ].filter(([, url]) => /^https?:\/\//i.test(url || ''));
-
   const chips = chipCategories.length
-    ? `<div class="chips-wrap js-only"><div class="chips" id="chips" role="group" aria-label="Categories">` +
+    ? `<div class="cat-bar js-only" role="group" aria-label="${esc(ui.categories)}">` +
       `<button type="button" class="chip" data-cat="" aria-pressed="true">${esc(ui.all)}</button>` +
-      chipCategories
-        .map((c) => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="false">${esc(c)}</button>`)
-        .join('') +
-      `</div><button type="button" class="chips-next" id="chips-next" aria-label="${esc(ui.scrollCategories)}">` +
-      '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div>'
+      chipCategories.map((c) => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('') +
+      '</div>'
     : '';
 
-  return `<header class="cover">${cover}${photo}</header>
-<section class="id${site.photo ? '' : ' no-photo'}">
-<h1>${esc(site.name)}</h1>
-${site.bio ? `<p class="bio">${esc(site.bio)}</p>` : ''}
-<nav class="links" aria-label="Site">
-<a href="${u('/blog/')}">${esc(ui.blog)}</a><a href="${u('/about/')}">${esc(ui.about)}</a>${socials
-    .map(([n, url]) => `<a href="${esc(url)}" target="_blank" rel="me noopener">${n}</a>`)
-    .join('')}
-</nav>
-</section>
-<main id="main">
-<h2 class="blocks-title">${esc(ui.blocksTitle)}</h2>
-<div class="search js-only">
-<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-<input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="${esc(ui.searchPlaceholder)}" aria-label="${esc(ui.searchPlaceholder)}">
-</div>
+  const storeOptions = storeNames
+    .map((s) => `<option value="${esc(slugify(s))}">${esc(s)}</option>`)
+    .join('');
+
+  return `<section class="hero"><div class="wrap">
+<h1>${esc(ui.heroTitle)}</h1>
+<p>${esc(ui.heroText || site.description)}</p>
+<ul class="trust">${ui.trust.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+</div></section>
+<main id="main" class="wrap">
 ${chips}
-<p class="aff-note">${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>
+<div class="toolbar">
+<p class="count" id="count" data-one="${esc(ui.productCountOne)}" data-many="${esc(ui.productCount)}">${esc(products.length === 1 ? ui.productCountOne : fill2(ui.productCount, { n: products.length }))}</p>
+<div class="tools js-only">
+<label>${esc(ui.storeFilter)}<select id="store"><option value="">${esc(ui.allStores)}</option>${storeOptions}</select></label>
+<label>${esc(ui.sortBy)}<select id="sort"><option value="new">${esc(ui.sortNew)}</option><option value="low">${esc(ui.sortLow)}</option><option value="high">${esc(ui.sortHigh)}</option></select></label>
+</div>
+</div>
+<p class="aff-note">${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a>${priceCfg.show ? ` ${esc(ui.priceNote)}` : ''}</p>
 <div class="grid" id="grid">
 ${cards.join('\n')}
 </div>
@@ -550,11 +661,95 @@ ${adUnit('bottom')}
 <noscript><style>.js-only{display:none!important}</style></noscript>`;
 }
 
+/* ---- product page ---- */
+
+function plainText(md, max) {
+  const t = md
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[*#`>_]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return t.length > max ? `${t.slice(0, max - 1).trim()}…` : t;
+}
+
+function productBody(p) {
+  const catLink = p.category ? `${u('/')}?cat=${encodeURIComponent(p.category)}` : '';
+  const crumbs = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${u('/')}">${esc(ui.home)}</a>${
+    p.category ? ` <span>›</span> <a href="${esc(catLink)}">${esc(p.category)}</a>` : ''
+  } <span>›</span> <span aria-current="page">${esc(p.title)}</span></nav>`;
+
+  const gallery =
+    `<div class="gallery"><div class="gallery-main"><img id="main-img" src="${u(p.images[0])}" alt="${esc(p.title)}" width="800" height="800"></div>` +
+    (p.images.length > 1
+      ? `<div class="thumbs">${p.images
+          .map(
+            (src, i) =>
+              `<button type="button" class="thumb" data-src="${esc(u(src))}" aria-label="Image ${i + 1}" aria-current="${i === 0}"><img src="${u(src)}" alt="" width="64" height="64" loading="lazy"></button>`,
+          )
+          .join('')}</div>`
+      : '') +
+    '</div>';
+
+  const best = p.offers.find((o) => o.best);
+  const bestLine = best
+    ? `<p class="best-line">${esc(ui.bestPrice)}: <strong>${esc(money(best.price))}</strong> · ${esc(best.store)}</p>`
+    : p.lowest !== null && p.priceCount === 1
+      ? `<p class="best-line"><strong>${esc(money(p.lowest))}</strong></p>`
+      : '';
+
+  const rows = p.offers
+    .map(
+      (o) =>
+        `<li class="compare-row${o.best ? ' is-best' : ''}">` +
+        `<div class="c-store">${dot(o)}<span>${esc(o.store)}</span>${o.best ? `<span class="tag-best">${esc(ui.bestPrice)}</span>` : ''}</div>` +
+        `<div class="c-price">${o.price !== null ? esc(money(o.price)) : `<span class="muted">${esc(ui.checkPriceLong)}</span>`}</div>` +
+        `<a class="btn btn-solid" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}">${esc(fill2(ui.buyOn, { store: o.store }))} ${ARROW}</a></li>`,
+    )
+    .join('');
+
+  const asOf = p.priceCount && p.updated ? `${fill2(ui.priceAsOf, { date: fmtDate(p.updated) })} ` : '';
+  const reel = p.reel
+    ? `<a class="btn btn-outline" href="${esc(p.reel)}" target="_blank" rel="noopener">${esc(ui.watchVideo)} ${ARROW}</a>`
+    : '';
+
+  const text =
+    p.description || p.highlights.length
+      ? `<section class="prose pdp-text">` +
+        (p.description ? `<h2>${esc(ui.aboutProduct)}</h2>${markdown(p.description, mdOpts)}` : '') +
+        (p.highlights.length ? `<h2>${esc(ui.highlights)}</h2><ul>${p.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : '') +
+        '</section>'
+      : '';
+
+  const related = products.filter((q) => q !== p && p.category && q.category === p.category).slice(0, 4);
+  const relatedHtml = related.length
+    ? `<section class="related"><h2>${esc(ui.related)}</h2><div class="grid">${related.map((q, i) => card(q, i + 4)).join('')}</div></section>`
+    : '';
+
+  return `<main id="main" class="wrap product">
+${crumbs}
+<div class="pdp">
+${gallery}
+<div class="buy-box">
+${p.brand ? `<p class="brand-line">${esc(p.brand)}</p>` : ''}
+<h1>${esc(p.title)}</h1>
+${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ''}
+${bestLine}
+<h2 class="compare-h">${esc(ui.comparePrices)}</h2>
+<ul class="compare">${rows}</ul>
+<p class="fine">${esc(asOf)}${esc(ui.priceNote)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>
+${reel}
+</div>
+</div>
+${text}
+${adUnit('article')}
+${relatedHtml}
+</main>`;
+}
+
 /* ---- inner pages ---- */
 
 function innerBody({ title, meta = '', html, after = '', back = '' }) {
-  return `<div class="bar"><a class="bar-brand" href="${u('/')}">${esc(site.name)}</a><a href="${u('/')}">${esc(ui.shop)}</a></div>
-<main id="main" class="prose-wrap">
+  return `<main id="main" class="wrap wrap--narrow prose-wrap">
 <article class="prose">
 <h1>${esc(title)}</h1>
 ${meta}
@@ -564,13 +759,6 @@ ${after}
 ${back}
 </main>`;
 }
-
-const fmtDate = (d) => {
-  const t = new Date(d);
-  return Number.isNaN(t.getTime())
-    ? ''
-    : t.toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
-};
 
 /* ---------------------------------------------------------------- emitting */
 
@@ -586,19 +774,33 @@ function emit(urlPath, render, { listed = true } = {}) {
 function build() {
   prepareDist();
 
-  const homeDesc = site.description || `${site.name} — ${site.bio}`.trim();
-  const ogImage = site.photo && !/\.svg$/i.test(site.photo) ? absolute(site.photo) : '';
-
   emit('/', () =>
     shell({
-      title: site.bio ? `${site.name} — ${site.bio}` : site.name,
-      description: homeDesc,
+      title: `${site.name} — ${ui.heroTitle}`,
+      description: site.description || ui.heroTitle,
       urlPath: '/',
       body: homeBody(),
       bodyClass: 'is-home',
-      image: ogImage,
     }),
   );
+
+  for (const p of products) {
+    emit(p.url, () => {
+      const stores = p.offers.map((o) => o.store).join(', ');
+      const desc =
+        p.summary ||
+        (p.description ? plainText(p.description, 155) : `${ui.comparePrices}: ${p.title} — ${stores}.`);
+      const img = p.images[0] && !/\.svg$/i.test(p.images[0]) ? absolute(p.images[0]) : '';
+      return shell({
+        title: `${p.title} — ${ui.comparePrices} | ${site.name}`,
+        description: desc,
+        urlPath: p.url,
+        body: productBody(p),
+        bodyClass: 'is-product',
+        image: img,
+      });
+    });
+  }
 
   for (const p of pages) {
     const urlPath = `/${p.slug}/`;
@@ -607,7 +809,6 @@ function build() {
         title: `${p.title} — ${site.name}`,
         description: p.description,
         urlPath,
-        wide: true,
         body: innerBody({ title: p.title, html: markdown(p.body, mdOpts) }),
       }),
     );
@@ -628,30 +829,27 @@ function build() {
       title: `${ui.blog} — ${site.name}`,
       description: ui.blogIntro,
       urlPath: '/blog/',
-      wide: true,
       body: innerBody({ title: ui.blog, meta: `<p class="meta">${esc(ui.blogIntro)}</p>`, html: list }),
     });
   });
 
   for (const post of posts) {
     const urlPath = `/blog/${post.slug}/`;
-    emit(urlPath, () => {
-      const ad = adUnit('article');
-      return shell({
+    emit(urlPath, () =>
+      shell({
         title: `${post.title} — ${site.name}`,
         description: post.description,
         urlPath,
         type: 'article',
-        wide: true,
         body: innerBody({
           title: post.title,
           meta: post.date ? `<p class="meta">${esc(fmtDate(post.date))}</p>` : '',
           html: markdown(post.body, mdOpts),
-          after: ad,
+          after: adUnit('article'),
           back: `<p class="back"><a href="${u('/blog/')}">${esc(ui.allArticles)}</a> · <a href="${u('/')}">${esc(ui.backToShop)}</a></p>`,
         }),
-      });
-    });
+      }),
+    );
   }
 
   emit(
@@ -662,7 +860,6 @@ function build() {
         description: '',
         urlPath: '/404.html',
         noindex: true,
-        wide: true,
         body: innerBody({
           title: ui.notFoundTitle,
           html: `<p>${esc(ui.notFoundText)}</p><p><a href="${u('/')}">${esc(ui.backToShop)}</a></p>`,
@@ -687,7 +884,7 @@ function build() {
 
 if (/example\.com/.test(BASE) || !BASE) warn('site.json: set "url" to your real domain (used for canonical links and sitemap)');
 if (!site.contactEmail || /example\.com/.test(site.contactEmail)) warn('site.json: set "contactEmail" to your real email (shown on the Contact and Privacy pages)');
-if (site.name === 'Your Name') warn('site.json: replace "Your Name" with your real name / brand');
+if (site.name === 'Your Store Name') warn('site.json: replace "Your Store Name" with your real store / brand name');
 if (!site.affiliate.disclosure) warn('site.json: affiliate.disclosure is empty — most affiliate programs require a disclosure');
 if (adsOn && !posts.length) warn('AdSense is on but there are no articles — add original content to content/posts/ (helps approval)');
 
@@ -700,6 +897,13 @@ console.log(`\n✓ Built ${products.length} product(s), ${pages.length} page(s),
 console.log(
   `  AdSense: ${adsOn ? `ON (${adsId}), ads.txt written` : adsId ? 'off (publisherId is not valid, see below)' : 'off (no publisherId in data/site.json yet)'}`,
 );
+const shownFor = uniq(products.flatMap((p) => p.offers.filter((o) => o.price !== null).map((o) => o.store)));
+if (shownFor.length) {
+  console.log(`  Prices are shown for: ${shownFor.join(', ')}`);
+  console.log('  ℹ Check each affiliate program\'s rules on showing prices (Amazon Associates, for example, only');
+  console.log('    allows prices that come from its own API, with a timestamp). To hide a store\'s prices, add it to');
+  console.log('    "prices.hideFor" in data/site.json, e.g. "hideFor": ["Amazon"]');
+}
 if (warnings.length) {
   console.log(`\n⚠ ${warnings.length} thing(s) to fix before going live:`);
   for (const w of warnings) console.log(`  - ${w}`);
