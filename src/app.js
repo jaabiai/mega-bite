@@ -1,9 +1,30 @@
-/* Search, category filter, store filter and sort on the home page; image switcher on product pages. */
+/* "Where to buy" popup, search, category/store filter and sort. No dependencies. */
 (() => {
   'use strict';
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  // ----- popup: opens from any element with data-open="<dialog id>" -----
+  document.addEventListener('click', (event) => {
+    const opener = event.target.closest('[data-open]');
+    if (opener) {
+      const dialog = document.getElementById(opener.dataset.open);
+      if (dialog) {
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+        else dialog.setAttribute('open', '');
+      }
+      return;
+    }
+    const closer = event.target.closest('[data-close]');
+    if (closer) {
+      const dialog = closer.closest('dialog');
+      if (dialog) (dialog.close ? dialog.close() : dialog.removeAttribute('open'));
+      return;
+    }
+    // A click on the dimmed backdrop targets the <dialog> element itself.
+    if (event.target instanceof HTMLDialogElement) event.target.close();
+  });
 
   // ----- product page: thumbnails swap the main image -----
   const thumbs = $$('.thumb');
@@ -15,17 +36,18 @@
     });
   });
 
-  // ----- home page -----
+  // ----- home page: search, filters, sort -----
   const grid = $('#grid');
   if (!grid) return;
 
   const input = $('#q');
-  const form = $('#search-form');
   const sortSel = $('#sort');
   const storeSel = $('#store');
   const count = $('#count');
   const empty = $('#empty');
   const chips = $$('.chip');
+  const rail = $('#chips');
+  const next = $('#chips-next');
   const original = Array.from(grid.children); // cards and in-feed ads, in their built order
   const cards = $$('.card', grid);
   const feedAds = $$('[data-feed]', grid);
@@ -84,17 +106,25 @@
   }
 
   if (input) input.addEventListener('input', apply);
-  if (form) form.addEventListener('submit', (event) => { event.preventDefault(); apply(); });
   if (sortSel) sortSel.addEventListener('change', apply);
   if (storeSel) storeSel.addEventListener('change', apply);
   chips.forEach((chip) => {
     chip.addEventListener('click', () => {
       selectChip(chip);
       apply();
+      chip.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
     });
   });
 
-  // Links like /?q=watch or /?cat=Kitchen (header search on other pages, breadcrumbs).
+  if (rail && next) {
+    const sync = () => { next.hidden = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4; };
+    next.addEventListener('click', () => rail.scrollBy({ left: rail.clientWidth * 0.7, behavior: 'smooth' }));
+    rail.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
+  }
+
+  // Links like /?q=watch or /?cat=Kitchen (breadcrumbs on product pages).
   const params = new URLSearchParams(window.location.search);
   if (input && params.get('q')) input.value = params.get('q');
   const wanted = params.get('cat');

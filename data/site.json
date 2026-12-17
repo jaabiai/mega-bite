@@ -1,20 +1,20 @@
 {
   "name": "Your Store Name",
+  "tagline": "Best prices from top stores",
   "url": "https://www.example.com",
   "lang": "en",
-  "description": "Compare prices for the same product on Amazon, Flipkart, Shopsy and Meesho, then buy from the store you prefer.",
+  "description": "Shop top products and pick the best price from Amazon, Flipkart, Shopsy and Meesho.",
   "contactEmail": "you@example.com",
-
   "logo": "",
-  "accent": "#4f46e5",
-
+  "banner": "",
+  "accent": "#6d28d9",
+  "accent2": "#db2777",
   "social": {
     "youtube": "",
     "instagram": "",
     "facebook": "",
     "x": ""
   },
-
   "categories": [
     "Tech & Gadgets",
     "Kitchen",
@@ -29,19 +29,16 @@
     "Fashion",
     "More"
   ],
-
   "affiliate": {
     "amazonTag": "",
     "disclosure": "As an Amazon Associate I earn from qualifying purchases."
   },
-
   "prices": {
     "show": true,
     "hideFor": [],
     "currency": "₹",
     "maxAgeDays": 7
   },
-
   "adsense": {
     "publisherId": "",
     "slots": {
@@ -51,8 +48,7 @@
     },
     "inFeedEvery": 8
   },
-
   "ui": {
-    "heroTitle": "Compare prices before you buy"
+    "blocksTitle": "Find your product 👇"
   }
 }

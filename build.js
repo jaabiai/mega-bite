@@ -33,13 +33,9 @@ const warn = (m) => warnings.push(m);
 const UI_DEFAULTS = {
   search: 'Search',
   searchPlaceholder: 'Search products',
-  heroTitle: 'Compare prices before you buy',
-  heroText: '',
-  trust: [
-    'The same product from several stores, side by side',
-    'Buttons go straight to the store you pick',
-    'Free to use, no extra cost to you',
-  ],
+  blocksTitle: 'Find your product 👇',
+  bannerKicker: 'Shop smart',
+  bannerTitle: 'Best Deals',
   all: 'All',
   categories: 'Categories',
   sortBy: 'Sort',
@@ -52,13 +48,21 @@ const UI_DEFAULTS = {
   productCountOne: '1 product',
   from: 'From',
   bestPrice: 'Best price',
+  scrollCategories: 'Scroll categories',
+  storesBadge: '{n} stores',
+  bestAt: 'Best at {store}',
+  chooseStore: 'Choose where to buy',
+  saveUpTo: 'Save up to {amount} by choosing the best price',
+  close: 'Close',
+  shop: 'Shop',
   checkPriceShort: 'Check',
   checkPriceLong: 'Check price on store',
   buyNow: 'Buy now',
   buyOn: 'Buy on {store}',
-  viewDetails: 'View details',
+  viewDetails: 'View full details',
   comparePrices: 'Compare prices',
   watchVideo: 'Watch video',
+  watchReel: 'Watch reel',
   aboutProduct: 'About this product',
   highlights: 'Highlights',
   related: 'You may also like',
@@ -78,7 +82,7 @@ const UI_DEFAULTS = {
   terms: 'Terms',
   explore: 'Explore',
   legal: 'Legal',
-  compareAt: 'Compare prices at',
+  compareAt: 'Stores',
   advertisement: 'Advertisement',
   blogIntro: 'Guides, tips and notes about the products I share.',
   noPosts: 'No articles yet.',
@@ -94,8 +98,11 @@ const DEFAULT_SITE = {
   lang: 'en',
   description: '',
   contactEmail: '',
+  tagline: '',
   logo: '',
-  accent: '#4f46e5',
+  banner: '',
+  accent: '#6d28d9',
+  accent2: '#db2777',
   social: {},
   categories: [],
   affiliate: { amazonTag: '', disclosure: '' },
@@ -135,7 +142,10 @@ const YEAR = new Date().getFullYear();
 
 const accent = /^#[0-9a-f]{6}$/i.test(site.accent)
   ? site.accent
-  : (warn('site.json: "accent" must look like #4f46e5'), '#4f46e5');
+  : (warn('site.json: "accent" must look like #6d28d9'), '#6d28d9');
+const accent2 = /^#[0-9a-f]{6}$/i.test(site.accent2)
+  ? site.accent2
+  : (warn('site.json: "accent2" must look like #db2777'), '#db2777');
 
 function inkFor(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -445,8 +455,11 @@ rawProducts.forEach((p, i) => {
   }
 
   const dates = offers.filter((o) => o.price !== null && o.updated).map((o) => o.updated).sort();
+  const maxPrice = priced.length ? priced[priced.length - 1].price : null;
   products.push({
     order: products.length,
+    id: `c${products.length + 1}`,
+    saving: showBest ? maxPrice - min : 0,
     slug,
     url: `/p/${slug}/`,
     title,
@@ -482,8 +495,12 @@ const storeNames = uniq(products.flatMap((p) => p.offers.map((o) => o.store)));
 
 const ARROW =
   '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+const BAG =
+  '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg>';
 const SEARCH_ICON =
-  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+const CHEVRON =
+  '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
 
 const dot = (o) => `<span class="dot s-${o.key}" aria-hidden="true">${esc([...o.store][0].toUpperCase())}</span>`;
 const fill2 = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
@@ -491,7 +508,7 @@ const fill2 = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? va
 function head({ title, description, urlPath, type = 'website', noindex = false, image = '' }) {
   const canonical = BASE ? `${BASE}${urlPath}` : '';
   const fonts =
-    'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;600&display=swap';
+    'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;600&display=swap';
   return [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -520,100 +537,109 @@ function head({ title, description, urlPath, type = 'website', noindex = false, 
     .join('\n');
 }
 
-function brandHtml() {
-  const mark = site.logo
-    ? `<img class="brand-logo" src="${u(site.logo)}" alt="" width="36" height="36">`
-    : `<span class="brand-mark" aria-hidden="true">${esc([...site.name][0].toUpperCase())}</span>`;
-  return `<a class="brand" href="${u('/')}">${mark}<span class="brand-name">${esc(site.name)}</span></a>`;
-}
-
-function siteHeader() {
-  return `<header class="site-head"><div class="wrap head-row">
-${brandHtml()}
-<form class="head-search" id="search-form" action="${u('/')}" method="get" role="search">
-<input id="q" name="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="${esc(ui.searchPlaceholder)}" aria-label="${esc(ui.searchPlaceholder)}">
-<button type="submit" aria-label="${esc(ui.search)}">${SEARCH_ICON}</button>
-</form>
-<nav class="head-nav" aria-label="Main"><a href="${u('/blog/')}">${esc(ui.blog)}</a><a href="${u('/about/')}">${esc(ui.about)}</a></nav>
-</div></header>`;
-}
-
 function footerHtml() {
-  const label = (p) => ui[p.slug] || p.title;
-  const legalSlugs = ['privacy', 'disclosure', 'terms'];
-  const explore = [
-    `<li><a href="${u('/blog/')}">${esc(ui.blog)}</a></li>`,
-    ...pages.filter((p) => !legalSlugs.includes(p.slug)).map((p) => `<li><a href="${u(`/${p.slug}/`)}">${esc(label(p))}</a></li>`),
+  const links = [
+    ['blog', ui.blog],
+    ...pages.map((p) => [p.slug, ui[p.slug] || p.title]),
   ];
-  const legal = pages.filter((p) => legalSlugs.includes(p.slug)).map((p) => `<li><a href="${u(`/${p.slug}/`)}">${esc(label(p))}</a></li>`);
-  const socials = [
-    ['YouTube', site.social.youtube],
-    ['Instagram', site.social.instagram],
-    ['Facebook', site.social.facebook],
-    ['X', site.social.x],
-  ].filter(([, url]) => /^https?:\/\//i.test(url || ''));
-  return `<footer class="foot"><div class="wrap foot-grid">
-<div class="foot-brand">${brandHtml()}${site.description ? `<p>${esc(site.description)}</p>` : ''}${
-    socials.length ? `<p class="foot-social">${socials.map(([n, url]) => `<a href="${esc(url)}" target="_blank" rel="me noopener">${n}</a>`).join('')}</p>` : ''
-  }</div>
-<nav aria-label="${esc(ui.explore)}"><h4>${esc(ui.explore)}</h4><ul>${explore.join('')}</ul></nav>
-<nav aria-label="${esc(ui.legal)}"><h4>${esc(ui.legal)}</h4><ul>${legal.join('')}</ul></nav>
-</div>
-<div class="wrap foot-bottom">
-${storeNames.length ? `<p>${esc(ui.compareAt)}: ${esc(storeNames.join(' · '))}</p>` : ''}
-${site.affiliate.disclosure ? `<p>${esc(site.affiliate.disclosure)}</p>` : ''}
-<p>© ${YEAR} ${esc(site.name)}</p>
-</div></footer>`;
+  return (
+    '<footer class="foot">' +
+    `<nav aria-label="Footer">${links.map(([s, l]) => `<a href="${u(`/${s}/`)}">${esc(l)}</a>`).join('')}</nav>` +
+    (storeNames.length ? `<p>${esc(ui.compareAt)}: ${esc(storeNames.join(' · '))}</p>` : '') +
+    (site.affiliate.disclosure ? `<p>${esc(site.affiliate.disclosure)}</p>` : '') +
+    `<p>© ${YEAR} ${esc(site.name)}</p></footer>`
+  );
 }
 
 function shell({ title, description, urlPath, body, type, noindex, image, bodyClass = '' }) {
   const needsJs = bodyClass === 'is-home' || bodyClass === 'is-product';
+  const wide = bodyClass !== 'is-home'; // home keeps the narrow app-style column; every other page is a bit wider
   return `<!DOCTYPE html>
-<html lang="${esc(site.lang)}" style="--accent:${accent};--accent-ink:${inkFor(accent)}">
+<html lang="${esc(site.lang)}" style="--accent:${accent};--accent2:${accent2};--accent-ink:${inkFor(accent)}">
 <head>
 ${head({ title, description, urlPath, type, noindex, image })}
 </head>
 <body class="${bodyClass}">
 <a class="skip" href="#main">Skip to content</a>
-${siteHeader()}
+<div class="page${wide ? ' page--wide' : ''}">
 ${body}
 ${footerHtml()}
+</div>
 ${needsJs ? `<script src="${u('/app.js')}?v=${fileHash('src/app.js')}" defer></script>` : ''}
 </body>
 </html>
 `;
 }
 
-/* ---- product cards ---- */
+/* ---- product card + "where to buy" popup ---- */
 
-function cardOffer(p, o) {
-  const aria = fill2(ui.buyOn, { store: o.store }) + (o.price !== null ? ` — ${money(o.price)}` : '');
+function sheetHtml(p) {
+  const rows = p.offers
+    .map((o) => {
+      const aria = fill2(ui.buyOn, { store: o.store }) + (o.price !== null ? ` — ${money(o.price)}` : '');
+      return (
+        `<li class="sheet-row${o.best ? ' is-best' : ''}">` +
+        `<div class="s-store">${dot(o)}<div class="s-txt"><span class="s-name">${esc(o.store)}</span>${
+          o.best ? `<span class="tag-best">${esc(ui.bestPrice)}</span>` : ''
+        }</div></div>` +
+        `<div class="s-price">${o.price !== null ? esc(money(o.price)) : `<span class="muted">${esc(ui.checkPriceShort)}</span>`}</div>` +
+        `<a class="btn btn-solid btn-sm" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}" aria-label="${esc(aria)}">${esc(ui.buyNow)} ${ARROW}</a></li>`
+      );
+    })
+    .join('');
+  const save = p.saving > 0 ? `<p class="sheet-save">${esc(fill2(ui.saveUpTo, { amount: money(p.saving) }))}</p>` : '';
+  const asOf = p.priceCount && p.updated ? `${fill2(ui.priceAsOf, { date: fmtDate(p.updated) })} ` : '';
   return (
-    `<li><a class="offer${o.best ? ' is-best' : ''}" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}" aria-label="${esc(aria)}">` +
-    `${dot(o)}<span class="o-name">${esc(o.store)}</span>` +
-    `<span class="o-price">${o.price !== null ? esc(money(o.price)) : `<span class="muted">${esc(ui.checkPriceShort)}</span>`}</span>` +
-    `<span class="o-go"><span class="o-go-text">${esc(ui.buyNow)}</span>${ARROW}</span></a></li>`
+    `<dialog class="sheet" id="${p.id}" aria-labelledby="${p.id}-t"><div class="sheet-body">` +
+    `<div class="sheet-head"><img class="sheet-thumb" src="${u(p.images[0])}" alt="" width="56" height="56">` +
+    `<div class="sheet-ttl"><h3 id="${p.id}-t">${esc(p.title)}</h3><p>${esc(ui.chooseStore)}</p></div>` +
+    `<button type="button" class="sheet-close" data-close aria-label="${esc(ui.close)}">×</button></div>` +
+    `<div class="sheet-scroll">${save}<ul class="sheet-list">${rows}</ul>` +
+    `<p class="sheet-fine">${esc(asOf)}${priceCfg.show && p.priceCount ? `${esc(ui.priceNote)} ` : ''}${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>` +
+    `<a class="sheet-more" href="${u(p.url)}">${esc(ui.viewDetails)} →</a></div></div></dialog>`
   );
 }
 
 function card(p, index) {
+  const multi = p.offers.length > 1;
   const search = [p.title, p.category, p.brand, p.summary, ...p.tags, ...p.offers.map((o) => o.store)].join(' ').toLowerCase();
+  const badge = multi ? `<span class="badge">${esc(fill2(ui.storesBadge, { n: p.offers.length }))}</span>` : '';
+  const best = p.offers.find((o) => o.best);
   const priceLine =
     p.lowest !== null
       ? `<p class="card-price">${p.priceCount > 1 ? `<span>${esc(ui.from)}</span> ` : ''}<strong>${esc(money(p.lowest))}</strong></p>`
       : `<p class="card-price"><span>${esc(ui.checkPriceLong)}</span></p>`;
+  const reel = p.reel
+    ? `<a class="btn btn-outline btn-reel" href="${esc(p.reel)}" target="_blank" rel="noopener">${esc(ui.watchReel)}</a>`
+    : '';
   return (
     `<article class="card" data-cat="${esc(p.category)}" data-search="${esc(search)}" data-price="${p.lowest ?? ''}" ` +
     `data-stores="${esc(p.offers.map((o) => o.key).join(' '))}" data-order="${p.order}">` +
-    `<a class="card-media" href="${u(p.url)}" tabindex="-1" aria-hidden="true"><img src="${u(p.images[0])}" alt="" width="600" height="600" decoding="async"${index > 3 ? ' loading="lazy"' : ''}></a>` +
-    `<div class="card-body"><h3 class="card-title"><a href="${u(p.url)}">${esc(p.title)}</a></h3>` +
-    priceLine +
-    `<ul class="offers">${p.offers.map((o) => cardOffer(p, o)).join('')}</ul>` +
-    `<a class="details" href="${u(p.url)}">${esc(ui.viewDetails)} →</a></div></article>`
+    `<button type="button" class="card-media" data-open="${p.id}" aria-label="${esc(`${ui.buyNow}: ${p.title}`)}">` +
+    `<img src="${u(p.images[0])}" alt="${esc(p.title)}" width="600" height="600" decoding="async"${index > 3 ? ' loading="lazy"' : ''}>${badge}</button>` +
+    `<h3 class="card-title">${esc(p.title)}</h3>` +
+    `<div class="card-info">${priceLine}${best ? `<p class="best">${esc(fill2(ui.bestAt, { store: best.store }))}</p>` : ''}` +
+    `<div class="dots" aria-hidden="true">${p.offers.map(dot).join('')}</div></div>` +
+    `<button type="button" class="btn btn-solid btn-main" data-open="${p.id}">${BAG}${esc(ui.buyNow)}</button>` +
+    reel +
+    sheetHtml(p) +
+    '</article>'
   );
 }
 
 /* ---- home ---- */
+
+function coverHtml() {
+  const art = !site.banner;
+  const stores = storeNames.length ? `<ul class="banner-stores">${storeNames.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>` : '';
+  const inner = site.banner
+    ? `<img src="${u(site.banner)}" alt="" width="1280" height="720">`
+    : `<div class="banner-text"><p class="banner-kicker">${esc(ui.bannerKicker)}</p><p class="banner-title">${esc(ui.bannerTitle)}</p>${stores}</div>`;
+  const photo = site.logo
+    ? `<div class="photo"><img src="${u(site.logo)}" alt="${esc(site.name)}" width="104" height="104"></div>`
+    : `<div class="photo"><span class="photo-mark" aria-hidden="true">${esc([...site.name][0].toUpperCase())}</span></div>`;
+  return `<header class="cover"><div class="cover-img${art ? ' banner' : ''}">${inner}</div>${photo}</header>`;
+}
 
 function homeBody() {
   const every = Number(site.adsense.inFeedEvery) || 0;
@@ -626,36 +652,51 @@ function homeBody() {
     }
   });
 
+  const socials = [
+    ['YouTube', site.social.youtube],
+    ['Instagram', site.social.instagram],
+    ['Facebook', site.social.facebook],
+    ['X', site.social.x],
+  ].filter(([, url]) => /^https?:\/\//i.test(url || ''));
+
   const chips = chipCategories.length
-    ? `<div class="cat-bar js-only" role="group" aria-label="${esc(ui.categories)}">` +
+    ? `<div class="chips-wrap js-only"><div class="chips" id="chips" role="group" aria-label="${esc(ui.categories)}">` +
       `<button type="button" class="chip" data-cat="" aria-pressed="true">${esc(ui.all)}</button>` +
       chipCategories.map((c) => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('') +
-      '</div>'
+      `</div><button type="button" class="chips-next" id="chips-next" aria-label="${esc(ui.scrollCategories)}">${CHEVRON}</button></div>`
     : '';
 
-  const storeOptions = storeNames
-    .map((s) => `<option value="${esc(slugify(s))}">${esc(s)}</option>`)
-    .join('');
+  const storeOptions = storeNames.map((s) => `<option value="${esc(slugify(s))}">${esc(s)}</option>`).join('');
 
-  return `<section class="hero"><div class="wrap">
-<h1>${esc(ui.heroTitle)}</h1>
-<p>${esc(ui.heroText || site.description)}</p>
-<ul class="trust">${ui.trust.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
-</div></section>
-<main id="main" class="wrap">
+  return `${coverHtml()}
+<section class="id">
+<h1>${esc(site.name)}</h1>
+${site.tagline ? `<p class="bio">${esc(site.tagline)}</p>` : ''}
+<nav class="links" aria-label="Site">
+<a href="${u('/blog/')}">${esc(ui.blog)}</a><a href="${u('/about/')}">${esc(ui.about)}</a>${socials
+    .map(([n, url]) => `<a href="${esc(url)}" target="_blank" rel="me noopener">${n}</a>`)
+    .join('')}
+</nav>
+</section>
+<main id="main">
+<h2 class="blocks-title">${esc(ui.blocksTitle)}</h2>
+<div class="search js-only">
+${SEARCH_ICON}
+<input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="${esc(ui.searchPlaceholder)}" aria-label="${esc(ui.searchPlaceholder)}">
+</div>
 ${chips}
 <div class="toolbar">
 <p class="count" id="count" data-one="${esc(ui.productCountOne)}" data-many="${esc(ui.productCount)}">${esc(products.length === 1 ? ui.productCountOne : fill2(ui.productCount, { n: products.length }))}</p>
 <div class="tools js-only">
-<label>${esc(ui.storeFilter)}<select id="store"><option value="">${esc(ui.allStores)}</option>${storeOptions}</select></label>
-<label>${esc(ui.sortBy)}<select id="sort"><option value="new">${esc(ui.sortNew)}</option><option value="low">${esc(ui.sortLow)}</option><option value="high">${esc(ui.sortHigh)}</option></select></label>
+<select id="store" aria-label="${esc(ui.storeFilter)}"><option value="">${esc(ui.allStores)}</option>${storeOptions}</select>
+<select id="sort" aria-label="${esc(ui.sortBy)}"><option value="new">${esc(ui.sortNew)}</option><option value="low">${esc(ui.sortLow)}</option><option value="high">${esc(ui.sortHigh)}</option></select>
 </div>
 </div>
-<p class="aff-note">${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a>${priceCfg.show ? ` ${esc(ui.priceNote)}` : ''}</p>
 <div class="grid" id="grid">
 ${cards.join('\n')}
 </div>
 <p class="empty" id="empty" hidden>${esc(ui.noResults)}</p>
+<p class="aff-note">${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>
 ${adUnit('bottom')}
 </main>
 <noscript><style>.js-only{display:none!important}</style></noscript>`;
@@ -670,6 +711,10 @@ function plainText(md, max) {
     .replace(/\s+/g, ' ')
     .trim();
   return t.length > max ? `${t.slice(0, max - 1).trim()}…` : t;
+}
+
+function topBar() {
+  return `<div class="bar"><a class="bar-brand" href="${u('/')}">${esc(site.name)}</a><a href="${u('/')}">${esc(ui.shop)}</a></div>`;
 }
 
 function productBody(p) {
@@ -720,12 +765,13 @@ function productBody(p) {
         '</section>'
       : '';
 
-  const related = products.filter((q) => q !== p && p.category && q.category === p.category).slice(0, 4);
+  const related = products.filter((q) => q !== p && p.category && q.category === p.category).slice(0, 3);
   const relatedHtml = related.length
     ? `<section class="related"><h2>${esc(ui.related)}</h2><div class="grid">${related.map((q, i) => card(q, i + 4)).join('')}</div></section>`
     : '';
 
-  return `<main id="main" class="wrap product">
+  return `${topBar()}
+<main id="main" class="product">
 ${crumbs}
 <div class="pdp">
 ${gallery}
@@ -749,7 +795,8 @@ ${relatedHtml}
 /* ---- inner pages ---- */
 
 function innerBody({ title, meta = '', html, after = '', back = '' }) {
-  return `<main id="main" class="wrap wrap--narrow prose-wrap">
+  return `${topBar()}
+<main id="main" class="prose-wrap">
 <article class="prose">
 <h1>${esc(title)}</h1>
 ${meta}
@@ -776,8 +823,8 @@ function build() {
 
   emit('/', () =>
     shell({
-      title: `${site.name} — ${ui.heroTitle}`,
-      description: site.description || ui.heroTitle,
+      title: site.tagline ? `${site.name} — ${site.tagline}` : site.name,
+      description: site.description || site.tagline || site.name,
       urlPath: '/',
       body: homeBody(),
       bodyClass: 'is-home',
