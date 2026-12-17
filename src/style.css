@@ -72,23 +72,79 @@ main { flex: 1 0 auto; }
   border: 28px solid rgba(255, 255, 255, .12);
   border-radius: 50%;
 }
-.banner-text {
+.banner.has-img {
+  background-image:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 80%, transparent), color-mix(in srgb, var(--accent2) 72%, transparent)),
+    var(--cover-img);
+  background-position: center;
+  background-size: cover;
+}
+
+/* new-arrivals slideshow inside the cover */
+.slides { position: absolute; inset: 0; z-index: 1; }
+.slide {
   position: absolute;
   inset: 0;
-  z-index: 1;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 14px 16px 56px;
-  text-align: center;
+  gap: 18px;
+  padding: 18px 22px 64px;
   color: #fff;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(36px);
+  transition: opacity .6s ease, transform .6s ease, visibility 0s linear .6s;
 }
-.banner-kicker { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; opacity: .92; }
-.banner-title { margin: 0; font-size: clamp(32px, 10vw, 44px); font-weight: 700; line-height: 1.1; letter-spacing: -.01em; text-shadow: 0 2px 12px rgba(0, 0, 0, .18); }
-.banner-stores { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
-.banner-stores li { padding: 3px 12px; font-size: 11px; font-weight: 600; background: rgba(255, 255, 255, .2); border: 1px solid rgba(255, 255, 255, .4); border-radius: 999px; }
+.slide.is-active { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.slide.is-prev { transform: translateX(-36px); }
+.slide-img {
+  flex: none;
+  height: min(100%, 150px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #fff;
+  border: 3px solid #fff;
+  border-radius: 20px;
+  box-shadow: 0 10px 28px rgba(27, 21, 52, .35);
+}
+.slide-img img { width: 100%; height: 100%; object-fit: cover; }
+.slide-text { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.slide-kicker {
+  padding: 3px 10px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, .22);
+  border: 1px solid rgba(255, 255, 255, .45);
+  border-radius: 999px;
+}
+.slide-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: clamp(18px, 5.4vw, 24px);
+  font-weight: 700;
+  line-height: 1.25;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .2);
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.slide-cta { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 12px; font-weight: 600; letter-spacing: .04em; opacity: .95; }
+.slide.is-active .slide-img { animation: slide-pop .7s cubic-bezier(.2, .8, .2, 1) both; }
+.slide.is-active .slide-text > * { animation: slide-rise .6s ease both; }
+.slide.is-active .slide-text > :nth-child(2) { animation-delay: .1s; }
+.slide.is-active .slide-text > :nth-child(3) { animation-delay: .2s; }
+@keyframes slide-pop { from { opacity: 0; transform: scale(.86) rotate(-3deg); } to { opacity: 1; transform: none; } }
+@keyframes slide-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.slide-dots { position: absolute; left: 22px; bottom: 16px; z-index: 2; display: flex; gap: 6px; }
+.slide-dot { position: relative; width: 8px; height: 8px; background: rgba(255, 255, 255, .5); border-radius: 999px; transition: width .3s, background .3s; }
+.slide-dot::after { content: ""; position: absolute; inset: -9px -3px; } /* bigger tap area */
+.slide-dot[aria-current="true"] { width: 22px; background: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .slide, .slide.is-prev { transform: none; transition: opacity .2s linear, visibility 0s linear .2s; }
+  .slide.is-active .slide-img, .slide.is-active .slide-text > * { animation: none; }
+}
 
 .photo {
   position: absolute;
@@ -184,51 +240,23 @@ main { flex: 1 0 auto; }
 @media (max-width: 599px) { .page--wide .related .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 .card {
-  display: flex;
-  flex-direction: column;
   min-width: 0;
   margin-bottom: 12px;
-  padding-bottom: 10px;
   overflow: hidden;
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 16px;
   box-shadow: 0 2px 10px rgba(109, 40, 217, .05);
 }
-.card > :not(.card-media):not(dialog) { margin-inline: 10px; }
-.card .btn-main { margin-top: auto; }
-.card .btn-reel { margin-top: 6px; }
-.card .btn { width: auto; }
-/* Where supported, cards in one row share row tracks, so every "Buy now" lines up
-   even when only some cards have a "Watch reel" button. Older browsers keep the flex layout. */
-@supports (grid-template-rows: subgrid) {
-  .card { display: grid; grid-template-rows: subgrid; grid-row: span 5; }
-  .card > .card-media { grid-row: 1; }
-  .card > .card-title { grid-row: 2; }
-  .card > .card-info { grid-row: 3; }
-  .card > .btn-main { grid-row: 4; margin-top: 8px; align-self: end; }
-  .card > .btn-reel { grid-row: 5; }
-}
+.card-open { display: block; height: 100%; padding-bottom: 12px; }
 .card-media { position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; background: #f3effb; }
-.card-media img { width: 100%; height: 100%; object-fit: cover; }
-.badge {
-  position: absolute;
-  left: 8px;
-  top: 8px;
-  padding: 3px 10px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: #fff;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  border-radius: 999px;
-}
+.card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+.card-open:hover .card-media img { transform: scale(1.04); }
+.card-open:active { opacity: .85; }
 .card-title {
   display: -webkit-box;
   min-height: calc(1.35em * 2);
-  margin-top: 10px;
-  margin-bottom: 0;
+  margin: 10px 12px 0;
   overflow: hidden;
   font-size: 14px;
   font-weight: 500;
@@ -237,12 +265,6 @@ main { flex: 1 0 auto; }
   line-clamp: 2;
   -webkit-box-orient: vertical;
 }
-.card-info { padding-top: 4px; }
-.card-price { margin: 0; font-size: 12px; color: var(--muted); }
-.card-price strong { margin-left: 2px; font-size: 20px; font-weight: 700; color: var(--ink); }
-.best { margin: 0; font-size: 11px; font-weight: 600; color: var(--good); }
-.dots { display: flex; margin-top: 6px; }
-.dots .dot { width: 18px; height: 18px; margin-right: -5px; font-size: 9px; border: 2px solid #fff; box-sizing: content-box; }
 
 /* store badges */
 .dot { display: grid; place-items: center; flex: none; width: 24px; height: 24px; font-size: 11px; font-weight: 700; color: #fff; background: #64748b; border-radius: 50%; }
@@ -277,9 +299,9 @@ main { flex: 1 0 auto; }
 }
 .btn:hover { opacity: .88; }
 .btn-solid { color: var(--accent-ink); background: var(--accent); }
-.btn-main { background: linear-gradient(135deg, var(--accent), var(--accent2)); border-color: transparent; }
 .btn-outline { color: var(--ink); background: #fff; border-color: #d9d3ea; }
 .btn-sm { height: 38px; padding: 0 16px; font-size: 11px; }
+.btn-block { display: flex; width: 100%; margin-top: 12px; }
 
 /* ---------- "where to buy" popup ---------- */
 .sheet {

@@ -7,6 +7,7 @@
   "contactEmail": "you@example.com",
   "logo": "",
   "banner": "",
+  "coverSlides": 5,
   "accent": "#6d28d9",
   "accent2": "#db2777",
   "social": {

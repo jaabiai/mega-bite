@@ -34,8 +34,10 @@ const UI_DEFAULTS = {
   search: 'Search',
   searchPlaceholder: 'Search products',
   blocksTitle: 'Find your product 👇',
-  bannerKicker: 'Shop smart',
-  bannerTitle: 'Best Deals',
+  newArrival: 'New arrival',
+  shopNow: 'Shop now',
+  slideN: 'Show item {n}',
+  newItems: 'New arrivals',
   all: 'All',
   categories: 'Categories',
   sortBy: 'Sort',
@@ -46,11 +48,8 @@ const UI_DEFAULTS = {
   allStores: 'All stores',
   productCount: '{n} products',
   productCountOne: '1 product',
-  from: 'From',
   bestPrice: 'Best price',
   scrollCategories: 'Scroll categories',
-  storesBadge: '{n} stores',
-  bestAt: 'Best at {store}',
   chooseStore: 'Choose where to buy',
   saveUpTo: 'Save up to {amount} by choosing the best price',
   close: 'Close',
@@ -101,6 +100,7 @@ const DEFAULT_SITE = {
   tagline: '',
   logo: '',
   banner: '',
+  coverSlides: 5,
   accent: '#6d28d9',
   accent2: '#db2777',
   social: {},
@@ -495,8 +495,6 @@ const storeNames = uniq(products.flatMap((p) => p.offers.map((o) => o.store)));
 
 const ARROW =
   '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>';
-const BAG =
-  '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg>';
 const SEARCH_ICON =
   '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
 const CHEVRON =
@@ -589,56 +587,67 @@ function sheetHtml(p) {
     .join('');
   const save = p.saving > 0 ? `<p class="sheet-save">${esc(fill2(ui.saveUpTo, { amount: money(p.saving) }))}</p>` : '';
   const asOf = p.priceCount && p.updated ? `${fill2(ui.priceAsOf, { date: fmtDate(p.updated) })} ` : '';
+  const reel = p.reel
+    ? `<a class="btn btn-outline btn-block" href="${esc(p.reel)}" target="_blank" rel="noopener">${esc(ui.watchReel)} ${ARROW}</a>`
+    : '';
   return (
     `<dialog class="sheet" id="${p.id}" aria-labelledby="${p.id}-t"><div class="sheet-body">` +
     `<div class="sheet-head"><img class="sheet-thumb" src="${u(p.images[0])}" alt="" width="56" height="56">` +
     `<div class="sheet-ttl"><h3 id="${p.id}-t">${esc(p.title)}</h3><p>${esc(ui.chooseStore)}</p></div>` +
     `<button type="button" class="sheet-close" data-close aria-label="${esc(ui.close)}">×</button></div>` +
-    `<div class="sheet-scroll">${save}<ul class="sheet-list">${rows}</ul>` +
+    `<div class="sheet-scroll">${save}<ul class="sheet-list">${rows}</ul>${reel}` +
     `<p class="sheet-fine">${esc(asOf)}${priceCfg.show && p.priceCount ? `${esc(ui.priceNote)} ` : ''}${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>` +
     `<a class="sheet-more" href="${u(p.url)}">${esc(ui.viewDetails)} →</a></div></div></dialog>`
   );
 }
 
 function card(p, index) {
-  const multi = p.offers.length > 1;
   const search = [p.title, p.category, p.brand, p.summary, ...p.tags, ...p.offers.map((o) => o.store)].join(' ').toLowerCase();
-  const badge = multi ? `<span class="badge">${esc(fill2(ui.storesBadge, { n: p.offers.length }))}</span>` : '';
-  const best = p.offers.find((o) => o.best);
-  const priceLine =
-    p.lowest !== null
-      ? `<p class="card-price">${p.priceCount > 1 ? `<span>${esc(ui.from)}</span> ` : ''}<strong>${esc(money(p.lowest))}</strong></p>`
-      : `<p class="card-price"><span>${esc(ui.checkPriceLong)}</span></p>`;
-  const reel = p.reel
-    ? `<a class="btn btn-outline btn-reel" href="${esc(p.reel)}" target="_blank" rel="noopener">${esc(ui.watchReel)}</a>`
-    : '';
+  // Plain card: picture + name only. Prices, store buttons and the reel live in the popup.
+  // It is a real link, so it still works (and can be opened in a new tab) without JavaScript.
   return (
     `<article class="card" data-cat="${esc(p.category)}" data-search="${esc(search)}" data-price="${p.lowest ?? ''}" ` +
     `data-stores="${esc(p.offers.map((o) => o.key).join(' '))}" data-order="${p.order}">` +
-    `<button type="button" class="card-media" data-open="${p.id}" aria-label="${esc(`${ui.buyNow}: ${p.title}`)}">` +
-    `<img src="${u(p.images[0])}" alt="${esc(p.title)}" width="600" height="600" decoding="async"${index > 3 ? ' loading="lazy"' : ''}>${badge}</button>` +
-    `<h3 class="card-title">${esc(p.title)}</h3>` +
-    `<div class="card-info">${priceLine}${best ? `<p class="best">${esc(fill2(ui.bestAt, { store: best.store }))}</p>` : ''}` +
-    `<div class="dots" aria-hidden="true">${p.offers.map(dot).join('')}</div></div>` +
-    `<button type="button" class="btn btn-solid btn-main" data-open="${p.id}">${BAG}${esc(ui.buyNow)}</button>` +
-    reel +
-    sheetHtml(p) +
+    `<a class="card-open" href="${u(p.url)}" data-open="${p.id}" aria-haspopup="dialog">` +
+    `<span class="card-media"><img src="${u(p.images[0])}" alt="" width="600" height="600" decoding="async"${index > 3 ? ' loading="lazy"' : ''}></span>` +
+    `<span class="card-title">${esc(p.title)}</span></a>` +
     '</article>'
   );
 }
 
+const sheets = (list) => `<div class="sheets">${list.map(sheetHtml).join('')}</div>`;
+
 /* ---- home ---- */
 
 function coverHtml() {
-  const art = !site.banner;
-  const stores = storeNames.length ? `<ul class="banner-stores">${storeNames.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>` : '';
-  const inner = site.banner
-    ? `<img src="${u(site.banner)}" alt="" width="1280" height="720">`
-    : `<div class="banner-text"><p class="banner-kicker">${esc(ui.bannerKicker)}</p><p class="banner-title">${esc(ui.bannerTitle)}</p>${stores}</div>`;
+  // The cover shows the newest products (top of products.json), one after another.
+  const n = Math.max(0, Math.min(10, Math.floor(Number(site.coverSlides) || 0)));
+  const items = products.slice(0, n);
+  const slides = items
+    .map(
+      (p, i) =>
+        `<a class="slide${i === 0 ? ' is-active' : ''}" href="${u(p.url)}" data-open="${p.id}" aria-haspopup="dialog"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
+        `<span class="slide-img"><img src="${u(p.images[0])}" alt="" width="300" height="300" decoding="async"${i === 0 ? ' fetchpriority="high"' : ''}></span>` +
+        `<span class="slide-text"><span class="slide-kicker">${esc(ui.newArrival)}</span>` +
+        `<span class="slide-title">${esc(p.title)}</span>` +
+        `<span class="slide-cta">${esc(ui.shopNow)} ${CHEVRON}</span></span></a>`,
+    )
+    .join('');
+  const dots =
+    items.length > 1
+      ? `<div class="slide-dots js-only" role="group" aria-label="${esc(ui.newItems)}">${items
+          .map((_, i) => `<button type="button" class="slide-dot" aria-label="${esc(fill2(ui.slideN, { n: i + 1 }))}" aria-current="${i === 0}"></button>`)
+          .join('')}</div>`
+      : '';
+  const bg = site.banner ? ` has-img" style="--cover-img:url('${esc(u(site.banner))}')` : '';
   const photo = site.logo
     ? `<div class="photo"><img src="${u(site.logo)}" alt="${esc(site.name)}" width="104" height="104"></div>`
     : `<div class="photo"><span class="photo-mark" aria-hidden="true">${esc([...site.name][0].toUpperCase())}</span></div>`;
-  return `<header class="cover"><div class="cover-img${art ? ' banner' : ''}">${inner}</div>${photo}</header>`;
+  return (
+    `<header class="cover"><div class="cover-img banner${bg}">` +
+    (items.length ? `<div class="slides" id="slides" role="region" aria-roledescription="carousel" aria-label="${esc(ui.newItems)}">${slides}</div>${dots}` : '') +
+    `</div>${photo}</header>`
+  );
 }
 
 function homeBody() {
@@ -698,6 +707,7 @@ ${cards.join('\n')}
 <p class="empty" id="empty" hidden>${esc(ui.noResults)}</p>
 <p class="aff-note">${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>
 ${adUnit('bottom')}
+${sheets(products)}
 </main>
 <noscript><style>.js-only{display:none!important}</style></noscript>`;
 }
@@ -789,6 +799,7 @@ ${reel}
 ${text}
 ${adUnit('article')}
 ${relatedHtml}
+${related.length ? sheets(related) : ''}
 </main>`;
 }
 

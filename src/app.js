@@ -6,11 +6,15 @@
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
   // ----- popup: opens from any element with data-open="<dialog id>" -----
+  // Cards and slides are real links to the product page; here we open the popup instead.
   document.addEventListener('click', (event) => {
     const opener = event.target.closest('[data-open]');
     if (opener) {
+      // Ctrl/Cmd/Shift-click ("open in new tab") keeps the normal link behaviour.
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const dialog = document.getElementById(opener.dataset.open);
       if (dialog) {
+        event.preventDefault();
         if (typeof dialog.showModal === 'function') dialog.showModal();
         else dialog.setAttribute('open', '');
       }
@@ -35,6 +39,58 @@
       thumbs.forEach((t) => t.setAttribute('aria-current', String(t === btn)));
     });
   });
+
+  // ----- home page: new-arrivals slideshow in the cover -----
+  const box = $('#slides');
+  if (box) {
+    const slides = $$('.slide', box);
+    const dots = $$('.slide-dot');
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const DELAY = 4200;
+    let index = 0;
+    let timer = null;
+
+    const show = (n) => {
+      const prev = index;
+      index = (n + slides.length) % slides.length;
+      if (index === prev) return;
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('is-active', i === index);
+        slide.classList.toggle('is-prev', i === prev);
+        slide.setAttribute('aria-hidden', String(i !== index));
+        slide.tabIndex = i === index ? 0 : -1;
+      });
+      dots.forEach((d, i) => d.setAttribute('aria-current', String(i === index)));
+    };
+    const stop = () => { clearInterval(timer); timer = null; };
+    const play = () => {
+      stop();
+      if (slides.length < 2 || still.matches) return;
+      timer = setInterval(() => {
+        if (document.hidden || document.querySelector('dialog[open]')) return;
+        show(index + 1);
+      }, DELAY);
+    };
+
+    dots.forEach((d, i) => d.addEventListener('click', () => { show(i); play(); }));
+    box.parentElement.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') stop(); });
+    box.parentElement.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') play(); });
+    box.addEventListener('focusin', stop);
+    box.addEventListener('focusout', play);
+    // swipe left / right on touch screens
+    let startX = null;
+    box.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; stop(); }, { passive: true });
+    box.addEventListener('touchend', (e) => {
+      if (startX !== null) {
+        const dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 40) show(index + (dx < 0 ? 1 : -1));
+      }
+      startX = null;
+      play();
+    }, { passive: true });
+    still.addEventListener?.('change', play);
+    play();
+  }
 
   // ----- home page: search, filters, sort -----
   const grid = $('#grid');
