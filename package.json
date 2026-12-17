@@ -1,0 +1,15 @@
+{
+  "name": "affiliate-storefront",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A mobile-first affiliate product storefront (Amazon, Flipkart, Shopsy, Meesho...) with blog and Google AdSense support. No dependencies.",
+  "scripts": {
+    "build": "node build.js",
+    "start": "node build.js && node serve.js",
+    "preview-ads": "node build.js --show-ad-slots && node serve.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

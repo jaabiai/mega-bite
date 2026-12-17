@@ -1,0 +1,64 @@
+[
+  {
+    "sample": true,
+    "title": "Portable Blender",
+    "category": "Kitchen",
+    "link": "https://www.amazon.in/",
+    "reel": "https://www.youtube.com/",
+    "description": "Replace me: one or two lines in your own words about why this is worth a look."
+  },
+  {
+    "sample": true,
+    "title": "LED String Lights",
+    "category": "Lights & Decor",
+    "reel": "https://www.youtube.com/",
+    "items": [
+      { "title": "Warm white string lights, 10 m", "link": "https://www.amazon.in/" },
+      { "title": "Multicolour fairy lights", "link": "https://www.flipkart.com/" },
+      { "title": "Battery-powered curtain lights", "link": "https://www.meesho.com/" }
+    ]
+  },
+  {
+    "sample": true,
+    "title": "Kids Remote Control Car",
+    "category": "Kids & Toys",
+    "link": "https://www.meesho.com/",
+    "reel": "https://www.youtube.com/"
+  },
+  {
+    "sample": true,
+    "title": "Wireless Earbuds",
+    "category": "Tech & Gadgets",
+    "link": "https://www.shopsy.in/"
+  },
+  {
+    "sample": true,
+    "title": "Desk Gadgets",
+    "category": "Tech & Gadgets",
+    "reel": "https://www.youtube.com/",
+    "items": [
+      { "title": "Mini desk fan, USB powered", "link": "https://www.amazon.in/" },
+      { "title": "Phone stand with wireless charger", "link": "https://www.flipkart.com/" }
+    ]
+  },
+  {
+    "sample": true,
+    "title": "Handheld Garment Steamer",
+    "category": "Home & Cleaning",
+    "link": "https://www.flipkart.com/",
+    "reel": "https://www.youtube.com/"
+  },
+  {
+    "sample": true,
+    "title": "Foldable Yoga Mat",
+    "category": "Fitness & Sports",
+    "link": "https://www.amazon.in/"
+  },
+  {
+    "sample": true,
+    "title": "Vegetable Chopper",
+    "category": "Kitchen",
+    "link": "https://www.meesho.com/",
+    "reel": "https://www.youtube.com/"
+  }
+]

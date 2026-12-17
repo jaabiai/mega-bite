@@ -1,0 +1,53 @@
+{
+  "name": "Your Name",
+  "bio": "Content Creator",
+  "url": "https://www.example.com",
+  "lang": "en",
+  "description": "Handpicked gadgets, kitchen finds, toys and everyday deals from Amazon, Flipkart, Shopsy, Meesho and more.",
+  "contactEmail": "you@example.com",
+
+  "cover": "/images/cover.svg",
+  "photo": "/images/profile.svg",
+  "accent": "#000000",
+
+  "social": {
+    "youtube": "",
+    "instagram": "",
+    "facebook": "",
+    "x": ""
+  },
+
+  "categories": [
+    "Tech & Gadgets",
+    "Kitchen",
+    "Beauty & Hair",
+    "Home & Cleaning",
+    "Kids & Toys",
+    "Car & Bike",
+    "Tools & DIY",
+    "Lights & Decor",
+    "Travel & Outdoor",
+    "Fitness & Sports",
+    "Fashion",
+    "More"
+  ],
+
+  "affiliate": {
+    "amazonTag": "",
+    "disclosure": "As an Amazon Associate I earn from qualifying purchases."
+  },
+
+  "adsense": {
+    "publisherId": "",
+    "slots": {
+      "inFeed": "",
+      "bottom": "",
+      "article": ""
+    },
+    "inFeedEvery": 6
+  },
+
+  "ui": {
+    "blocksTitle": "Find products here 👇"
+  }
+}
