@@ -57,6 +57,7 @@ const UI_DEFAULTS = {
   shop: 'Shop',
   checkPriceShort: 'Check',
   outOfStock: 'Out of stock',
+  liveChecking: 'Checking the latest prices…',
   checkPriceLong: 'Check price on store',
   buyNow: 'Buy now',
   buyOn: 'Buy on {store}',
@@ -108,7 +109,7 @@ const DEFAULT_SITE = {
   social: {},
   categories: [],
   affiliate: { amazonTag: '', disclosure: '' },
-  prices: { show: true, hideFor: [], autoOnly: ['Amazon'], autoMaxAgeHours: 24, currency: '₹', maxAgeDays: 7, timezone: 'Asia/Kolkata' },
+  prices: { show: true, hideFor: [], autoOnly: ['Amazon'], autoMaxAgeHours: 24, liveApi: '/api/prices', currency: '₹', maxAgeDays: 7, timezone: 'Asia/Kolkata' },
   adsense: { publisherId: '', slots: {}, inFeedEvery: 8 },
   ui: UI_DEFAULTS,
 };
@@ -468,7 +469,7 @@ function normOffer(o, label, defaultUpdated) {
   // Some programs (Amazon) only allow prices that come from their API: typed prices are not shown.
   if (!auto && autoOnly.has(store.toLowerCase())) price = null;
   if (hidden) price = null;
-  return { store, key: slugify(store) || 'store', link: withAmazonTag(link), price, updated, auto, out };
+  return { store, key: slugify(store) || 'store', link: withAmazonTag(link), price, updated, auto, out, ref: ref && !hidden ? ref.key : '' };
 }
 
 const products = [];
@@ -565,6 +566,21 @@ if (noDescription.length) warn(`${noDescription.length} product(s) have no real 
 if (missingDate.length) warn(`${uniq(missingDate).length} product(s) show prices but have no "priceUpdated" date — e.g. ${uniq(missingDate).slice(0, 3).join(', ')}`);
 if (stale.length) warn(`${uniq(stale).length} product(s) have prices older than ${priceCfg.maxAgeDays} days — update them or remove the price: ${uniq(stale).slice(0, 3).join(', ')}`);
 
+// Live prices: the page asks /api/prices (functions/api/prices.js on Cloudflare Pages) when a product is opened.
+// Off for --relative preview builds, when prices are hidden, or when "prices.liveApi" is "".
+const liveIds = uniq(products.flatMap((p) => p.offers.map((o) => o.ref).filter(Boolean)));
+const LIVE = Boolean(priceCfg.show && priceCfg.liveApi && !RELATIVE && liveIds.length);
+const liveUi = {
+  cur: priceCfg.currency,
+  tz: priceCfg.timezone || 'Asia/Kolkata',
+  best: ui.bestPrice,
+  save: ui.saveUpTo,
+  out: ui.outOfStock,
+  checking: ui.liveChecking,
+  asof: ui.priceAsOf,
+};
+const hasLive = (p) => LIVE && p.offers.some((o) => o.ref);
+
 const categories = uniq(products.map((p) => p.category).filter(Boolean));
 const chipCategories = [
   ...site.categories.filter((c) => categories.includes(c)),
@@ -638,7 +654,7 @@ function shell({ title, description, urlPath, body, type, noindex, image, bodyCl
 <head>
 ${head({ title, description, urlPath, type, noindex, image })}
 </head>
-<body class="${bodyClass}">
+<body class="${bodyClass}"${needsJs && LIVE ? ` data-live-api="${esc(priceCfg.liveApi)}" data-live-ui="${esc(JSON.stringify(liveUi))}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <div class="page${wide ? ' page--wide' : ''}">
 ${body}
@@ -657,7 +673,7 @@ function sheetHtml(p) {
     .map((o) => {
       const aria = fill2(ui.buyOn, { store: o.store }) + (o.price !== null ? ` — ${money(o.price)}` : '');
       return (
-        `<li class="sheet-row${o.best ? ' is-best' : ''}">` +
+        `<li class="sheet-row${o.best ? ' is-best' : ''}" data-price="${o.price ?? ''}"${LIVE && o.ref ? ` data-ref="${esc(o.ref)}"` : ''}>` +
         `<div class="s-store">${dot(o)}<div class="s-txt"><span class="s-name">${esc(o.store)}</span>${
           o.best ? `<span class="tag-best">${esc(ui.bestPrice)}</span>` : ''
         }</div></div>` +
@@ -666,18 +682,18 @@ function sheetHtml(p) {
       );
     })
     .join('');
-  const save = p.saving > 0 ? `<p class="sheet-save">${esc(fill2(ui.saveUpTo, { amount: money(p.saving) }))}</p>` : '';
+  const save = `<p class="sheet-save" data-save${p.saving > 0 ? '' : ' hidden'}>${p.saving > 0 ? esc(fill2(ui.saveUpTo, { amount: money(p.saving) })) : ''}</p>`;
   const asOf = p.priceCount && p.updated ? `${fill2(ui.priceAsOf, { date: fmtStamp(p.updated) })} ` : '';
   const reel = p.reel
     ? `<a class="btn btn-outline btn-block" href="${esc(p.reel)}" target="_blank" rel="noopener">${esc(ui.watchReel)} ${ARROW}</a>`
     : '';
   return (
-    `<dialog class="sheet" id="${p.id}" aria-labelledby="${p.id}-t"><div class="sheet-body">` +
+    `<dialog class="sheet" id="${p.id}" aria-labelledby="${p.id}-t"${hasLive(p) ? ' data-live' : ''}><div class="sheet-body">` +
     `<div class="sheet-head"><img class="sheet-thumb" src="${u(p.images[0])}" alt="" width="56" height="56">` +
     `<div class="sheet-ttl"><h3 id="${p.id}-t">${esc(p.title)}</h3><p>${esc(ui.chooseStore)}</p></div>` +
     `<button type="button" class="sheet-close" data-close aria-label="${esc(ui.close)}">×</button></div>` +
-    `<div class="sheet-scroll">${save}<ul class="sheet-list">${rows}</ul>${reel}` +
-    `<p class="sheet-fine">${esc(asOf)}${priceCfg.show && p.priceCount ? `${esc(ui.priceNote)} ` : ''}${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>` +
+    `<div class="sheet-scroll"><p class="sheet-live" data-live-note hidden></p>${save}<ul class="sheet-list">${rows}</ul>${reel}` +
+    `<p class="sheet-fine"><span data-asof>${esc(asOf)}</span>${priceCfg.show && p.priceCount ? `${esc(ui.priceNote)} ` : ''}${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>` +
     `<a class="sheet-more" href="${u(p.url)}">${esc(ui.viewDetails)} →</a></div></div></dialog>`
   );
 }
@@ -840,7 +856,7 @@ function productBody(p) {
   const rows = p.offers
     .map(
       (o) =>
-        `<li class="compare-row${o.best ? ' is-best' : ''}">` +
+        `<li class="compare-row${o.best ? ' is-best' : ''}" data-price="${o.price ?? ''}"${LIVE && o.ref ? ` data-ref="${esc(o.ref)}"` : ''}>` +
         `<div class="c-store">${dot(o)}<span>${esc(o.store)}</span>${o.best ? `<span class="tag-best">${esc(ui.bestPrice)}</span>` : ''}</div>` +
         `<div class="c-price">${o.price !== null ? esc(money(o.price)) : `<span class="muted">${esc(o.out ? ui.outOfStock : ui.checkPriceLong)}</span>`}</div>` +
         `<a class="btn btn-solid" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}">${esc(fill2(ui.buyOn, { store: o.store }))} ${ARROW}</a></li>`,
@@ -870,14 +886,15 @@ function productBody(p) {
 ${crumbs}
 <div class="pdp">
 ${gallery}
-<div class="buy-box">
+<div class="buy-box"${hasLive(p) ? ' data-live' : ''}>
 ${p.brand ? `<p class="brand-line">${esc(p.brand)}</p>` : ''}
 <h1>${esc(p.title)}</h1>
 ${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ''}
 ${bestLine}
 <h2 class="compare-h">${esc(ui.comparePrices)}</h2>
 <ul class="compare">${rows}</ul>
-<p class="fine">${esc(asOf)}${esc(ui.priceNote)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>
+<p class="sheet-live" data-live-note hidden></p>
+<p class="fine"><span data-asof>${esc(asOf)}</span>${esc(ui.priceNote)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>
 ${reel}
 </div>
 </div>
@@ -1020,6 +1037,7 @@ function build() {
       '\n</urlset>\n',
   );
   write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`);
+  if (LIVE) write('prices-ids.json', `${JSON.stringify({ amazonTag: String(site.affiliate.amazonTag || '').trim(), ids: liveIds })}\n`);
   if (adsOn) write('ads.txt', `google.com, ${adsId.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`);
 }
 
@@ -1045,6 +1063,7 @@ if (autoStats.eligible) {
   if (autoStats.stale) warn(`${autoStats.stale} automatic price(s) are older than ${priceCfg.autoMaxAgeHours} hours and were ignored — is the price update (npm run prices / GitHub workflow) running?`);
   if (!autoStats.used && !autoStats.stale) console.log('    (none yet: run "npm run prices" once, or set up the GitHub workflow — see README)');
 }
+if (LIVE) console.log(`  Live prices: ON for ${liveIds.length} Amazon/Flipkart offer(s) (needs the Cloudflare Pages function, see README 4B)`);
 const shownFor = uniq(products.flatMap((p) => p.offers.filter((o) => o.price !== null).map((o) => o.store)));
 if (shownFor.length) {
   console.log(`  Prices are shown for: ${shownFor.join(', ')}`);

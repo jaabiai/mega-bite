@@ -17,6 +17,7 @@
         event.preventDefault();
         if (typeof dialog.showModal === 'function') dialog.showModal();
         else dialog.setAttribute('open', '');
+        refreshLive(dialog);
       }
       return;
     }
@@ -29,6 +30,101 @@
     // A click on the dimmed backdrop targets the <dialog> element itself.
     if (event.target instanceof HTMLDialogElement) event.target.close();
   });
+
+  // ----- live prices (optional) -----
+  // When a popup / product page with Amazon or Flipkart offers is shown, ask /api/prices for the price
+  // they report right now. If that fails (not deployed, no keys, offline) the built-in prices stay.
+  const apiUrl = document.body.dataset.liveApi || '';
+  let liveUi = {};
+  try { liveUi = JSON.parse(document.body.dataset.liveUi || '{}'); } catch { /* keep defaults */ }
+  const liveSeen = new WeakMap(); // container -> time of the last successful check
+  const liveBusy = new WeakSet();
+  let liveBroken = false;
+
+  const rupees = (n) => `${liveUi.cur || '₹'}${Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  const stamp = (iso) => {
+    try {
+      const t = new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: liveUi.tz || 'Asia/Kolkata' });
+      return `${t.replace(' at ', ', ')}${(liveUi.tz || 'Asia/Kolkata') === 'Asia/Kolkata' ? ' IST' : ''}`;
+    } catch { return new Date(iso).toLocaleString(); }
+  };
+
+  function applyLive(box, data) {
+    const list = $('.sheet-list, .compare', box);
+    if (!list) return;
+    const rows = Array.from(list.children);
+    let newest = '';
+    rows.forEach((row) => {
+      const hit = row.dataset.ref && data.items && data.items[row.dataset.ref];
+      if (!hit) return;
+      const cell = $('.s-price, .c-price', row);
+      if (!cell) return;
+      const ok = Number(hit.price) > 0 && hit.inStock !== false;
+      row.dataset.price = ok ? String(hit.price) : '';
+      cell.textContent = '';
+      if (ok) cell.textContent = rupees(hit.price);
+      else {
+        const span = document.createElement('span');
+        span.className = 'muted';
+        span.textContent = liveUi.out || 'Out of stock';
+        cell.append(span);
+      }
+      if (hit.updated && hit.updated > newest) newest = hit.updated;
+    });
+
+    // cheapest first (rows without a price last, otherwise keep their order), then the "best price" marks
+    const price = (row) => (row.dataset.price === '' ? Infinity : Number(row.dataset.price));
+    const order = new Map(rows.map((row, i) => [row, i]));
+    rows.sort((a, b) => (price(a) === price(b) ? order.get(a) - order.get(b) : price(a) < price(b) ? -1 : 1));
+    list.append(...rows);
+    const priced = rows.filter((row) => price(row) !== Infinity);
+    const min = priced.length ? price(priced[0]) : Infinity;
+    const max = priced.length ? price(priced[priced.length - 1]) : Infinity;
+    const showBest = priced.length >= 2 && max > min;
+    rows.forEach((row) => {
+      const best = showBest && price(row) === min;
+      row.classList.toggle('is-best', best);
+      let tag = $('.tag-best', row);
+      if (best && !tag) {
+        tag = document.createElement('span');
+        tag.className = 'tag-best';
+        tag.textContent = liveUi.best || 'Best price';
+        ($('.s-txt', row) || $('.c-store', row) || row).append(tag);
+      } else if (!best && tag) tag.remove();
+    });
+    const save = $('[data-save]', box);
+    if (save) {
+      save.hidden = !showBest;
+      if (showBest) save.textContent = (liveUi.save || '').replace('{amount}', rupees(max - min));
+    }
+    const asof = $('[data-asof]', box);
+    if (asof && newest && liveUi.asof) asof.textContent = `${liveUi.asof.replace('{date}', stamp(newest))} `;
+  }
+
+  async function refreshLive(box) {
+    if (!apiUrl || liveBroken || !box || !box.hasAttribute('data-live') || liveBusy.has(box)) return;
+    if (Date.now() - (liveSeen.get(box) || 0) < 600000) return; // checked in the last 10 minutes
+    const refs = Array.from(new Set($$('[data-ref]', box).map((row) => row.dataset.ref)));
+    if (!refs.length) return;
+    liveBusy.add(box);
+    const note = $('[data-live-note]', box);
+    if (note) { note.textContent = liveUi.checking || ''; note.hidden = !liveUi.checking; }
+    try {
+      const res = await fetch(`${apiUrl}?ids=${encodeURIComponent(refs.join(','))}`, { signal: AbortSignal.timeout(8000), headers: { accept: 'application/json' } });
+      if (res.status === 404 || res.status === 405 || res.status === 503) liveBroken = true; // no live service here
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      applyLive(box, await res.json());
+      liveSeen.set(box, Date.now());
+    } catch {
+      /* keep the built-in prices */
+    } finally {
+      liveBusy.delete(box);
+      if (note) note.hidden = true;
+    }
+  }
+
+  // product pages show their prices straight away, so check them as soon as the page is ready
+  if (document.body.classList.contains('is-product')) refreshLive($('.buy-box[data-live]'));
 
   // ----- product page: thumbnails swap the main image -----
   const thumbs = $$('.thumb');

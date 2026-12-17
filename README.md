@@ -22,6 +22,8 @@ npm run build        # deploy ചെയ്യാനുള്ള ഫയലുക�
 | `data/products.json` | ഉൽപ്പന്നങ്ങൾ (ഇവിടെയാണ് ദിവസവും ചേർക്കുന്നത്) |
 | `data/prices.json` | തനിയെ എടുക്കുന്ന Amazon/Flipkart വിലകൾ (പ്രോഗ്രാം എഴുതും, കൈകൊണ്ട് മാറ്റരുത്) |
 | `.github/workflows/update-prices.yml` | വില തനിയെ പുതുക്കുന്ന ഷെഡ്യൂൾ (ഓരോ 3 മണിക്കൂർ) |
+| `functions/api/prices.js` | തത്സമയ വില (Cloudflare Pages മാത്രം) |
+| `lib/prices.js`, `scripts/update-prices.js` | Amazon/Flipkart API വിളിക്കുന്ന കോഡ് |
 | `public/images/products/` | ഉൽപ്പന്ന ചിത്രങ്ങൾ |
 | `content/pages/*.md` | About, Contact, Privacy, Disclosure, Terms |
 | `content/posts/*.md` | Blog ലേഖനങ്ങൾ |
@@ -85,7 +87,7 @@ npm run build        # deploy ചെയ്യാനുള്ള ഫയലുക�
 
 **എങ്ങനെ പ്രവർത്തിക്കുന്നു:** `scripts/update-prices.js` എന്ന പ്രോഗ്രാം ഓരോ ഉൽപ്പന്നത്തിന്റെ Amazon, Flipkart ലിങ്കിൽ നിന്ന് product id (Amazon ASIN, Flipkart `pid`) കണ്ടെത്തി സ്റ്റോറിന്റെ API-യോട് ഇപ്പോഴത്തെ വില ചോദിക്കും. കിട്ടിയ വിലകൾ `data/prices.json` ൽ സമയത്തോടെ സേവ് ചെയ്യും. `build` ആ വിലകൾ (ടൈപ്പ് ചെയ്ത വിലയ്ക്ക് പകരം) കാണിക്കും, "Prices as last checked on 17 December 2026, 3:30 pm IST" എന്ന് എഴുതും. സ്റ്റോക്ക് ഇല്ലെങ്കിൽ "Out of stock" എന്ന് കാണിക്കും.
 
-**ഇത് തത്സമയം (live) അല്ല.** സൈറ്റ് സ്റ്റാറ്റിക് ആയതുകൊണ്ട് ഓരോ 3 മണിക്കൂറിലും വില പുതുക്കി സൈറ്റ് വീണ്ടും ബിൽഡ് ചെയ്യും. കൂടുതൽ തവണ വേണമെങ്കിൽ `.github/workflows/update-prices.yml` ലെ `*/3` മാറ്റുക. (Cloudflare Pages സൗജന്യ പ്ലാനിൽ മാസം 500 ബിൽഡ് മാത്രം, അതുകൊണ്ട് ഓരോ 2 മണിക്കൂറിൽ കുറവ് ഇടവേള വേണ്ട.) 24 മണിക്കൂറിൽ (`autoMaxAgeHours`) കൂടുതൽ പഴയ വില സൈറ്റ് കാണിക്കില്ല.
+**ഈ രീതിയിൽ വില ഓരോ 3 മണിക്കൂറിലും പുതുക്കി സൈറ്റ് വീണ്ടും ബിൽഡ് ചെയ്യും** (ഓരോ സന്ദർശകനും ആ നിമിഷത്തെ വില കിട്ടാൻ ഭാഗം 4B കൂടി ചെയ്യുക). കൂടുതൽ തവണ വേണമെങ്കിൽ `.github/workflows/update-prices.yml` ലെ `*/3` മാറ്റുക. (Cloudflare Pages സൗജന്യ പ്ലാനിൽ മാസം 500 ബിൽഡ് മാത്രം, അതുകൊണ്ട് ഓരോ 2 മണിക്കൂറിൽ കുറവ് ഇടവേള വേണ്ട.) 24 മണിക്കൂറിൽ (`autoMaxAgeHours`) കൂടുതൽ പഴയ വില സൈറ്റ് കാണിക്കില്ല.
 
 **വേണ്ട കാര്യങ്ങൾ (നിങ്ങളുടെ അക്കൗണ്ടിൽ നിന്ന്):**
 
@@ -114,6 +116,50 @@ npm run build        # deploy ചെയ്യാനുള്ള ഫയലുക�
 - Amazon-ന്റെ നിർദ്ദേശപ്രകാരം "Offers" വില 1 മണിക്കൂറിൽ കൂടുതൽ സൂക്ഷിക്കാൻ പാടില്ല എന്നാണ് API മാർഗരേഖ. സ്റ്റാറ്റിക് സൈറ്റിൽ ഇത് പൂർണമായി പാലിക്കാൻ കഴിയില്ല (സൈറ്റ് ഓരോ 3 മണിക്കൂറിൽ). Amazon-ന്റെ India Operating Agreement വായിച്ച് ഇത് സ്വീകാര്യമാണോ എന്ന് ഉറപ്പാക്കുക. വേണമെങ്കിൽ `prices.hideFor` ൽ "Amazon" ചേർത്ത് വില ഒഴിവാക്കാം.
 - Flipkart API രേഖകൾ 2016 മുതലുള്ളവയാണ്. ഇപ്പോഴും അങ്ങനെ തന്നെ പ്രവർത്തിക്കുന്നുണ്ടോ എന്ന് നിങ്ങളുടെ ആദ്യ ഓട്ടത്തിൽ (മുകളിലെ പടി 3) അറിയാം.
 - ഈ ഭാഗം ഞാൻ ഒരു **സിമുലേറ്റഡ്** Amazon/Flipkart സെർവർ ഉപയോഗിച്ച് മാത്രമാണ് പരീക്ഷിച്ചത്. യഥാർത്ഥ API-കളിൽ നിങ്ങളുടെ ക്രെഡൻഷ്യൽ ഉപയോഗിച്ചുള്ള ആദ്യ ഓട്ടം ഇതുവരെ നടന്നിട്ടില്ല.
+
+### 4B. തത്സമയ വില (ഓരോ സന്ദർശകനും, Cloudflare Pages-ൽ)
+
+4A-യിലെ വില ഓരോ 3 മണിക്കൂറിൽ പുതുക്കുന്നതാണ്. **ഇതിന് പുറമേ**, ഒരു സന്ദർശകൻ ഉൽപ്പന്നം തൊടുമ്പോൾ (പോപ്പപ്പ് തുറക്കുമ്പോൾ, അല്ലെങ്കിൽ ഉൽപ്പന്ന പേജ് തുറക്കുമ്പോൾ) ആ നിമിഷം Amazon/Flipkart റിപ്പോർട്ട് ചെയ്യുന്ന വില എടുക്കാം:
+
+- വില നേരിട്ട് സൈറ്റ് ഫയലിൽ വരുന്നു. "Checking the latest prices…" എന്ന് ഒരു നിമിഷം കാണിച്ച്, വില മാറിയാൽ വരികൾ വീണ്ടും കുറഞ്ഞ വില ആദ്യം എന്ന ക്രമത്തിലാക്കി "Best price" ടാഗും "Save up to …" വരിയും പുതുക്കും. "Prices as last checked on …" സമയവും പുതുക്കും.
+- **പരാജയപ്പെട്ടാൽ** (ഫങ്ഷൻ ഇല്ലെങ്കിൽ, ഇന്റർനെറ്റ് ഇല്ലെങ്കിൽ, API പിശക്) ഒന്നും തകരില്ല. സൈറ്റിൽ ഉള്ള വില തന്നെ കാണിക്കും.
+- ഓരോ ഉൽപ്പന്നത്തിന്റെ വിലയും **30 മിനിറ്റ് cache** ചെയ്യും (Amazon "Offers" വില 1 മണിക്കൂറിൽ കൂടുതൽ സൂക്ഷിക്കരുത് എന്ന മാർഗരേഖ പാലിക്കാൻ). അതായത് എത്ര സന്ദർശകർ വന്നാലും ഒരു ഉൽപ്പന്നത്തിന് 30 മിനിറ്റിൽ ഒരു API വിളി മാത്രം. ഇത് Amazon-ന്റെ API പരിധി (തുടക്കത്തിൽ സെക്കൻഡിൽ 1, ദിവസം 8,640) കടക്കാതിരിക്കാനും സഹായിക്കും.
+- **സുരക്ഷ:** സൈറ്റിൽ ഉള്ള ഉൽപ്പന്നങ്ങളുടെ id-കൾക്ക് മാത്രമേ ഉത്തരം കൊടുക്കൂ (`/prices-ids.json` എന്ന ലിസ്റ്റ്). അതുകൊണ്ട് മറ്റാർക്കും ഈ വിലാസം ഉപയോഗിച്ച് നിങ്ങളുടെ API പരിധി തീർക്കാൻ കഴിയില്ല. രഹസ്യ കീകൾ സൈറ്റിലേക്കോ ബ്രൗസറിലേക്കോ പോകില്ല.
+
+**ഇത് Cloudflare Pages-ൽ മാത്രം പ്രവർത്തിക്കും** (`functions/api/prices.js`). Netlify പോലുള്ള മറ്റ് ഹോസ്റ്റിംഗിൽ ഈ ഭാഗം പ്രവർത്തിക്കില്ല, പക്ഷേ സൈറ്റ് സാധാരണ പോലെ പ്രവർത്തിക്കും (4A-യിലെ വിലകൾ കാണിക്കും).
+
+**സെറ്റ് ചെയ്യാൻ (Cloudflare Pages):**
+1. Cloudflare → **Workers & Pages → Create → Pages → Connect to Git** → ഈ GitHub റിപ്പോസിറ്ററി തിരഞ്ഞെടുക്കുക.
+2. **Build command:** `node build.js` · **Build output directory:** `dist` · **Environment variable:** `NODE_VERSION` = `22`. (`functions` ഫോൾഡർ Cloudflare തനിയെ കണ്ടെത്തും.)
+3. Project → **Settings → Variables and Secrets** → ഈ 4 എണ്ണം **Type: Secret** ആയി ചേർക്കുക (Production-ൽ):
+   `AMAZON_CREATORS_CREDENTIAL_ID`, `AMAZON_CREATORS_CREDENTIAL_SECRET`, `FLIPKART_AFFILIATE_ID`, `FLIPKART_AFFILIATE_TOKEN`
+   (Amazon tag `data/site.json` ലെ `affiliate.amazonTag` ൽ നിന്ന് എടുക്കും, `site.json` ൽ അത് ചേർത്തിരിക്കണം.)
+4. വീണ്ടും deploy ചെയ്യുക. തുടർന്ന് `https://നിങ്ങളുടെ-domain/api/prices?ids=amazon:B0XXXXXXXX` (നിങ്ങളുടെ ഒരു ഉൽപ്പന്നത്തിന്റെ ASIN) തുറന്ന് നോക്കുക: `{"at":…,"items":{…}}` എന്ന് വന്നാൽ ശരി. `items` ശൂന്യമാണെങ്കിൽ ക്രെഡൻഷ്യൽ/ഉൽപ്പന്നം പരിശോധിക്കുക (Cloudflare → Pages → Functions → **Real-time Logs** ൽ കാരണം കാണാം, രഹസ്യ കീകൾ ലോഗിൽ വരില്ല).
+5. തത്സമയ വില വേണ്ടെങ്കിൽ `data/site.json` ൽ `"prices": { "liveApi": "" }`.
+
+### 4C. ആദ്യ ഓട്ടത്തിനുള്ള ചെക്ക്‌ലിസ്റ്റ് (നിങ്ങൾ ചെയ്യേണ്ടത്)
+
+ക്രെഡൻഷ്യലുകൾ നിങ്ങൾ മാത്രമേ ഉണ്ടാക്കാവൂ, ഒരിക്കലും ചാറ്റിലോ ഫയലിലോ അയക്കരുത്.
+
+1. ☐ Amazon Associates India → Tools → **Creators API** → Create Application → **Credential ID**, **Secret** പകർത്തി സുരക്ഷിതമായി സൂക്ഷിക്കുക (Secret ഒരിക്കൽ മാത്രം കാണിക്കും). *ഈ മെനു ഇല്ലെങ്കിൽ: 30 ദിവസത്തിൽ 10 qualifying sales ആയിട്ടില്ല എന്നാണ് അർത്ഥം. അപ്പോൾ Amazon-ന് "Check" തുടരും, ബാക്കി എല്ലാം പ്രവർത്തിക്കും.*
+2. ☐ affiliate.flipkart.com → API → **API Token → Generate** → **Tracking ID**, **Token**.
+3. ☐ `data/products.json` ലെ ഓരോ Amazon/Flipkart ഓഫറിലും ലിങ്കിൽ നിന്ന് id കിട്ടുമെന്ന് ഉറപ്പാക്കുക (`/dp/ASIN` അല്ലെങ്കിൽ `?pid=`; ചെറിയ ലിങ്ക് ആണെങ്കിൽ `"asin"` / `"productId"` ചേർക്കുക).
+4. ☐ `data/site.json` ൽ `affiliate.amazonTag` (ഉദാ. `yourname-21`) ചേർക്കുക.
+5. ☐ കമ്പ്യൂട്ടറിൽ ഒരു ടെസ്റ്റ്: environment variables സെറ്റ് ചെയ്ത് `npm run prices -- --dry-run` ഓടിക്കുക (ഒന്നും സേവ് ചെയ്യില്ല).
+6. ☐ ഫലം വായിക്കുക:
+
+| ലോഗിൽ കാണുന്നത് | അർത്ഥം | എന്ത് ചെയ്യണം |
+|---|---|---|
+| `Amazon: 3 of 3 price(s) updated` | എല്ലാം ശരി ✅ | ഒന്നും വേണ്ട |
+| `Amazon login failed: HTTP 401` | Credential ID/Secret തെറ്റ് | വീണ്ടും പകർത്തുക (സ്പേസ് ഇല്ലാതെ) |
+| `Amazon login failed: HTTP 403` | ഈ അക്കൗണ്ടിന് Creators API അനുമതി ഇല്ല | 10 sales വേണം; പഴയ PA-API കീ അല്ല, **Creators API** credential ആണോ എന്ന് നോക്കുക |
+| `HTTP 429` | വിളികൾ കൂടുതൽ | കുറച്ച് കഴിഞ്ഞ് വീണ്ടും; സ്വയം വീണ്ടും ശ്രമിക്കും |
+| `ItemNotAccessible` | ആ ASIN ഇന്ത്യ marketplace-ൽ കിട്ടുന്നില്ല | ASIN പരിശോധിക്കുക |
+| `Flipkart …: HTTP 401` | Tracking ID/Token തെറ്റ് | Token വീണ്ടും Generate ചെയ്യുക (പഴയത് റദ്ദാകും) |
+| `Flipkart …: HTTP 404` | ആ `pid` കിട്ടുന്നില്ല | `?pid=` ശരിയാണോ എന്ന് നോക്കുക |
+| `unexpected answer` | Flipkart API മറുപടി രൂപം മാറിയിരിക്കുന്നു | എനിക്ക് ആ വരി അയച്ചു തരിക, ശരിയാക്കാം |
+
+7. ☐ നന്നായാൽ ഭാഗം 4A-യിലെ GitHub secrets ചേർത്ത് **Run workflow** ചെയ്യുക. തുടർന്ന് 4B-യിലെ Cloudflare Pages സെറ്റപ്പ്.
 
 ## 5. സ്റ്റോർ വിവരങ്ങൾ (`data/site.json`)
 
@@ -172,7 +218,7 @@ npm run build        # deploy ചെയ്യാനുള്ള ഫയലുക�
 ### a) Cloudflare Pages (സൗജന്യം, ശുപാർശ)
 1. ഈ റിപ്പോ GitHub-ൽ ഉണ്ടാകണം.
 2. Cloudflare → Workers & Pages → Create → Pages → GitHub റിപ്പോ തിരഞ്ഞെടുക്കുക.
-3. **Build command:** `node build.js`  **Output directory:** `dist`
+3. **Build command:** `node build.js`  **Output directory:** `dist`  (തത്സമയ വിലയ്ക്ക് `NODE_VERSION` = `22` കൂടി; ഭാഗം 4B)
 4. Deploy ചെയ്യുക. ഇനി മുതൽ `data/products.json` എഡിറ്റ് ചെയ്ത് GitHub-ലേക്ക് push ചെയ്താൽ (GitHub വെബ്സൈറ്റിൽ ഫയൽ എഡിറ്റ് ചെയ്താലും മതി) സൈറ്റ് തനിയെ പുതുക്കപ്പെടും.
 
 ### b) Netlify

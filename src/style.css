@@ -349,6 +349,10 @@ body:has(dialog[open]) { overflow: hidden; }
 .s-price .muted { font-size: 12px; }
 .sheet-row.is-best .s-price { color: var(--good); }
 .tag-best { padding: 1px 8px; font-size: 10px; font-weight: 600; color: #fff; background: var(--good); border-radius: 999px; }
+.sheet-live { margin: 0 0 8px; font-size: 12px; color: var(--muted); }
+.sheet-live:not([hidden])::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: live-spin .8s linear infinite; }
+@keyframes live-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sheet-live:not([hidden])::before { animation: none; } }
 .sheet-fine { margin: 12px 0 8px; font-size: 11px; line-height: 1.6; color: var(--muted); }
 .sheet-fine a { text-decoration: underline; text-underline-offset: 2px; }
 .sheet-more { display: inline-block; font-size: 13px; font-weight: 600; color: var(--accent); }
