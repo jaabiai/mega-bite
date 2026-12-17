@@ -51,12 +51,11 @@
     let timer = null;
 
     const show = (n) => {
-      const prev = index;
-      index = (n + slides.length) % slides.length;
-      if (index === prev) return;
+      const next = (n + slides.length) % slides.length;
+      if (next === index) return;
+      index = next;
       slides.forEach((slide, i) => {
         slide.classList.toggle('is-active', i === index);
-        slide.classList.toggle('is-prev', i === prev);
         slide.setAttribute('aria-hidden', String(i !== index));
         slide.tabIndex = i === index ? 0 : -1;
       });

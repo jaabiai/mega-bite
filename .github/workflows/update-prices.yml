@@ -1,0 +1,57 @@
+# Fetches the latest Amazon and Flipkart prices and saves them in data/prices.json.
+# Cloudflare Pages / Netlify then rebuild the site by themselves because the file changed.
+#
+# Needs these "secrets" (GitHub: Settings > Secrets and variables > Actions > New repository secret).
+# A store whose secrets are missing is simply skipped.
+#   AMAZON_CREATORS_CREDENTIAL_ID, AMAZON_CREATORS_CREDENTIAL_SECRET   (Amazon Associates > Tools > Creators API)
+#   FLIPKART_AFFILIATE_ID, FLIPKART_AFFILIATE_TOKEN                     (Flipkart Affiliate > API > API Token)
+# The Amazon tag is read from "affiliate.amazonTag" in data/site.json (or the optional secret AMAZON_PARTNER_TAG).
+#
+# GitHub only runs scheduled workflows from the repository's default branch (usually "main").
+
+name: Update prices
+
+on:
+  schedule:
+    - cron: '23 */3 * * *' # every 3 hours (UTC). Change "*/3" to "*/6" for every 6 hours.
+  workflow_dispatch: {} # lets you press "Run workflow" by hand
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-prices
+  cancel-in-progress: false
+
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch the latest prices
+        env:
+          AMAZON_CREATORS_CREDENTIAL_ID: ${{ secrets.AMAZON_CREATORS_CREDENTIAL_ID }}
+          AMAZON_CREATORS_CREDENTIAL_SECRET: ${{ secrets.AMAZON_CREATORS_CREDENTIAL_SECRET }}
+          AMAZON_PARTNER_TAG: ${{ secrets.AMAZON_PARTNER_TAG }}
+          FLIPKART_AFFILIATE_ID: ${{ secrets.FLIPKART_AFFILIATE_ID }}
+          FLIPKART_AFFILIATE_TOKEN: ${{ secrets.FLIPKART_AFFILIATE_TOKEN }}
+        run: node scripts/update-prices.js
+
+      - name: Save the new prices
+        if: always()
+        run: |
+          git config user.name "price-updater"
+          git config user.email "price-updater@users.noreply.github.com"
+          git add data/prices.json
+          if git diff --cached --quiet; then
+            echo "No price changes to save."
+          else
+            git commit -m "Update prices"
+            git push || (git pull --rebase && git push)
+          fi

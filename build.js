@@ -9,7 +9,7 @@
  *   node build.js --relative       -> relative URLs (for hosting under a sub-path / previews)
  *   OUT_DIR=somewhere node build.js
  *
- * Inputs : data/site.json, data/products.json, content/pages/*.md, content/posts/*.md,
+ * Inputs : data/site.json, data/products.json, data/prices.json (automatic prices), content/pages/*.md, content/posts/*.md,
  *          public/ (copied as-is), src/style.css, src/app.js
  * Output : plain HTML/CSS/JS in dist/ (deploy that folder anywhere)
  */
@@ -18,6 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { markdown, esc } = require('./lib/md');
+const { refFor } = require('./lib/prices');
 
 const ROOT = __dirname;
 const DIST = path.resolve(ROOT, process.env.OUT_DIR || 'dist');
@@ -35,7 +36,7 @@ const UI_DEFAULTS = {
   searchPlaceholder: 'Search products',
   blocksTitle: 'Find your product 👇',
   newArrival: 'New arrival',
-  shopNow: 'Shop now',
+  trending: 'Trending',
   slideN: 'Show item {n}',
   newItems: 'New arrivals',
   all: 'All',
@@ -55,6 +56,7 @@ const UI_DEFAULTS = {
   close: 'Close',
   shop: 'Shop',
   checkPriceShort: 'Check',
+  outOfStock: 'Out of stock',
   checkPriceLong: 'Check price on store',
   buyNow: 'Buy now',
   buyOn: 'Buy on {store}',
@@ -106,7 +108,7 @@ const DEFAULT_SITE = {
   social: {},
   categories: [],
   affiliate: { amazonTag: '', disclosure: '' },
-  prices: { show: true, hideFor: [], currency: '₹', maxAgeDays: 7 },
+  prices: { show: true, hideFor: [], autoOnly: ['Amazon'], autoMaxAgeHours: 24, currency: '₹', maxAgeDays: 7, timezone: 'Asia/Kolkata' },
   adsense: { publisherId: '', slots: {}, inFeedEvery: 8 },
   ui: UI_DEFAULTS,
 };
@@ -345,6 +347,17 @@ const AFF_REL = 'sponsored nofollow noopener';
 const priceCfg = site.prices;
 const hideFor = new Set((priceCfg.hideFor || []).map((s) => String(s).toLowerCase()));
 
+// Prices fetched automatically (npm run prices / GitHub workflow) live in data/prices.json.
+const autoOnly = new Set((priceCfg.autoOnly || []).map((s) => String(s).toLowerCase()));
+const autoMaxAgeMs = (Number(priceCfg.autoMaxAgeHours) || 24) * 3600000;
+let autoItems = {};
+try {
+  autoItems = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/prices.json'), 'utf8')).items || {};
+} catch {
+  /* no automatic prices yet */
+}
+const autoStats = { eligible: 0, used: 0, stale: 0 };
+
 const money = (n) => `${priceCfg.currency}${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 
 function parsePrice(v) {
@@ -352,6 +365,20 @@ function parsePrice(v) {
   const n = Number(String(v).replace(/[^\d.]/g, ''));
   return Number.isFinite(n) && n > 0 ? n : null;
 }
+
+// "17 December 2026" for a date, "17 December 2026, 3:30 pm IST" when the value has a time.
+const fmtStamp = (v) => {
+  const t = new Date(v);
+  if (Number.isNaN(t.getTime())) return '';
+  if (String(v).length <= 10) return fmtDate(v);
+  const tz = priceCfg.timezone || 'Asia/Kolkata';
+  try {
+    const text = t.toLocaleString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: tz });
+    return `${text.replace(' at ', ', ')}${tz === 'Asia/Kolkata' ? ' IST' : ''}`;
+  } catch {
+    return fmtDate(v);
+  }
+};
 
 const fmtDate = (d) => {
   const t = new Date(d);
@@ -380,6 +407,32 @@ function placeholder(title, key) {
   return webPath;
 }
 
+function coverPlaceholder(title, key) {
+  let hue = 0;
+  for (const ch of title) hue = (hue * 31 + ch.codePointAt(0)) % 360;
+  const words = title.split(/\s+/).filter(Boolean);
+  const lines = [''];
+  for (const w of words) {
+    const last = lines[lines.length - 1];
+    if (last && (last + ' ' + w).length > 14 && lines.length < 3) lines.push(w);
+    else lines[lines.length - 1] = last ? `${last} ${w}` : w;
+  }
+  const text = lines
+    .map((l, i) => `<tspan x="600" dy="${i === 0 ? 0 : 108}">${esc(l)}</tspan>`)
+    .join('');
+  const y = 400 - ((lines.length - 1) * 108) / 2 + 34;
+  const webPath = `/images/ph/${key}.svg`;
+  placeholders.set(
+    webPath,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
+      `<stop offset="0" stop-color="hsl(${hue} 70% 82%)"/><stop offset="1" stop-color="hsl(${(hue + 40) % 360} 65% 66%)"/></linearGradient></defs>` +
+      `<rect width="1200" height="800" fill="url(#g)"/><circle cx="1010" cy="170" r="260" fill="#fff" fill-opacity=".22"/>` +
+      `<circle cx="140" cy="700" r="220" fill="#fff" fill-opacity=".18"/>` +
+      `<text x="600" y="${y}" font-family="Poppins,Arial,sans-serif" font-size="100" font-weight="700" text-anchor="middle" fill="hsl(${hue} 45% 24%)">${text}</text></svg>`,
+  );
+  return webPath;
+}
+
 function normOffer(o, label, defaultUpdated) {
   const link = String((o && o.link) || '').trim();
   if (!/^https?:\/\//i.test(link)) {
@@ -387,12 +440,35 @@ function normOffer(o, label, defaultUpdated) {
     return null;
   }
   const store = String(o.store || '').trim() || storeOf(link) || hostOf(link).replace(/^www\./, '');
+  const hidden = !priceCfg.show || hideFor.has(store.toLowerCase());
   let price = parsePrice(o.price);
   if (o.price !== undefined && o.price !== '' && price === null) warn(`${label}: could not read the price "${o.price}" for ${store}`);
-  if (!priceCfg.show || hideFor.has(store.toLowerCase())) price = null;
-  const updated = String(o.updated || defaultUpdated || '').trim();
+  let updated = String(o.updated || defaultUpdated || '').trim();
   if (updated && !/^\d{4}-\d{2}-\d{2}$/.test(updated)) warn(`${label}: dates must look like 2026-12-31 (got "${updated}")`);
-  return { store, key: slugify(store) || 'store', link: withAmazonTag(link), price, updated };
+
+  // An automatic price (from the store's own API) wins over a typed one.
+  let auto = false;
+  let out = false;
+  const ref = refFor({ ...o, link });
+  if (ref && !hidden) {
+    autoStats.eligible++;
+    const hit = autoItems[ref.key];
+    if (hit) {
+      if (Date.now() - Date.parse(hit.updated) <= autoMaxAgeMs) {
+        auto = true;
+        updated = String(hit.updated);
+        if (hit.inStock === false || !(Number(hit.price) > 0)) {
+          price = null;
+          out = hit.inStock === false;
+        } else price = Number(hit.price);
+        autoStats.used++;
+      } else autoStats.stale++;
+    }
+  }
+  // Some programs (Amazon) only allow prices that come from their API: typed prices are not shown.
+  if (!auto && autoOnly.has(store.toLowerCase())) price = null;
+  if (hidden) price = null;
+  return { store, key: slugify(store) || 'store', link: withAmazonTag(link), price, updated, auto, out };
 }
 
 const products = [];
@@ -448,13 +524,13 @@ rawProducts.forEach((p, i) => {
     if (!images.length) warn(`${label}: no "image" — a grey placeholder is shown`);
     if (!p.category) warn(`${label}: no "category" — it will only appear under "All"`);
     if (description.split(/\s+/).filter(Boolean).length < 40) noDescription.push(title);
-    for (const o of priced) {
+    for (const o of priced.filter((x) => !x.auto)) {
       if (!o.updated) missingDate.push(title);
       else if ((Date.now() - Date.parse(`${o.updated}T00:00:00Z`)) / 86400000 > Number(priceCfg.maxAgeDays || 7)) stale.push(title);
     }
   }
 
-  const dates = offers.filter((o) => o.price !== null && o.updated).map((o) => o.updated).sort();
+  const dates = offers.filter((o) => (o.price !== null || o.out) && o.updated).map((o) => o.updated).sort((a, b) => Date.parse(a) - Date.parse(b));
   const maxPrice = priced.length ? priced[priced.length - 1].price : null;
   products.push({
     order: products.length,
@@ -471,6 +547,11 @@ rawProducts.forEach((p, i) => {
     tags: (Array.isArray(p.tags) ? p.tags : []).map((t) => String(t).trim()).filter(Boolean),
     reel: /^https?:\/\//i.test(String(p.reel || '')) ? String(p.reel).trim() : '',
     images: images.length ? images : [placeholder(title, `p${i + 1}`)],
+    trending: Boolean(p.trending),
+    // cover: wide picture for the home-page slideshow. Without one we use the product photo
+    // (shown whole on a blurred copy of itself) or, for sample products, a generated wide picture.
+    cover: String(p.cover || '').trim() || (images.length ? '' : coverPlaceholder(title, `c${i + 1}`)),
+    realPhoto: images.length > 0,
     offers: sorted,
     lowest: min,
     priceCount: priced.length,
@@ -580,13 +661,13 @@ function sheetHtml(p) {
         `<div class="s-store">${dot(o)}<div class="s-txt"><span class="s-name">${esc(o.store)}</span>${
           o.best ? `<span class="tag-best">${esc(ui.bestPrice)}</span>` : ''
         }</div></div>` +
-        `<div class="s-price">${o.price !== null ? esc(money(o.price)) : `<span class="muted">${esc(ui.checkPriceShort)}</span>`}</div>` +
+        `<div class="s-price">${o.price !== null ? esc(money(o.price)) : `<span class="muted">${esc(o.out ? ui.outOfStock : ui.checkPriceShort)}</span>`}</div>` +
         `<a class="btn btn-solid btn-sm" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}" aria-label="${esc(aria)}">${esc(ui.buyNow)} ${ARROW}</a></li>`
       );
     })
     .join('');
   const save = p.saving > 0 ? `<p class="sheet-save">${esc(fill2(ui.saveUpTo, { amount: money(p.saving) }))}</p>` : '';
-  const asOf = p.priceCount && p.updated ? `${fill2(ui.priceAsOf, { date: fmtDate(p.updated) })} ` : '';
+  const asOf = p.priceCount && p.updated ? `${fill2(ui.priceAsOf, { date: fmtStamp(p.updated) })} ` : '';
   const reel = p.reel
     ? `<a class="btn btn-outline btn-block" href="${esc(p.reel)}" target="_blank" rel="noopener">${esc(ui.watchReel)} ${ARROW}</a>`
     : '';
@@ -620,18 +701,22 @@ const sheets = (list) => `<div class="sheets">${list.map(sheetHtml).join('')}</d
 /* ---- home ---- */
 
 function coverHtml() {
-  // The cover shows the newest products (top of products.json), one after another.
+  // Full-width slideshow of trending products first (trending: true in products.json),
+  // then the newest ones (top of the list), up to "coverSlides".
   const n = Math.max(0, Math.min(10, Math.floor(Number(site.coverSlides) || 0)));
-  const items = products.slice(0, n);
+  const items = [...products.filter((p) => p.trending), ...products.filter((p) => !p.trending)].slice(0, n);
   const slides = items
-    .map(
-      (p, i) =>
-        `<a class="slide${i === 0 ? ' is-active' : ''}" href="${u(p.url)}" data-open="${p.id}" aria-haspopup="dialog"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
-        `<span class="slide-img"><img src="${u(p.images[0])}" alt="" width="300" height="300" decoding="async"${i === 0 ? ' fetchpriority="high"' : ''}></span>` +
-        `<span class="slide-text"><span class="slide-kicker">${esc(ui.newArrival)}</span>` +
-        `<span class="slide-title">${esc(p.title)}</span>` +
-        `<span class="slide-cta">${esc(ui.shopNow)} ${CHEVRON}</span></span></a>`,
-    )
+    .map((p, i) => {
+      const wide = Boolean(p.cover);
+      const src = u(wide ? p.cover : p.images[0]);
+      const img = `<img src="${src}" alt="" width="${wide ? 1200 : 600}" height="${wide ? 800 : 600}" decoding="async"${i === 0 ? ' fetchpriority="high"' : ''}>`;
+      return (
+        `<a class="slide${wide ? ' slide--wide' : ''}${i === 0 ? ' is-active' : ''}" href="${u(p.url)}" data-open="${p.id}" aria-haspopup="dialog" aria-label="${esc(p.title)}"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
+        (wide ? '' : `<span class="slide-bg" aria-hidden="true">${img}</span>`) +
+        `<span class="slide-fg">${img}</span>` +
+        `<span class="slide-tag${p.trending ? ' is-trending' : ''}">${esc(p.trending ? ui.trending : ui.newArrival)}</span></a>`
+      );
+    })
     .join('');
   const dots =
     items.length > 1
@@ -639,7 +724,7 @@ function coverHtml() {
           .map((_, i) => `<button type="button" class="slide-dot" aria-label="${esc(fill2(ui.slideN, { n: i + 1 }))}" aria-current="${i === 0}"></button>`)
           .join('')}</div>`
       : '';
-  const bg = site.banner ? ` has-img" style="--cover-img:url('${esc(u(site.banner))}')` : '';
+  const bg = !items.length && site.banner ? ` has-img" style="--cover-img:url('${esc(u(site.banner))}')` : '';
   const photo = site.logo
     ? `<div class="photo"><img src="${u(site.logo)}" alt="${esc(site.name)}" width="104" height="104"></div>`
     : `<div class="photo"><span class="photo-mark" aria-hidden="true">${esc([...site.name][0].toUpperCase())}</span></div>`;
@@ -757,12 +842,12 @@ function productBody(p) {
       (o) =>
         `<li class="compare-row${o.best ? ' is-best' : ''}">` +
         `<div class="c-store">${dot(o)}<span>${esc(o.store)}</span>${o.best ? `<span class="tag-best">${esc(ui.bestPrice)}</span>` : ''}</div>` +
-        `<div class="c-price">${o.price !== null ? esc(money(o.price)) : `<span class="muted">${esc(ui.checkPriceLong)}</span>`}</div>` +
+        `<div class="c-price">${o.price !== null ? esc(money(o.price)) : `<span class="muted">${esc(o.out ? ui.outOfStock : ui.checkPriceLong)}</span>`}</div>` +
         `<a class="btn btn-solid" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}">${esc(fill2(ui.buyOn, { store: o.store }))} ${ARROW}</a></li>`,
     )
     .join('');
 
-  const asOf = p.priceCount && p.updated ? `${fill2(ui.priceAsOf, { date: fmtDate(p.updated) })} ` : '';
+  const asOf = p.priceCount && p.updated ? `${fill2(ui.priceAsOf, { date: fmtStamp(p.updated) })} ` : '';
   const reel = p.reel
     ? `<a class="btn btn-outline" href="${esc(p.reel)}" target="_blank" rel="noopener">${esc(ui.watchVideo)} ${ARROW}</a>`
     : '';
@@ -955,12 +1040,17 @@ console.log(`\n✓ Built ${products.length} product(s), ${pages.length} page(s),
 console.log(
   `  AdSense: ${adsOn ? `ON (${adsId}), ads.txt written` : adsId ? 'off (publisherId is not valid, see below)' : 'off (no publisherId in data/site.json yet)'}`,
 );
+if (autoStats.eligible) {
+  console.log(`  Automatic prices: ${autoStats.used} of ${autoStats.eligible} Amazon/Flipkart offer(s) have a fresh price from data/prices.json`);
+  if (autoStats.stale) warn(`${autoStats.stale} automatic price(s) are older than ${priceCfg.autoMaxAgeHours} hours and were ignored — is the price update (npm run prices / GitHub workflow) running?`);
+  if (!autoStats.used && !autoStats.stale) console.log('    (none yet: run "npm run prices" once, or set up the GitHub workflow — see README)');
+}
 const shownFor = uniq(products.flatMap((p) => p.offers.filter((o) => o.price !== null).map((o) => o.store)));
 if (shownFor.length) {
   console.log(`  Prices are shown for: ${shownFor.join(', ')}`);
-  console.log('  ℹ Check each affiliate program\'s rules on showing prices (Amazon Associates, for example, only');
-  console.log('    allows prices that come from its own API, with a timestamp). To hide a store\'s prices, add it to');
-  console.log('    "prices.hideFor" in data/site.json, e.g. "hideFor": ["Amazon"]');
+  console.log('  ℹ Check each affiliate program\'s rules on showing prices. Stores in "prices.autoOnly" (Amazon by');
+  console.log('    default) only show prices fetched from their API; typed prices for them are not shown.');
+  console.log('    To hide a store\'s prices completely, add it to "prices.hideFor" in data/site.json.');
 }
 if (warnings.length) {
   console.log(`\n⚠ ${warnings.length} thing(s) to fix before going live:`);

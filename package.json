@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node build.js",
     "start": "node build.js && node serve.js",
-    "preview-ads": "node build.js --show-ad-slots && node serve.js"
+    "preview-ads": "node build.js --show-ad-slots && node serve.js",
+    "prices": "node scripts/update-prices.js"
   },
   "engines": {
     "node": ">=18"
