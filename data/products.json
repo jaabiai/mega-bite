@@ -1,0 +1,106 @@
+[
+  {
+    "sample": true,
+    "title": "Smart Watch",
+    "category": "Tech & Gadgets",
+    "brand": "Sample Brand",
+    "summary": "Sample: a one-line summary of the product goes here.",
+    "description": "This is sample text. Describe the product in your own words: what it does, who it is for, what you liked and what you didn't. Original, helpful descriptions are what make your product pages valuable to visitors and to Google.",
+    "highlights": ["Sample highlight one", "Sample highlight two", "Sample highlight three"],
+    "reel": "https://www.youtube.com/",
+    "priceUpdated": "2026-12-17",
+    "offers": [
+      { "store": "Amazon", "link": "https://www.amazon.in/", "price": 1499 },
+      { "store": "Flipkart", "link": "https://www.flipkart.com/", "price": 1399 },
+      { "store": "Shopsy", "link": "https://www.shopsy.in/", "price": 1349 },
+      { "store": "Meesho", "link": "https://www.meesho.com/", "price": 1299 }
+    ]
+  },
+  {
+    "sample": true,
+    "title": "Wireless Earbuds",
+    "trending": true,
+    "category": "Tech & Gadgets",
+    "summary": "Sample: Bluetooth earbuds with a charging case.",
+    "description": "This is sample text. Replace it with your own description of the product.",
+    "priceUpdated": "2026-12-17",
+    "offers": [
+      { "link": "https://www.amazon.in/", "price": 999 },
+      { "link": "https://www.flipkart.com/", "price": 1049 },
+      { "link": "https://www.shopsy.in/", "price": 949 }
+    ]
+  },
+  {
+    "sample": true,
+    "title": "Portable Blender",
+    "category": "Kitchen",
+    "description": "This is sample text. Replace it with your own description of the product.",
+    "reel": "https://www.youtube.com/",
+    "priceUpdated": "2026-12-17",
+    "offers": [
+      { "link": "https://www.amazon.in/", "price": 1199 },
+      { "link": "https://www.flipkart.com/", "price": 1299 },
+      { "link": "https://www.meesho.com/", "price": 899 }
+    ]
+  },
+  {
+    "sample": true,
+    "title": "Handheld Garment Steamer",
+    "category": "Home & Cleaning",
+    "description": "This is sample text. Replace it with your own description of the product.",
+    "priceUpdated": "2026-12-17",
+    "offers": [
+      { "link": "https://www.amazon.in/", "price": 1599 },
+      { "link": "https://www.flipkart.com/", "price": 1499 }
+    ]
+  },
+  {
+    "sample": true,
+    "title": "Kids Remote Control Car",
+    "category": "Kids & Toys",
+    "description": "This is sample text. Replace it with your own description of the product.",
+    "reel": "https://www.youtube.com/",
+    "priceUpdated": "2026-12-17",
+    "offers": [
+      { "link": "https://www.flipkart.com/", "price": 699 },
+      { "link": "https://www.meesho.com/", "price": 599 },
+      { "link": "https://www.shopsy.in/", "price": 649 }
+    ]
+  },
+  {
+    "sample": true,
+    "title": "LED String Lights",
+    "category": "Lights & Decor",
+    "description": "This is sample text. Replace it with your own description of the product.",
+    "priceUpdated": "2026-12-17",
+    "offers": [
+      { "link": "https://www.amazon.in/", "price": 349 },
+      { "link": "https://www.flipkart.com/", "price": 329 },
+      { "link": "https://www.meesho.com/", "price": 249 }
+    ]
+  },
+  {
+    "sample": true,
+    "title": "Foldable Yoga Mat",
+    "category": "Fitness & Sports",
+    "description": "This is sample text. Replace it with your own description of the product.",
+    "priceUpdated": "2026-12-17",
+    "offers": [
+      { "link": "https://www.amazon.in/", "price": 499 },
+      { "link": "https://www.flipkart.com/", "price": 549 }
+    ]
+  },
+  {
+    "sample": true,
+    "title": "Vegetable Chopper",
+    "category": "Kitchen",
+    "description": "This is sample text. Replace it with your own description of the product. (This one shows a store whose price you have not entered: the button still works.)",
+    "reel": "https://www.youtube.com/",
+    "priceUpdated": "2026-12-17",
+    "offers": [
+      { "link": "https://www.amazon.in/", "price": 399 },
+      { "link": "https://www.meesho.com/", "price": 299 },
+      { "link": "https://www.flipkart.com/" }
+    ]
+  }
+]

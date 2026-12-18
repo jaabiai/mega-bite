@@ -1,0 +1,1078 @@
+#!/usr/bin/env node
+'use strict';
+
+/*
+ * Static site generator for the price-comparison affiliate store.
+ *
+ *   node build.js                  -> writes ./dist
+ *   node build.js --show-ad-slots  -> also draws dashed boxes where AdSense units will go
+ *   node build.js --relative       -> relative URLs (for hosting under a sub-path / previews)
+ *   OUT_DIR=somewhere node build.js
+ *
+ * Inputs : data/site.json, data/products.json, data/prices.json (automatic prices), content/pages/*.md, content/posts/*.md,
+ *          public/ (copied as-is), src/style.css, src/app.js
+ * Output : plain HTML/CSS/JS in dist/ (deploy that folder anywhere)
+ */
+
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { markdown, esc } = require('./lib/md');
+const { refFor } = require('./lib/prices');
+
+const ROOT = __dirname;
+const DIST = path.resolve(ROOT, process.env.OUT_DIR || 'dist');
+const argv = new Set(process.argv.slice(2));
+const RELATIVE = argv.has('--relative');
+const SHOW_AD_SLOTS = argv.has('--show-ad-slots');
+
+const warnings = [];
+const warn = (m) => warnings.push(m);
+
+/* ------------------------------------------------------------------ config */
+
+const UI_DEFAULTS = {
+  search: 'Search',
+  searchPlaceholder: 'Search products',
+  blocksTitle: 'Find your product 👇',
+  newArrival: 'New arrival',
+  trending: 'Trending',
+  slideN: 'Show item {n}',
+  newItems: 'New arrivals',
+  all: 'All',
+  categories: 'Categories',
+  sortBy: 'Sort',
+  sortNew: 'Newest first',
+  sortLow: 'Price: low to high',
+  sortHigh: 'Price: high to low',
+  storeFilter: 'Store',
+  allStores: 'All stores',
+  productCount: '{n} products',
+  productCountOne: '1 product',
+  bestPrice: 'Best price',
+  scrollCategories: 'Scroll categories',
+  chooseStore: 'Choose where to buy',
+  saveUpTo: 'Save up to {amount} by choosing the best price',
+  close: 'Close',
+  shop: 'Shop',
+  checkPriceShort: 'Check',
+  outOfStock: 'Out of stock',
+  liveChecking: 'Checking the latest prices…',
+  checkPriceLong: 'Check price on store',
+  buyNow: 'Buy now',
+  buyOn: 'Buy on {store}',
+  viewDetails: 'View full details',
+  comparePrices: 'Compare prices',
+  watchVideo: 'Watch video',
+  watchReel: 'Watch reel',
+  aboutProduct: 'About this product',
+  highlights: 'Highlights',
+  related: 'You may also like',
+  home: 'Home',
+  priceAsOf: 'Prices as last checked on {date}.',
+  priceNote:
+    'Prices and availability change often and are set by the stores. Please confirm the final price on the store before you buy.',
+  affiliateLine:
+    'Some links on this site are affiliate links. If you buy through them I may earn a small commission at no extra cost to you.',
+  learnMore: 'Learn more',
+  noResults: 'No products found. Try a different search or filter.',
+  blog: 'Blog',
+  about: 'About',
+  contact: 'Contact',
+  privacy: 'Privacy Policy',
+  disclosure: 'Affiliate Disclosure',
+  terms: 'Terms',
+  explore: 'Explore',
+  legal: 'Legal',
+  compareAt: 'Stores',
+  advertisement: 'Advertisement',
+  blogIntro: 'Guides, tips and notes about the products I share.',
+  noPosts: 'No articles yet.',
+  backToShop: '← Back to products',
+  allArticles: '← All articles',
+  notFoundTitle: 'Page not found',
+  notFoundText: 'The page you are looking for does not exist.',
+};
+
+const DEFAULT_SITE = {
+  name: 'My Store',
+  url: '',
+  lang: 'en',
+  description: '',
+  contactEmail: '',
+  tagline: '',
+  logo: '',
+  banner: '',
+  coverSlides: 5,
+  accent: '#6d28d9',
+  accent2: '#db2777',
+  social: {},
+  categories: [],
+  affiliate: { amazonTag: '', disclosure: '' },
+  prices: { show: true, hideFor: [], autoOnly: ['Amazon'], autoMaxAgeHours: 24, liveApi: '/api/prices', currency: '₹', maxAgeDays: 7, timezone: 'Asia/Kolkata' },
+  adsense: { publisherId: '', slots: {}, inFeedEvery: 8 },
+  ui: UI_DEFAULTS,
+};
+
+function merge(base, over) {
+  const out = { ...base };
+  for (const [k, v] of Object.entries(over || {})) {
+    const isObj = v && typeof v === 'object' && !Array.isArray(v);
+    out[k] = isObj && base[k] && typeof base[k] === 'object' ? merge(base[k], v) : v;
+  }
+  return out;
+}
+
+function readJSON(file) {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+  } catch (e) {
+    console.error(`\n✗ Could not read ${file}: ${e.message}\n`);
+    process.exit(1);
+  }
+}
+
+const site = merge(DEFAULT_SITE, readJSON('data/site.json'));
+const ui = site.ui;
+const rawProducts = readJSON('data/products.json');
+if (!Array.isArray(rawProducts)) {
+  console.error('\n✗ data/products.json must contain a JSON array [ ... ]\n');
+  process.exit(1);
+}
+
+const BASE = String(site.url || '').trim().replace(/\/+$/, '');
+const YEAR = new Date().getFullYear();
+
+const accent = /^#[0-9a-f]{6}$/i.test(site.accent)
+  ? site.accent
+  : (warn('site.json: "accent" must look like #6d28d9'), '#6d28d9');
+const accent2 = /^#[0-9a-f]{6}$/i.test(site.accent2)
+  ? site.accent2
+  : (warn('site.json: "accent2" must look like #db2777'), '#db2777');
+
+function inkFor(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    v /= 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4 ? '#000000' : '#ffffff';
+}
+
+/* --------------------------------------------------------------- AdSense */
+
+const adsId = String(site.adsense.publisherId || '').trim();
+const adsOn = /^ca-pub-\d{8,20}$/.test(adsId);
+if (adsId && !adsOn) warn('site.json: adsense.publisherId must look like "ca-pub-1234567890123456" — AdSense is OFF');
+
+function adUnit(name) {
+  const slot = String((site.adsense.slots || {})[name] || '').trim();
+  if (adsOn && /^\d{6,}$/.test(slot)) {
+    return (
+      `<aside class="ad" aria-label="${esc(ui.advertisement)}"><span class="ad-label">${esc(ui.advertisement)}</span>` +
+      `<ins class="adsbygoogle" style="display:block" data-ad-client="${adsId}" data-ad-slot="${slot}" ` +
+      `data-ad-format="auto" data-full-width-responsive="true"></ins>` +
+      `<script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></aside>`
+    );
+  }
+  if (SHOW_AD_SLOTS) {
+    return `<aside class="ad" aria-hidden="true"><span class="ad-label">${esc(ui.advertisement)}</span><div class="ad-preview">AdSense slot: ${esc(name)}</div></aside>`;
+  }
+  return '';
+}
+
+/* ----------------------------------------------------------------- stores */
+
+const STORES = [
+  [/(^|\.)(amazon\.[a-z.]+|amzn\.(to|in|eu|com)|a\.co)$/i, 'Amazon'],
+  [/(^|\.)(flipkart\.com|fkrt\.(it|cc|to))$/i, 'Flipkart'],
+  [/(^|\.)shopsy\.in$/i, 'Shopsy'],
+  [/(^|\.)meesho\.com$/i, 'Meesho'],
+  [/(^|\.)myntra\.com$/i, 'Myntra'],
+  [/(^|\.)ajio\.com$/i, 'AJIO'],
+  [/(^|\.)nykaa\.com$/i, 'Nykaa'],
+];
+
+function hostOf(url) {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return '';
+  }
+}
+const storeOf = (url) => (STORES.find(([re]) => re.test(hostOf(url))) || [])[1] || '';
+const isStore = (url) => Boolean(storeOf(url));
+
+function withAmazonTag(url) {
+  const tag = String(site.affiliate.amazonTag || '').trim();
+  if (!tag) return url;
+  try {
+    const u = new URL(url);
+    if (/(^|\.)amazon\.[a-z.]+$/i.test(u.hostname) && !u.searchParams.has('tag')) {
+      u.searchParams.set('tag', tag);
+      return u.toString();
+    }
+  } catch {
+    /* leave as is */
+  }
+  return url;
+}
+
+const slugify = (s) =>
+  String(s)
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+
+/* ------------------------------------------------------------ url helpers */
+
+let depth = 0; // directory depth of the page being rendered (used by --relative)
+
+function u(p) {
+  if (/^([a-z]+:)?\/\//i.test(p) || p.startsWith('#') || p.startsWith('mailto:')) return p;
+  const clean = p.replace(/^\//, '');
+  if (!RELATIVE) return '/' + clean;
+  let q = clean;
+  if (q === '' || q.endsWith('/')) q += 'index.html';
+  return (depth === 0 ? './' : '../'.repeat(depth)) + q;
+}
+
+const absolute = (p) => (/^https?:\/\//i.test(p) ? p : BASE ? `${BASE}/${p.replace(/^\//, '')}` : '');
+
+/* ------------------------------------------------------------- filesystem */
+
+function write(rel, data) {
+  const file = path.join(DIST, rel);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, data);
+}
+
+function fileHash(rel) {
+  return crypto.createHash('md5').update(fs.readFileSync(path.join(ROOT, rel))).digest('hex').slice(0, 8);
+}
+
+const placeholders = new Map(); // web path -> svg (written after dist/ is cleaned)
+
+function prepareDist() {
+  if (DIST === ROOT || ROOT.startsWith(DIST + path.sep) || DIST === path.parse(DIST).root) {
+    console.error(`\n✗ Refusing to clean "${DIST}".\n`);
+    process.exit(1);
+  }
+  fs.rmSync(DIST, { recursive: true, force: true });
+  fs.mkdirSync(DIST, { recursive: true });
+  if (fs.existsSync(path.join(ROOT, 'public'))) {
+    fs.cpSync(path.join(ROOT, 'public'), DIST, {
+      recursive: true,
+      filter: (src) => path.basename(src) !== 'README.txt', // notes for you, not for visitors
+    });
+  }
+  fs.copyFileSync(path.join(ROOT, 'src/style.css'), path.join(DIST, 'style.css'));
+  fs.copyFileSync(path.join(ROOT, 'src/app.js'), path.join(DIST, 'app.js'));
+  for (const [webPath, svg] of placeholders) write(webPath, svg);
+}
+
+/* --------------------------------------------------------------- markdown */
+
+function readMd(file) {
+  const raw = fs.readFileSync(file, 'utf8').replace(/\r\n?/g, '\n');
+  const m = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  const meta = {};
+  if (!m) return { meta, body: raw };
+  for (const line of m[1].split('\n')) {
+    const kv = line.match(/^([A-Za-z_]+):\s*(.*)$/);
+    if (kv) meta[kv[1]] = kv[2].replace(/^["']|["']$/g, '').trim();
+  }
+  return { meta, body: m[2] };
+}
+
+const VARS = {
+  name: site.name,
+  email: site.contactEmail,
+  url: BASE,
+  year: String(YEAR),
+  disclosure: site.affiliate.disclosure,
+};
+
+function fill(text, label) {
+  return text.replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k) => {
+    if (k in VARS) return VARS[k];
+    warn(`${label}: unknown placeholder ${m}`);
+    return m;
+  });
+}
+
+function loadMdDir(dir) {
+  const full = path.join(ROOT, dir);
+  if (!fs.existsSync(full)) return [];
+  return fs
+    .readdirSync(full)
+    .filter((f) => f.endsWith('.md') && !f.startsWith('_'))
+    .sort()
+    .map((f) => {
+      const label = `${dir}/${f}`;
+      const { meta, body } = readMd(path.join(full, f));
+      const slug = f.replace(/\.md$/, '');
+      if (!/^[a-z0-9-]+$/i.test(slug)) warn(`${label}: use only letters, numbers and "-" in file names`);
+      const filled = fill(body, label);
+      const edits = (filled.match(/\[\[EDIT[^\]]*\]\]/g) || []).length;
+      if (edits) warn(`${label}: ${edits} "[[EDIT ...]]" placeholder(s) still need your own words`);
+      return {
+        slug,
+        title: fill(meta.title || slug, label),
+        description: fill(meta.description || '', label),
+        date: meta.date || '',
+        body: filled,
+      };
+    });
+}
+
+const mdOpts = {
+  mapUrl: (url) => (url.startsWith('/') && !url.startsWith('//') ? u(url) : url),
+  linkAttrs: (url) =>
+    isStore(url)
+      ? ' target="_blank" rel="sponsored nofollow noopener"'
+      : /^https?:/i.test(url)
+        ? ' target="_blank" rel="noopener"'
+        : '',
+};
+
+const PAGE_ORDER = ['about', 'contact', 'privacy', 'disclosure', 'terms'];
+const pages = loadMdDir('content/pages').sort((a, b) => PAGE_ORDER.indexOf(a.slug) - PAGE_ORDER.indexOf(b.slug));
+const posts = loadMdDir('content/posts').sort((a, b) => (a.date < b.date ? 1 : -1));
+
+/* --------------------------------------------------------------- products */
+
+const AFF_REL = 'sponsored nofollow noopener';
+const priceCfg = site.prices;
+const hideFor = new Set((priceCfg.hideFor || []).map((s) => String(s).toLowerCase()));
+
+// Prices fetched automatically (npm run prices / GitHub workflow) live in data/prices.json.
+const autoOnly = new Set((priceCfg.autoOnly || []).map((s) => String(s).toLowerCase()));
+const autoMaxAgeMs = (Number(priceCfg.autoMaxAgeHours) || 24) * 3600000;
+let autoItems = {};
+try {
+  autoItems = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/prices.json'), 'utf8')).items || {};
+} catch {
+  /* no automatic prices yet */
+}
+const autoStats = { eligible: 0, used: 0, stale: 0 };
+
+const money = (n) => `${priceCfg.currency}${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+
+function parsePrice(v) {
+  if (v === undefined || v === null || v === '') return null;
+  const n = Number(String(v).replace(/[^\d.]/g, ''));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+// "17 December 2026" for a date, "17 December 2026, 3:30 pm IST" when the value has a time.
+const fmtStamp = (v) => {
+  const t = new Date(v);
+  if (Number.isNaN(t.getTime())) return '';
+  if (String(v).length <= 10) return fmtDate(v);
+  const tz = priceCfg.timezone || 'Asia/Kolkata';
+  try {
+    const text = t.toLocaleString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: tz });
+    return `${text.replace(' at ', ', ')}${tz === 'Asia/Kolkata' ? ' IST' : ''}`;
+  } catch {
+    return fmtDate(v);
+  }
+};
+
+const fmtDate = (d) => {
+  const t = new Date(d);
+  return Number.isNaN(t.getTime())
+    ? ''
+    : t.toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+};
+
+function placeholder(title, key) {
+  let hue = 0;
+  for (const ch of title) hue = (hue * 31 + ch.codePointAt(0)) % 360;
+  const letters =
+    title
+      .replace(/[^\p{L}\p{N} ]/gu, '')
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => [...w][0].toUpperCase())
+      .join('') || '•';
+  const webPath = `/images/ph/${key}.svg`;
+  placeholders.set(
+    webPath,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="hsl(${hue} 45% 92%)"/>` +
+      `<text x="300" y="345" font-family="Inter,Arial,sans-serif" font-size="160" font-weight="600" text-anchor="middle" fill="hsl(${hue} 35% 45%)">${esc(letters)}</text></svg>`,
+  );
+  return webPath;
+}
+
+function coverPlaceholder(title, key) {
+  let hue = 0;
+  for (const ch of title) hue = (hue * 31 + ch.codePointAt(0)) % 360;
+  const words = title.split(/\s+/).filter(Boolean);
+  const lines = [''];
+  for (const w of words) {
+    const last = lines[lines.length - 1];
+    if (last && (last + ' ' + w).length > 14 && lines.length < 3) lines.push(w);
+    else lines[lines.length - 1] = last ? `${last} ${w}` : w;
+  }
+  const text = lines
+    .map((l, i) => `<tspan x="600" dy="${i === 0 ? 0 : 108}">${esc(l)}</tspan>`)
+    .join('');
+  const y = 400 - ((lines.length - 1) * 108) / 2 + 34;
+  const webPath = `/images/ph/${key}.svg`;
+  placeholders.set(
+    webPath,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
+      `<stop offset="0" stop-color="hsl(${hue} 70% 82%)"/><stop offset="1" stop-color="hsl(${(hue + 40) % 360} 65% 66%)"/></linearGradient></defs>` +
+      `<rect width="1200" height="800" fill="url(#g)"/><circle cx="1010" cy="170" r="260" fill="#fff" fill-opacity=".22"/>` +
+      `<circle cx="140" cy="700" r="220" fill="#fff" fill-opacity=".18"/>` +
+      `<text x="600" y="${y}" font-family="Poppins,Arial,sans-serif" font-size="100" font-weight="700" text-anchor="middle" fill="hsl(${hue} 45% 24%)">${text}</text></svg>`,
+  );
+  return webPath;
+}
+
+function normOffer(o, label, defaultUpdated) {
+  const link = String((o && o.link) || '').trim();
+  if (!/^https?:\/\//i.test(link)) {
+    warn(`${label}: an offer's "link" must start with http:// or https:// — that offer was skipped`);
+    return null;
+  }
+  const store = String(o.store || '').trim() || storeOf(link) || hostOf(link).replace(/^www\./, '');
+  const hidden = !priceCfg.show || hideFor.has(store.toLowerCase());
+  let price = parsePrice(o.price);
+  if (o.price !== undefined && o.price !== '' && price === null) warn(`${label}: could not read the price "${o.price}" for ${store}`);
+  let updated = String(o.updated || defaultUpdated || '').trim();
+  if (updated && !/^\d{4}-\d{2}-\d{2}$/.test(updated)) warn(`${label}: dates must look like 2026-12-31 (got "${updated}")`);
+
+  // An automatic price (from the store's own API) wins over a typed one.
+  let auto = false;
+  let out = false;
+  const ref = refFor({ ...o, link });
+  if (ref && !hidden) {
+    autoStats.eligible++;
+    const hit = autoItems[ref.key];
+    if (hit) {
+      if (Date.now() - Date.parse(hit.updated) <= autoMaxAgeMs) {
+        auto = true;
+        updated = String(hit.updated);
+        if (hit.inStock === false || !(Number(hit.price) > 0)) {
+          price = null;
+          out = hit.inStock === false;
+        } else price = Number(hit.price);
+        autoStats.used++;
+      } else autoStats.stale++;
+    }
+  }
+  // Some programs (Amazon) only allow prices that come from their API: typed prices are not shown.
+  if (!auto && autoOnly.has(store.toLowerCase())) price = null;
+  if (hidden) price = null;
+  return { store, key: slugify(store) || 'store', link: withAmazonTag(link), price, updated, auto, out, ref: ref && !hidden ? ref.key : '' };
+}
+
+const products = [];
+const usedSlugs = new Set();
+const sampleTitles = [];
+const noDescription = [];
+const missingDate = [];
+const stale = [];
+
+rawProducts.forEach((p, i) => {
+  const title = String(p.title || '').trim();
+  const label = `products.json #${i + 1} (${title || 'untitled'})`;
+  if (!title) {
+    warn(`${label}: missing "title" — skipped`);
+    return;
+  }
+  const rawOffers = Array.isArray(p.offers) ? p.offers : p.link ? [{ link: p.link, price: p.price, store: p.store }] : [];
+  const seen = new Set();
+  const offers = rawOffers
+    .map((o) => normOffer(o, label, String(p.priceUpdated || '').trim()))
+    .filter(Boolean)
+    .filter((o) => {
+      if (seen.has(o.key)) {
+        warn(`${label}: store "${o.store}" is listed twice — the duplicate was ignored`);
+        return false;
+      }
+      seen.add(o.key);
+      return true;
+    });
+  if (!offers.length) {
+    warn(`${label}: no valid store links under "offers" — skipped`);
+    return;
+  }
+
+  // cheapest first; offers without a price keep their order at the end
+  const priced = offers.filter((o) => o.price !== null).sort((a, b) => a.price - b.price);
+  const sorted = [...priced, ...offers.filter((o) => o.price === null)];
+  const min = priced.length ? priced[0].price : null;
+  const showBest = priced.length >= 2 && priced[priced.length - 1].price > min;
+  sorted.forEach((o) => {
+    o.best = showBest && o.price === min;
+  });
+
+  let slug = slugify(p.slug || title) || `product-${i + 1}`;
+  for (let n = 2; usedSlugs.has(slug); n++) slug = `${slugify(p.slug || title) || 'product'}-${n}`;
+  usedSlugs.add(slug);
+
+  const images = [].concat(p.images || p.image || []).map((s) => String(s).trim()).filter(Boolean);
+  const description = String(p.description || '').trim();
+  const isSample = Boolean(p.sample);
+  if (isSample) sampleTitles.push(title);
+  else {
+    if (!images.length) warn(`${label}: no "image" — a grey placeholder is shown`);
+    if (!p.category) warn(`${label}: no "category" — it will only appear under "All"`);
+    if (description.split(/\s+/).filter(Boolean).length < 40) noDescription.push(title);
+    for (const o of priced.filter((x) => !x.auto)) {
+      if (!o.updated) missingDate.push(title);
+      else if ((Date.now() - Date.parse(`${o.updated}T00:00:00Z`)) / 86400000 > Number(priceCfg.maxAgeDays || 7)) stale.push(title);
+    }
+  }
+
+  const dates = offers.filter((o) => (o.price !== null || o.out) && o.updated).map((o) => o.updated).sort((a, b) => Date.parse(a) - Date.parse(b));
+  const maxPrice = priced.length ? priced[priced.length - 1].price : null;
+  products.push({
+    order: products.length,
+    id: `c${products.length + 1}`,
+    saving: showBest ? maxPrice - min : 0,
+    slug,
+    url: `/p/${slug}/`,
+    title,
+    category: String(p.category || '').trim(),
+    brand: String(p.brand || '').trim(),
+    summary: String(p.summary || '').trim(),
+    description,
+    highlights: (Array.isArray(p.highlights) ? p.highlights : []).map((h) => String(h).trim()).filter(Boolean),
+    tags: (Array.isArray(p.tags) ? p.tags : []).map((t) => String(t).trim()).filter(Boolean),
+    reel: /^https?:\/\//i.test(String(p.reel || '')) ? String(p.reel).trim() : '',
+    images: images.length ? images : [placeholder(title, `p${i + 1}`)],
+    trending: Boolean(p.trending),
+    // cover: wide picture for the home-page slideshow. Without one we use the product photo
+    // (shown whole on a blurred copy of itself) or, for sample products, a generated wide picture.
+    cover: String(p.cover || '').trim() || (images.length ? '' : coverPlaceholder(title, `c${i + 1}`)),
+    realPhoto: images.length > 0,
+    offers: sorted,
+    lowest: min,
+    priceCount: priced.length,
+    updated: dates.length ? dates[dates.length - 1] : '',
+  });
+});
+
+const uniq = (list) => [...new Set(list)];
+if (sampleTitles.length) warn(`${sampleTitles.length} sample product(s) in data/products.json are still there — replace them with your own`);
+if (noDescription.length) warn(`${noDescription.length} product(s) have no real "description" (under 40 words): add your own text, it helps AdSense approval — e.g. ${uniq(noDescription).slice(0, 3).join(', ')}`);
+if (missingDate.length) warn(`${uniq(missingDate).length} product(s) show prices but have no "priceUpdated" date — e.g. ${uniq(missingDate).slice(0, 3).join(', ')}`);
+if (stale.length) warn(`${uniq(stale).length} product(s) have prices older than ${priceCfg.maxAgeDays} days — update them or remove the price: ${uniq(stale).slice(0, 3).join(', ')}`);
+
+// Live prices: the page asks /api/prices (functions/api/prices.js on Cloudflare Pages) when a product is opened.
+// Off for --relative preview builds, when prices are hidden, or when "prices.liveApi" is "".
+const liveIds = uniq(products.flatMap((p) => p.offers.map((o) => o.ref).filter(Boolean)));
+const LIVE = Boolean(priceCfg.show && priceCfg.liveApi && !RELATIVE && liveIds.length);
+const liveUi = {
+  cur: priceCfg.currency,
+  tz: priceCfg.timezone || 'Asia/Kolkata',
+  best: ui.bestPrice,
+  save: ui.saveUpTo,
+  out: ui.outOfStock,
+  checking: ui.liveChecking,
+  asof: ui.priceAsOf,
+};
+const hasLive = (p) => LIVE && p.offers.some((o) => o.ref);
+
+const categories = uniq(products.map((p) => p.category).filter(Boolean));
+const chipCategories = [
+  ...site.categories.filter((c) => categories.includes(c)),
+  ...categories.filter((c) => !site.categories.includes(c)),
+];
+const storeNames = uniq(products.flatMap((p) => p.offers.map((o) => o.store)));
+
+/* -------------------------------------------------------------- templates */
+
+const ARROW =
+  '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+const SEARCH_ICON =
+  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+const CHEVRON =
+  '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
+
+const dot = (o) => `<span class="dot s-${o.key}" aria-hidden="true">${esc([...o.store][0].toUpperCase())}</span>`;
+const fill2 = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+
+function head({ title, description, urlPath, type = 'website', noindex = false, image = '' }) {
+  const canonical = BASE ? `${BASE}${urlPath}` : '';
+  const fonts =
+    'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;600&display=swap';
+  return [
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    `<title>${esc(title)}</title>`,
+    description && `<meta name="description" content="${esc(description)}">`,
+    noindex && '<meta name="robots" content="noindex">',
+    canonical && `<link rel="canonical" href="${esc(canonical)}">`,
+    '<meta name="theme-color" content="#ffffff">',
+    `<meta property="og:title" content="${esc(title)}">`,
+    description && `<meta property="og:description" content="${esc(description)}">`,
+    `<meta property="og:type" content="${type}">`,
+    `<meta property="og:site_name" content="${esc(site.name)}">`,
+    canonical && `<meta property="og:url" content="${esc(canonical)}">`,
+    image && `<meta property="og:image" content="${esc(image)}">`,
+    '<meta name="twitter:card" content="summary">',
+    `<link rel="icon" href="${u('/favicon.svg')}" type="image/svg+xml">`,
+    '<link rel="preconnect" href="https://fonts.googleapis.com">',
+    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
+    `<link rel="stylesheet" href="${fonts}">`,
+    `<link rel="stylesheet" href="${u('/style.css')}?v=${fileHash('src/style.css')}">`,
+    adsOn && `<meta name="google-adsense-account" content="${adsId}">`,
+    adsOn &&
+      `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsId}" crossorigin="anonymous"></script>`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+function footerHtml() {
+  const links = [
+    ['blog', ui.blog],
+    ...pages.map((p) => [p.slug, ui[p.slug] || p.title]),
+  ];
+  return (
+    '<footer class="foot">' +
+    `<nav aria-label="Footer">${links.map(([s, l]) => `<a href="${u(`/${s}/`)}">${esc(l)}</a>`).join('')}</nav>` +
+    (storeNames.length ? `<p>${esc(ui.compareAt)}: ${esc(storeNames.join(' · '))}</p>` : '') +
+    (site.affiliate.disclosure ? `<p>${esc(site.affiliate.disclosure)}</p>` : '') +
+    `<p>© ${YEAR} ${esc(site.name)}</p></footer>`
+  );
+}
+
+function shell({ title, description, urlPath, body, type, noindex, image, bodyClass = '' }) {
+  const needsJs = bodyClass === 'is-home' || bodyClass === 'is-product';
+  const wide = bodyClass !== 'is-home'; // home keeps the narrow app-style column; every other page is a bit wider
+  return `<!DOCTYPE html>
+<html lang="${esc(site.lang)}" style="--accent:${accent};--accent2:${accent2};--accent-ink:${inkFor(accent)}">
+<head>
+${head({ title, description, urlPath, type, noindex, image })}
+</head>
+<body class="${bodyClass}"${needsJs && LIVE ? ` data-live-api="${esc(priceCfg.liveApi)}" data-live-ui="${esc(JSON.stringify(liveUi))}"` : ''}>
+<a class="skip" href="#main">Skip to content</a>
+<div class="page${wide ? ' page--wide' : ''}">
+${body}
+${footerHtml()}
+</div>
+${needsJs ? `<script src="${u('/app.js')}?v=${fileHash('src/app.js')}" defer></script>` : ''}
+</body>
+</html>
+`;
+}
+
+/* ---- product card + "where to buy" popup ---- */
+
+function sheetHtml(p) {
+  const rows = p.offers
+    .map((o) => {
+      const aria = fill2(ui.buyOn, { store: o.store }) + (o.price !== null ? ` — ${money(o.price)}` : '');
+      return (
+        `<li class="sheet-row${o.best ? ' is-best' : ''}" data-price="${o.price ?? ''}"${LIVE && o.ref ? ` data-ref="${esc(o.ref)}"` : ''}>` +
+        `<div class="s-store">${dot(o)}<div class="s-txt"><span class="s-name">${esc(o.store)}</span>${
+          o.best ? `<span class="tag-best">${esc(ui.bestPrice)}</span>` : ''
+        }</div></div>` +
+        `<div class="s-price">${o.price !== null ? esc(money(o.price)) : `<span class="muted">${esc(o.out ? ui.outOfStock : ui.checkPriceShort)}</span>`}</div>` +
+        `<a class="btn btn-solid btn-sm" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}" aria-label="${esc(aria)}">${esc(ui.buyNow)} ${ARROW}</a></li>`
+      );
+    })
+    .join('');
+  const save = `<p class="sheet-save" data-save${p.saving > 0 ? '' : ' hidden'}>${p.saving > 0 ? esc(fill2(ui.saveUpTo, { amount: money(p.saving) })) : ''}</p>`;
+  const asOf = p.priceCount && p.updated ? `${fill2(ui.priceAsOf, { date: fmtStamp(p.updated) })} ` : '';
+  const reel = p.reel
+    ? `<a class="btn btn-outline btn-block" href="${esc(p.reel)}" target="_blank" rel="noopener">${esc(ui.watchReel)} ${ARROW}</a>`
+    : '';
+  return (
+    `<dialog class="sheet" id="${p.id}" aria-labelledby="${p.id}-t"${hasLive(p) ? ' data-live' : ''}><div class="sheet-body">` +
+    `<div class="sheet-head"><img class="sheet-thumb" src="${u(p.images[0])}" alt="" width="56" height="56">` +
+    `<div class="sheet-ttl"><h3 id="${p.id}-t">${esc(p.title)}</h3><p>${esc(ui.chooseStore)}</p></div>` +
+    `<button type="button" class="sheet-close" data-close aria-label="${esc(ui.close)}">×</button></div>` +
+    `<div class="sheet-scroll"><p class="sheet-live" data-live-note hidden></p>${save}<ul class="sheet-list">${rows}</ul>${reel}` +
+    `<p class="sheet-fine"><span data-asof>${esc(asOf)}</span>${priceCfg.show && p.priceCount ? `${esc(ui.priceNote)} ` : ''}${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>` +
+    `<a class="sheet-more" href="${u(p.url)}">${esc(ui.viewDetails)} →</a></div></div></dialog>`
+  );
+}
+
+function card(p, index) {
+  const search = [p.title, p.category, p.brand, p.summary, ...p.tags, ...p.offers.map((o) => o.store)].join(' ').toLowerCase();
+  // Plain card: picture + name only. Prices, store buttons and the reel live in the popup.
+  // It is a real link, so it still works (and can be opened in a new tab) without JavaScript.
+  return (
+    `<article class="card" data-cat="${esc(p.category)}" data-search="${esc(search)}" data-price="${p.lowest ?? ''}" ` +
+    `data-stores="${esc(p.offers.map((o) => o.key).join(' '))}" data-order="${p.order}">` +
+    `<a class="card-open" href="${u(p.url)}" data-open="${p.id}" aria-haspopup="dialog">` +
+    `<span class="card-media"><img src="${u(p.images[0])}" alt="" width="600" height="600" decoding="async"${index > 3 ? ' loading="lazy"' : ''}></span>` +
+    `<span class="card-title">${esc(p.title)}</span></a>` +
+    '</article>'
+  );
+}
+
+const sheets = (list) => `<div class="sheets">${list.map(sheetHtml).join('')}</div>`;
+
+/* ---- home ---- */
+
+function coverHtml() {
+  // Full-width slideshow of trending products first (trending: true in products.json),
+  // then the newest ones (top of the list), up to "coverSlides".
+  const n = Math.max(0, Math.min(10, Math.floor(Number(site.coverSlides) || 0)));
+  const items = [...products.filter((p) => p.trending), ...products.filter((p) => !p.trending)].slice(0, n);
+  const slides = items
+    .map((p, i) => {
+      const wide = Boolean(p.cover);
+      const src = u(wide ? p.cover : p.images[0]);
+      const img = `<img src="${src}" alt="" width="${wide ? 1200 : 600}" height="${wide ? 800 : 600}" decoding="async"${i === 0 ? ' fetchpriority="high"' : ''}>`;
+      return (
+        `<a class="slide${wide ? ' slide--wide' : ''}${i === 0 ? ' is-active' : ''}" href="${u(p.url)}" data-open="${p.id}" aria-haspopup="dialog" aria-label="${esc(p.title)}"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
+        (wide ? '' : `<span class="slide-bg" aria-hidden="true">${img}</span>`) +
+        `<span class="slide-fg">${img}</span>` +
+        `<span class="slide-tag${p.trending ? ' is-trending' : ''}">${esc(p.trending ? ui.trending : ui.newArrival)}</span></a>`
+      );
+    })
+    .join('');
+  const dots =
+    items.length > 1
+      ? `<div class="slide-dots js-only" role="group" aria-label="${esc(ui.newItems)}">${items
+          .map((_, i) => `<button type="button" class="slide-dot" aria-label="${esc(fill2(ui.slideN, { n: i + 1 }))}" aria-current="${i === 0}"></button>`)
+          .join('')}</div>`
+      : '';
+  const bg = !items.length && site.banner ? ` has-img" style="--cover-img:url('${esc(u(site.banner))}')` : '';
+  const photo = site.logo
+    ? `<div class="photo"><img src="${u(site.logo)}" alt="${esc(site.name)}" width="104" height="104"></div>`
+    : `<div class="photo"><span class="photo-mark" aria-hidden="true">${esc([...site.name][0].toUpperCase())}</span></div>`;
+  return (
+    `<header class="cover"><div class="cover-img banner${bg}">` +
+    (items.length ? `<div class="slides" id="slides" role="region" aria-roledescription="carousel" aria-label="${esc(ui.newItems)}">${slides}</div>${dots}` : '') +
+    `</div>${photo}</header>`
+  );
+}
+
+function homeBody() {
+  const every = Number(site.adsense.inFeedEvery) || 0;
+  const cards = [];
+  products.forEach((p, i) => {
+    cards.push(card(p, i));
+    if (every > 0 && (i + 1) % every === 0 && i + 1 < products.length) {
+      const ad = adUnit('inFeed');
+      if (ad) cards.push(`<div class="grid-ad" data-feed>${ad}</div>`);
+    }
+  });
+
+  const socials = [
+    ['YouTube', site.social.youtube],
+    ['Instagram', site.social.instagram],
+    ['Facebook', site.social.facebook],
+    ['X', site.social.x],
+  ].filter(([, url]) => /^https?:\/\//i.test(url || ''));
+
+  const chips = chipCategories.length
+    ? `<div class="chips-wrap js-only"><div class="chips" id="chips" role="group" aria-label="${esc(ui.categories)}">` +
+      `<button type="button" class="chip" data-cat="" aria-pressed="true">${esc(ui.all)}</button>` +
+      chipCategories.map((c) => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('') +
+      `</div><button type="button" class="chips-next" id="chips-next" aria-label="${esc(ui.scrollCategories)}">${CHEVRON}</button></div>`
+    : '';
+
+  const storeOptions = storeNames.map((s) => `<option value="${esc(slugify(s))}">${esc(s)}</option>`).join('');
+
+  return `${coverHtml()}
+<section class="id">
+<h1>${esc(site.name)}</h1>
+${site.tagline ? `<p class="bio">${esc(site.tagline)}</p>` : ''}
+<nav class="links" aria-label="Site">
+<a href="${u('/blog/')}">${esc(ui.blog)}</a><a href="${u('/about/')}">${esc(ui.about)}</a>${socials
+    .map(([n, url]) => `<a href="${esc(url)}" target="_blank" rel="me noopener">${n}</a>`)
+    .join('')}
+</nav>
+</section>
+<main id="main">
+<h2 class="blocks-title">${esc(ui.blocksTitle)}</h2>
+<div class="search js-only">
+${SEARCH_ICON}
+<input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="${esc(ui.searchPlaceholder)}" aria-label="${esc(ui.searchPlaceholder)}">
+</div>
+${chips}
+<div class="toolbar">
+<p class="count" id="count" data-one="${esc(ui.productCountOne)}" data-many="${esc(ui.productCount)}">${esc(products.length === 1 ? ui.productCountOne : fill2(ui.productCount, { n: products.length }))}</p>
+<div class="tools js-only">
+<select id="store" aria-label="${esc(ui.storeFilter)}"><option value="">${esc(ui.allStores)}</option>${storeOptions}</select>
+<select id="sort" aria-label="${esc(ui.sortBy)}"><option value="new">${esc(ui.sortNew)}</option><option value="low">${esc(ui.sortLow)}</option><option value="high">${esc(ui.sortHigh)}</option></select>
+</div>
+</div>
+<div class="grid" id="grid">
+${cards.join('\n')}
+</div>
+<p class="empty" id="empty" hidden>${esc(ui.noResults)}</p>
+<p class="aff-note">${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>
+${adUnit('bottom')}
+${sheets(products)}
+</main>
+<noscript><style>.js-only{display:none!important}</style></noscript>`;
+}
+
+/* ---- product page ---- */
+
+function plainText(md, max) {
+  const t = md
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[*#`>_]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return t.length > max ? `${t.slice(0, max - 1).trim()}…` : t;
+}
+
+function topBar() {
+  return `<div class="bar"><a class="bar-brand" href="${u('/')}">${esc(site.name)}</a><a href="${u('/')}">${esc(ui.shop)}</a></div>`;
+}
+
+function productBody(p) {
+  const catLink = p.category ? `${u('/')}?cat=${encodeURIComponent(p.category)}` : '';
+  const crumbs = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${u('/')}">${esc(ui.home)}</a>${
+    p.category ? ` <span>›</span> <a href="${esc(catLink)}">${esc(p.category)}</a>` : ''
+  } <span>›</span> <span aria-current="page">${esc(p.title)}</span></nav>`;
+
+  const gallery =
+    `<div class="gallery"><div class="gallery-main"><img id="main-img" src="${u(p.images[0])}" alt="${esc(p.title)}" width="800" height="800"></div>` +
+    (p.images.length > 1
+      ? `<div class="thumbs">${p.images
+          .map(
+            (src, i) =>
+              `<button type="button" class="thumb" data-src="${esc(u(src))}" aria-label="Image ${i + 1}" aria-current="${i === 0}"><img src="${u(src)}" alt="" width="64" height="64" loading="lazy"></button>`,
+          )
+          .join('')}</div>`
+      : '') +
+    '</div>';
+
+  const best = p.offers.find((o) => o.best);
+  const bestLine = best
+    ? `<p class="best-line">${esc(ui.bestPrice)}: <strong>${esc(money(best.price))}</strong> · ${esc(best.store)}</p>`
+    : p.lowest !== null && p.priceCount === 1
+      ? `<p class="best-line"><strong>${esc(money(p.lowest))}</strong></p>`
+      : '';
+
+  const rows = p.offers
+    .map(
+      (o) =>
+        `<li class="compare-row${o.best ? ' is-best' : ''}" data-price="${o.price ?? ''}"${LIVE && o.ref ? ` data-ref="${esc(o.ref)}"` : ''}>` +
+        `<div class="c-store">${dot(o)}<span>${esc(o.store)}</span>${o.best ? `<span class="tag-best">${esc(ui.bestPrice)}</span>` : ''}</div>` +
+        `<div class="c-price">${o.price !== null ? esc(money(o.price)) : `<span class="muted">${esc(o.out ? ui.outOfStock : ui.checkPriceLong)}</span>`}</div>` +
+        `<a class="btn btn-solid" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}">${esc(fill2(ui.buyOn, { store: o.store }))} ${ARROW}</a></li>`,
+    )
+    .join('');
+
+  const asOf = p.priceCount && p.updated ? `${fill2(ui.priceAsOf, { date: fmtStamp(p.updated) })} ` : '';
+  const reel = p.reel
+    ? `<a class="btn btn-outline" href="${esc(p.reel)}" target="_blank" rel="noopener">${esc(ui.watchVideo)} ${ARROW}</a>`
+    : '';
+
+  const text =
+    p.description || p.highlights.length
+      ? `<section class="prose pdp-text">` +
+        (p.description ? `<h2>${esc(ui.aboutProduct)}</h2>${markdown(p.description, mdOpts)}` : '') +
+        (p.highlights.length ? `<h2>${esc(ui.highlights)}</h2><ul>${p.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : '') +
+        '</section>'
+      : '';
+
+  const related = products.filter((q) => q !== p && p.category && q.category === p.category).slice(0, 3);
+  const relatedHtml = related.length
+    ? `<section class="related"><h2>${esc(ui.related)}</h2><div class="grid">${related.map((q, i) => card(q, i + 4)).join('')}</div></section>`
+    : '';
+
+  return `${topBar()}
+<main id="main" class="product">
+${crumbs}
+<div class="pdp">
+${gallery}
+<div class="buy-box"${hasLive(p) ? ' data-live' : ''}>
+${p.brand ? `<p class="brand-line">${esc(p.brand)}</p>` : ''}
+<h1>${esc(p.title)}</h1>
+${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ''}
+${bestLine}
+<h2 class="compare-h">${esc(ui.comparePrices)}</h2>
+<ul class="compare">${rows}</ul>
+<p class="sheet-live" data-live-note hidden></p>
+<p class="fine"><span data-asof>${esc(asOf)}</span>${esc(ui.priceNote)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>
+${reel}
+</div>
+</div>
+${text}
+${adUnit('article')}
+${relatedHtml}
+${related.length ? sheets(related) : ''}
+</main>`;
+}
+
+/* ---- inner pages ---- */
+
+function innerBody({ title, meta = '', html, after = '', back = '' }) {
+  return `${topBar()}
+<main id="main" class="prose-wrap">
+<article class="prose">
+<h1>${esc(title)}</h1>
+${meta}
+${html}
+</article>
+${after}
+${back}
+</main>`;
+}
+
+/* ---------------------------------------------------------------- emitting */
+
+const sitemap = [];
+
+function emit(urlPath, render, { listed = true } = {}) {
+  depth = urlPath.split('/').filter((s) => s && !s.endsWith('.html')).length;
+  const html = render();
+  write(urlPath.endsWith('/') ? `${urlPath}index.html` : urlPath, html);
+  if (listed) sitemap.push(urlPath);
+}
+
+function build() {
+  prepareDist();
+
+  emit('/', () =>
+    shell({
+      title: site.tagline ? `${site.name} — ${site.tagline}` : site.name,
+      description: site.description || site.tagline || site.name,
+      urlPath: '/',
+      body: homeBody(),
+      bodyClass: 'is-home',
+    }),
+  );
+
+  for (const p of products) {
+    emit(p.url, () => {
+      const stores = p.offers.map((o) => o.store).join(', ');
+      const desc =
+        p.summary ||
+        (p.description ? plainText(p.description, 155) : `${ui.comparePrices}: ${p.title} — ${stores}.`);
+      const img = p.images[0] && !/\.svg$/i.test(p.images[0]) ? absolute(p.images[0]) : '';
+      return shell({
+        title: `${p.title} — ${ui.comparePrices} | ${site.name}`,
+        description: desc,
+        urlPath: p.url,
+        body: productBody(p),
+        bodyClass: 'is-product',
+        image: img,
+      });
+    });
+  }
+
+  for (const p of pages) {
+    const urlPath = `/${p.slug}/`;
+    emit(urlPath, () =>
+      shell({
+        title: `${p.title} — ${site.name}`,
+        description: p.description,
+        urlPath,
+        body: innerBody({ title: p.title, html: markdown(p.body, mdOpts) }),
+      }),
+    );
+  }
+
+  emit('/blog/', () => {
+    const list = posts.length
+      ? `<ul class="post-list">${posts
+          .map(
+            (post) =>
+              `<li class="post-item"><a href="${u(`/blog/${post.slug}/`)}"><h2>${esc(post.title)}</h2>` +
+              `${post.date ? `<p class="meta">${esc(fmtDate(post.date))}</p>` : ''}` +
+              `${post.description ? `<p>${esc(post.description)}</p>` : ''}</a></li>`,
+          )
+          .join('')}</ul>`
+      : `<p>${esc(ui.noPosts)}</p>`;
+    return shell({
+      title: `${ui.blog} — ${site.name}`,
+      description: ui.blogIntro,
+      urlPath: '/blog/',
+      body: innerBody({ title: ui.blog, meta: `<p class="meta">${esc(ui.blogIntro)}</p>`, html: list }),
+    });
+  });
+
+  for (const post of posts) {
+    const urlPath = `/blog/${post.slug}/`;
+    emit(urlPath, () =>
+      shell({
+        title: `${post.title} — ${site.name}`,
+        description: post.description,
+        urlPath,
+        type: 'article',
+        body: innerBody({
+          title: post.title,
+          meta: post.date ? `<p class="meta">${esc(fmtDate(post.date))}</p>` : '',
+          html: markdown(post.body, mdOpts),
+          after: adUnit('article'),
+          back: `<p class="back"><a href="${u('/blog/')}">${esc(ui.allArticles)}</a> · <a href="${u('/')}">${esc(ui.backToShop)}</a></p>`,
+        }),
+      }),
+    );
+  }
+
+  emit(
+    '/404.html',
+    () =>
+      shell({
+        title: `${ui.notFoundTitle} — ${site.name}`,
+        description: '',
+        urlPath: '/404.html',
+        noindex: true,
+        body: innerBody({
+          title: ui.notFoundTitle,
+          html: `<p>${esc(ui.notFoundText)}</p><p><a href="${u('/')}">${esc(ui.backToShop)}</a></p>`,
+        }),
+      }),
+    { listed: false },
+  );
+
+  /* crawler files */
+  const base = BASE || 'https://www.example.com';
+  write(
+    'sitemap.xml',
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+      sitemap.map((p) => `  <url><loc>${esc(base + p)}</loc></url>`).join('\n') +
+      '\n</urlset>\n',
+  );
+  write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`);
+  if (LIVE) write('prices-ids.json', `${JSON.stringify({ amazonTag: String(site.affiliate.amazonTag || '').trim(), ids: liveIds })}\n`);
+  if (adsOn) write('ads.txt', `google.com, ${adsId.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`);
+}
+
+/* ------------------------------------------------------------------ checks */
+
+if (/example\.com/.test(BASE) || !BASE) warn('site.json: set "url" to your real domain (used for canonical links and sitemap)');
+if (!site.contactEmail || /example\.com/.test(site.contactEmail)) warn('site.json: set "contactEmail" to your real email (shown on the Contact and Privacy pages)');
+if (site.name === 'Your Store Name') warn('site.json: replace "Your Store Name" with your real store / brand name');
+if (!site.affiliate.disclosure) warn('site.json: affiliate.disclosure is empty — most affiliate programs require a disclosure');
+if (adsOn && !posts.length) warn('AdSense is on but there are no articles — add original content to content/posts/ (helps approval)');
+
+build();
+
+/* ----------------------------------------------------------------- summary */
+
+const rel = path.relative(process.cwd(), DIST) || '.';
+console.log(`\n✓ Built ${products.length} product(s), ${pages.length} page(s), ${posts.length} article(s) → ${rel}/`);
+console.log(
+  `  AdSense: ${adsOn ? `ON (${adsId}), ads.txt written` : adsId ? 'off (publisherId is not valid, see below)' : 'off (no publisherId in data/site.json yet)'}`,
+);
+if (autoStats.eligible) {
+  console.log(`  Automatic prices: ${autoStats.used} of ${autoStats.eligible} Amazon/Flipkart offer(s) have a fresh price from data/prices.json`);
+  if (autoStats.stale) warn(`${autoStats.stale} automatic price(s) are older than ${priceCfg.autoMaxAgeHours} hours and were ignored — is the price update (npm run prices / GitHub workflow) running?`);
+  if (!autoStats.used && !autoStats.stale) console.log('    (none yet: run "npm run prices" once, or set up the GitHub workflow — see README)');
+}
+if (LIVE) console.log(`  Live prices: ON for ${liveIds.length} Amazon/Flipkart offer(s) (needs the Cloudflare Pages function, see README 4B)`);
+const shownFor = uniq(products.flatMap((p) => p.offers.filter((o) => o.price !== null).map((o) => o.store)));
+if (shownFor.length) {
+  console.log(`  Prices are shown for: ${shownFor.join(', ')}`);
+  console.log('  ℹ Check each affiliate program\'s rules on showing prices. Stores in "prices.autoOnly" (Amazon by');
+  console.log('    default) only show prices fetched from their API; typed prices for them are not shown.');
+  console.log('    To hide a store\'s prices completely, add it to "prices.hideFor" in data/site.json.');
+}
+if (warnings.length) {
+  console.log(`\n⚠ ${warnings.length} thing(s) to fix before going live:`);
+  for (const w of warnings) console.log(`  - ${w}`);
+}
+console.log('');

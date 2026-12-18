@@ -1,0 +1,55 @@
+{
+  "name": "Your Store Name",
+  "tagline": "Best prices from top stores",
+  "url": "https://www.example.com",
+  "lang": "en",
+  "description": "Shop top products and pick the best price from Amazon, Flipkart, Shopsy and Meesho.",
+  "contactEmail": "you@example.com",
+  "logo": "",
+  "banner": "",
+  "coverSlides": 5,
+  "accent": "#6d28d9",
+  "accent2": "#db2777",
+  "social": {
+    "youtube": "",
+    "instagram": "",
+    "facebook": "",
+    "x": ""
+  },
+  "categories": [
+    "Tech & Gadgets",
+    "Kitchen",
+    "Beauty & Hair",
+    "Home & Cleaning",
+    "Kids & Toys",
+    "Car & Bike",
+    "Tools & DIY",
+    "Lights & Decor",
+    "Travel & Outdoor",
+    "Fitness & Sports",
+    "Fashion",
+    "More"
+  ],
+  "affiliate": {
+    "amazonTag": "",
+    "disclosure": "As an Amazon Associate I earn from qualifying purchases."
+  },
+  "prices": {
+    "show": true,
+    "hideFor": [],
+    "currency": "₹",
+    "maxAgeDays": 7
+  },
+  "adsense": {
+    "publisherId": "",
+    "slots": {
+      "inFeed": "",
+      "bottom": "",
+      "article": ""
+    },
+    "inFeedEvery": 8
+  },
+  "ui": {
+    "blocksTitle": "Find your product 👇"
+  }
+}
