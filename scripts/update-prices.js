@@ -95,6 +95,8 @@ for (const k of Object.keys(overrides)) if (overrides[k] === undefined) delete o
       const hit = r.found[id];
       if (hit) {
         items[`${store}:${id}`] = { price: hit.price, currency: hit.currency, inStock: hit.inStock, updated: now };
+        for (const k of ['title', 'mrp', 'special']) if (hit[k] !== undefined) items[`${store}:${id}`][k] = hit[k];
+        if (hit.title) report.push(`   ${id}: ${hit.price === null ? 'no price' : `₹${hit.price}`}${hit.mrp ? ` (MRP ₹${hit.mrp})` : ''}${hit.special ? ` (special ₹${hit.special})` : ''} — ${hit.title}`);
         ok++;
       } else if (before[`${store}:${id}`]) {
         items[`${store}:${id}`] = before[`${store}:${id}`]; // keep the last known value and its old time
