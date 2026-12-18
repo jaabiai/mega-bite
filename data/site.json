@@ -3,7 +3,7 @@
   "tagline": "Best prices from top stores",
   "url": "https://www.example.com",
   "lang": "en",
-  "description": "Shop top products and pick the best price from Amazon, Flipkart, Shopsy and Meesho.",
+  "description": "Shop top products and pick the best price from Amazon, Flipkart and Meesho.",
   "contactEmail": "you@example.com",
   "logo": "",
   "banner": "",
@@ -31,7 +31,8 @@
     "More"
   ],
   "affiliate": {
-    "amazonTag": "",
+    "amazonTag": "jabirvarikk0e-21",
+    "flipkartId": "",
     "disclosure": "As an Amazon Associate I earn from qualifying purchases."
   },
   "prices": {

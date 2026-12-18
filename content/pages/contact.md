@@ -6,7 +6,7 @@ Questions, feedback, corrections or a product you think I should look at? Send a
 
 # Orders, delivery and refunds
 
-I don't sell or ship products. If you have a problem with an order, a delivery, a refund or a warranty, please contact the store where you bought it (Amazon, Flipkart, Shopsy, Meesho, etc.). They handle everything after you click through.
+I don't sell or ship products. If you have a problem with an order, a delivery, a refund or a warranty, please contact the store where you bought it (Amazon, Flipkart, Meesho, etc.). They handle everything after you click through.
 
 # Something wrong on this site?
 

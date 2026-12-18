@@ -108,7 +108,7 @@ const DEFAULT_SITE = {
   accent2: '#db2777',
   social: {},
   categories: [],
-  affiliate: { amazonTag: '', disclosure: '' },
+  affiliate: { amazonTag: '', flipkartId: '', disclosure: '' },
   prices: { show: true, hideFor: [], autoOnly: ['Amazon'], autoMaxAgeHours: 24, liveApi: '/api/prices', currency: '₹', maxAgeDays: 7, timezone: 'Asia/Kolkata' },
   adsense: { publisherId: '', slots: {}, inFeedEvery: 8 },
   ui: UI_DEFAULTS,
@@ -212,6 +212,24 @@ function withAmazonTag(url) {
       u.searchParams.set('tag', tag);
       return u.toString();
     }
+  } catch {
+    /* leave as is */
+  }
+  return url;
+}
+
+// Flipkart only credits a sale when the link carries your affiliate (tracking) ID as "affid". The
+// dl.flipkart.com/dl/... form is the one Flipkart says is also tracked inside its mobile apps.
+function withFlipkartId(url) {
+  const id = String(site.affiliate.flipkartId || '').trim();
+  if (!id) return url;
+  try {
+    const u = new URL(url);
+    if (!/^(www\.|dl\.)?flipkart\.com$/i.test(u.hostname) || u.searchParams.has('affid')) return url;
+    u.hostname = 'dl.flipkart.com';
+    if (!u.pathname.startsWith('/dl/') && u.pathname !== '/dl') u.pathname = `/dl${u.pathname === '/' ? '/' : u.pathname}`;
+    u.searchParams.set('affid', id);
+    return u.toString();
   } catch {
     /* leave as is */
   }
@@ -469,7 +487,7 @@ function normOffer(o, label, defaultUpdated) {
   // Some programs (Amazon) only allow prices that come from their API: typed prices are not shown.
   if (!auto && autoOnly.has(store.toLowerCase())) price = null;
   if (hidden) price = null;
-  return { store, key: slugify(store) || 'store', link: withAmazonTag(link), price, updated, auto, out, ref: ref && !hidden ? ref.key : '' };
+  return { store, key: slugify(store) || 'store', link: withFlipkartId(withAmazonTag(link)), price, updated, auto, out, ref: ref && !hidden ? ref.key : '' };
 }
 
 const products = [];
