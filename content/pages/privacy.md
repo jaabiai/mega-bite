@@ -22,7 +22,7 @@ Where required by law (for example for visitors in the European Economic Area, t
 
 # Affiliate links
 
-Product links on this site are affiliate links to third-party stores (such as Amazon, Flipkart, Shopsy and Meesho). When you click one, the store, or an affiliate network working for it, may set cookies or use similar technology so that a purchase can be credited to me. I don't receive your personal information from these stores, only anonymous reports about clicks and purchases. Each store has its own privacy policy, which applies as soon as you leave this site. See also the [affiliate disclosure](/disclosure/).
+Product links on this site are affiliate links to third-party stores (such as Amazon, Flipkart and Meesho). When you click one, the store, or an affiliate network working for it, may set cookies or use similar technology so that a purchase can be credited to me. I don't receive your personal information from these stores, only anonymous reports about clicks and purchases. Each store has its own privacy policy, which applies as soon as you leave this site. See also the [affiliate disclosure](/disclosure/).
 
 # Fonts
 

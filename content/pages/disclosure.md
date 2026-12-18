@@ -6,7 +6,7 @@ Transparency matters, so here is exactly how this site earns money.
 
 # Affiliate links
 
-{{name}} takes part in affiliate programs of online stores such as Amazon, Flipkart, Shopsy and Meesho. Most "Buy" buttons and store links on this site are affiliate links. If you click one and buy something, I may earn a commission from the store. **It never costs you anything extra.** The price you pay is the same.
+{{name}} takes part in affiliate programs of online stores such as Amazon, Flipkart and Meesho. Most "Buy" buttons and store links on this site are affiliate links. If you click one and buy something, I may earn a commission from the store. **It never costs you anything extra.** The price you pay is the same.
 
 {{disclosure}}
 

@@ -8,7 +8,7 @@ description: What {{name}} is, how the price comparison works and who is behind 
 
 # What this site does
 
-The same product is often sold on several shopping apps at different prices. {{name}} puts those offers side by side: for each product you can see the price on Amazon, Flipkart, Shopsy and Meesho (where available), spot the lowest one, and go straight to the store you prefer.
+The same product is often sold on several shopping apps at different prices. {{name}} puts those offers side by side: for each product you can see the price on Amazon, Flipkart and Meesho (where available), spot the lowest one, and go straight to the store you prefer.
 
 # How it works
 

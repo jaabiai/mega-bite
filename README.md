@@ -144,7 +144,7 @@ npm run build        # deploy ചെയ്യാനുള്ള ഫയലുക�
 1. ☐ Amazon Associates India → Tools → **Creators API** → Create Application → **Credential ID**, **Secret** പകർത്തി സുരക്ഷിതമായി സൂക്ഷിക്കുക (Secret ഒരിക്കൽ മാത്രം കാണിക്കും). *ഈ മെനു ഇല്ലെങ്കിൽ: 30 ദിവസത്തിൽ 10 qualifying sales ആയിട്ടില്ല എന്നാണ് അർത്ഥം. അപ്പോൾ Amazon-ന് "Check" തുടരും, ബാക്കി എല്ലാം പ്രവർത്തിക്കും.*
 2. ☐ affiliate.flipkart.com → API → **API Token → Generate** → **Tracking ID**, **Token**.
 3. ☐ `data/products.json` ലെ ഓരോ Amazon/Flipkart ഓഫറിലും ലിങ്കിൽ നിന്ന് id കിട്ടുമെന്ന് ഉറപ്പാക്കുക (`/dp/ASIN` അല്ലെങ്കിൽ `?pid=`; ചെറിയ ലിങ്ക് ആണെങ്കിൽ `"asin"` / `"productId"` ചേർക്കുക).
-4. ☐ `data/site.json` ൽ `affiliate.amazonTag` (ഉദാ. `yourname-21`) ചേർക്കുക.
+4. ☐ `data/site.json` ൽ `affiliate.amazonTag` (ഉദാ. `yourname-21`), `affiliate.flipkartId` (Flipkart Tracking ID) എന്നിവ ചേർക്കുക.
 5. ☐ കമ്പ്യൂട്ടറിൽ ഒരു ടെസ്റ്റ്: environment variables സെറ്റ് ചെയ്ത് `npm run prices -- --dry-run` ഓടിക്കുക (ഒന്നും സേവ് ചെയ്യില്ല).
 6. ☐ ഫലം വായിക്കുക:
 
@@ -170,6 +170,7 @@ npm run build        # deploy ചെയ്യാനുള്ള ഫയലുക�
 - **എഴുത്തുകൾ:** `ui` ൽ `"newArrival": "New arrival"`, `"trending": "Trending"`, `"outOfStock": "Out of stock"`, `"blocksTitle": "Find your product 👇"`.
 - `categories`: ചിപ്പുകളുടെ ക്രമം. ഉൽപ്പന്നം ഉള്ളവ മാത്രം കാണിക്കും.
 - `affiliate.amazonTag`: നിങ്ങളുടെ Amazon tag (ഉദാ. `yourname-21`). കൊടുത്താൽ പ്ലെയിൻ `amazon.in/dp/...` ലിങ്കുകളിൽ അത് തനിയെ ചേരും. ഉള്ള tag മാറ്റില്ല.
+- `affiliate.flipkartId`: നിങ്ങളുടെ Flipkart **Affiliate Tracking ID** (രഹസ്യമല്ല, API ടോക്കൺ അല്ല). കൊടുത്താൽ `flipkart.com` ലിങ്കുകൾ തനിയെ `dl.flipkart.com/dl/...?affid=<ID>` രൂപത്തിലാകും. ഈ `affid` ഇല്ലാത്ത ലിങ്കിലൂടെ നടക്കുന്ന വിൽപ്പന Flipkart നിങ്ങൾക്ക് കണക്കാക്കില്ല. `dl` രൂപം ആപ്പിലെ വാങ്ങലും ട്രാക്ക് ചെയ്യും (Flipkart-ന്റെ നിർദ്ദേശം). `fkrt.cc` പോലുള്ള ചെറിയ ലിങ്കുകളിലും ഇതിനകം `affid` ഉള്ള ലിങ്കുകളിലും മാറ്റം വരുത്തില്ല.
 - `ui`: ഏതെങ്കിലും എഴുത്ത് മലയാളത്തിലോ മറ്റോ മാറ്റാൻ. ഉദാ. `"buyNow": "വാങ്ങൂ"`. പോപ്പപ്പിലെ എഴുത്തുകളും (`chooseStore`, `saveUpTo`, `buyNow`, `watchReel`) ഇതിൽ മാറ്റാം. മുഴുവൻ പട്ടിക `build.js` ലെ `UI_DEFAULTS` ൽ ഉണ്ട്.
 
 ## 6. Affiliate ലിങ്കുകൾ എവിടെ നിന്ന്
