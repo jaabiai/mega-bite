@@ -1,12 +1,15 @@
 {
   "_note": "Written automatically by scripts/update-prices.js. Do not edit by hand.",
-  "updated": "2026-12-18T04:01:29.065Z",
+  "updated": "2026-12-18T05:03:15.077Z",
   "items": {
     "flipkart:ACCHNKT8AVSSTZHR": {
-      "price": 2799,
+      "price": 430,
       "currency": "INR",
       "inStock": true,
-      "updated": "2026-12-18T04:01:29.065Z"
+      "updated": "2026-12-18T05:03:15.077Z",
+      "title": "RV Enterprises 4 Amp Qualcomm Certified Turbo Car Charger(Black, With USB Cable)",
+      "mrp": 2799,
+      "special": 430
     }
   }
 }
