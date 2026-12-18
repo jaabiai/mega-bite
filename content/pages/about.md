@@ -4,7 +4,9 @@ description: What {{name}} is, how the price comparison works and who is behind 
 ---
 # Hi, I'm behind {{name}}
 
-[[EDIT: write 3-5 sentences about yourself in your own words: who you are, what you create (videos, reels, reviews...), what you enjoy, and why you started this site. Real, personal details are what make a site trustworthy to visitors and to Google.]]
+I'm the creator behind V Create, and {{name}} is my own little corner of the internet for shopping smarter. I enjoy finding everyday products that are genuinely handy, from car accessories and gadgets to kitchen and home items, and I got tired of jumping between apps just to see which store has the better price. So I put the offers side by side in one place.
+
+I started this site so that you can spend less time comparing and more time choosing what suits you. I'm still building it, one product at a time, and I'd love to hear what you'd like to see here.
 
 # What this site does
 

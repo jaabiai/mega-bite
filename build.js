@@ -104,8 +104,8 @@ const DEFAULT_SITE = {
   logo: '',
   banner: '',
   coverSlides: 5,
-  accent: '#6d28d9',
-  accent2: '#db2777',
+  accent: '#141210',
+  accent2: '#8a6b45',
   social: {},
   categories: [],
   affiliate: { amazonTag: '', flipkartId: '', disclosure: '' },
@@ -145,10 +145,10 @@ const YEAR = new Date().getFullYear();
 
 const accent = /^#[0-9a-f]{6}$/i.test(site.accent)
   ? site.accent
-  : (warn('site.json: "accent" must look like #6d28d9'), '#6d28d9');
+  : (warn('site.json: "accent" must look like #141210'), '#141210');
 const accent2 = /^#[0-9a-f]{6}$/i.test(site.accent2)
   ? site.accent2
-  : (warn('site.json: "accent2" must look like #db2777'), '#db2777');
+  : (warn('site.json: "accent2" must look like #8a6b45'), '#8a6b45');
 
 function inkFor(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -622,6 +622,8 @@ const fill2 = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? va
 
 function head({ title, description, urlPath, type = 'website', noindex = false, image = '' }) {
   const canonical = BASE ? `${BASE}${urlPath}` : '';
+  // pages without their own picture share the site picture (public/og-image.png), when the site URL is known
+  const ogImage = image || (BASE && fs.existsSync(path.join(ROOT, 'public', 'og-image.png')) ? `${BASE}/og-image.png` : '');
   const fonts =
     'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;600&display=swap';
   return [
@@ -631,15 +633,16 @@ function head({ title, description, urlPath, type = 'website', noindex = false, 
     description && `<meta name="description" content="${esc(description)}">`,
     noindex && '<meta name="robots" content="noindex">',
     canonical && `<link rel="canonical" href="${esc(canonical)}">`,
-    '<meta name="theme-color" content="#ffffff">',
+    `<meta name="theme-color" content="${accent}">`,
     `<meta property="og:title" content="${esc(title)}">`,
     description && `<meta property="og:description" content="${esc(description)}">`,
     `<meta property="og:type" content="${type}">`,
     `<meta property="og:site_name" content="${esc(site.name)}">`,
     canonical && `<meta property="og:url" content="${esc(canonical)}">`,
-    image && `<meta property="og:image" content="${esc(image)}">`,
+    ogImage && `<meta property="og:image" content="${esc(ogImage)}">`,
     '<meta name="twitter:card" content="summary">',
-    `<link rel="icon" href="${u('/favicon.svg')}" type="image/svg+xml">`,
+    `<link rel="icon" href="${u('/favicon.png')}" type="image/png" sizes="64x64">`,
+    `<link rel="apple-touch-icon" href="${u('/apple-touch-icon.png')}">`,
     '<link rel="preconnect" href="https://fonts.googleapis.com">',
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
     `<link rel="stylesheet" href="${fonts}">`,
