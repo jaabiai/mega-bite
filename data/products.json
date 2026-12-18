@@ -19,8 +19,9 @@
     ],
     "priceUpdated": "2026-12-18",
     "offers": [
+      { "store": "Amazon", "link": "https://www.amazon.in/dp/B0HSW63FLT" },
       { "store": "Flipkart", "link": "https://www.flipkart.com/rv-enterprises-4-amp-qualcomm-certified-turbo-car-charger/p/itmeb127bdfc532d?pid=ACCHNKT8AVSSTZHR" },
-      { "store": "Meesho", "link": "https://www.meesho.com/s/p/ip7ugz?utm_source=ws" }
+      { "store": "Meesho", "link": "https://www.meesho.com/af_invite/3697201:youtube_long_form:18695421?p_id=1130747651&ext_id=ip7ugz&utm_source=youtube_long_form" }
     ]
   },
   {

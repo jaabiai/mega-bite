@@ -226,6 +226,8 @@ function withFlipkartId(url) {
   try {
     const u = new URL(url);
     if (!/^(www\.|dl\.)?flipkart\.com$/i.test(u.hostname) || u.searchParams.has('affid')) return url;
+    // Share links such as dl.flipkart.com/s/AbCd are not product URLs; adding "/dl" would break them.
+    if (/^dl\./i.test(u.hostname) && !/^\/dl(\/|$)/.test(u.pathname)) return url;
     u.hostname = 'dl.flipkart.com';
     if (!u.pathname.startsWith('/dl/') && u.pathname !== '/dl') u.pathname = `/dl${u.pathname === '/' ? '/' : u.pathname}`;
     u.searchParams.set('affid', id);
