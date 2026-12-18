@@ -1,0 +1,110 @@
+# Adds Flipkart products to the site from their links.
+#
+# How to use (GitHub > the "Actions" tab > "Add Flipkart products" > "Run workflow"):
+#   1. Paste one or more Flipkart product links (or product ids), separated by spaces.
+#   2. Pick a category (or leave "Auto").
+#   3. Press the green "Run workflow" button. After about a minute the products are on the site.
+#
+# For ONE product you can also fill in its Amazon link, Meesho link and Meesho price; they are added as extra stores.
+#
+# Needs the secrets FLIPKART_AFFILIATE_ID and FLIPKART_AFFILIATE_TOKEN (the same ones "Update prices" uses).
+# The photo, name, brand and first price come from the Flipkart Affiliate API. The description is NOT copied:
+# write it yourself (or ask Claude) so the page is original.
+#
+# GitHub only lists "Run workflow" for workflows that are on the default branch (usually "main").
+
+name: Add Flipkart products
+
+on:
+  workflow_dispatch:
+    inputs:
+      links:
+        description: 'Flipkart product links or product ids (separate several with a space, max 10)'
+        required: true
+        type: string
+      category:
+        description: 'Category'
+        required: false
+        type: choice
+        default: 'Auto (guess from Flipkart)'
+        options:
+          - 'Auto (guess from Flipkart)'
+          - 'Tech & Gadgets'
+          - 'Kitchen'
+          - 'Beauty & Hair'
+          - 'Home & Cleaning'
+          - 'Kids & Toys'
+          - 'Car & Bike'
+          - 'Tools & DIY'
+          - 'Lights & Decor'
+          - 'Travel & Outdoor'
+          - 'Fitness & Sports'
+          - 'Fashion'
+          - 'More'
+      name:
+        description: '(optional, ONE product only) Short product name for the site'
+        required: false
+        type: string
+      amazon_link:
+        description: '(optional, ONE product only) Amazon link of the same product'
+        required: false
+        type: string
+      meesho_link:
+        description: '(optional, ONE product only) Meesho link of the same product'
+        required: false
+        type: string
+      meesho_price:
+        description: '(optional, ONE product only) Meesho price, e.g. 499'
+        required: false
+        type: string
+      remove_samples:
+        description: 'Also remove the sample products (tick this once you have your own products)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+# Shares its group with "Update prices" so the two never save at the same time.
+concurrency:
+  group: site-data
+  cancel-in-progress: false
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The form values go in through environment variables (never pasted into the shell command).
+      - name: Add the products
+        env:
+          FLIPKART_AFFILIATE_ID: ${{ secrets.FLIPKART_AFFILIATE_ID }}
+          FLIPKART_AFFILIATE_TOKEN: ${{ secrets.FLIPKART_AFFILIATE_TOKEN }}
+          LINKS: ${{ inputs.links }}
+          CATEGORY: ${{ inputs.category }}
+          NAME: ${{ inputs.name }}
+          AMAZON_LINK: ${{ inputs.amazon_link }}
+          MEESHO_LINK: ${{ inputs.meesho_link }}
+          MEESHO_PRICE: ${{ inputs.meesho_price }}
+          REMOVE_SAMPLES: ${{ inputs.remove_samples }}
+        run: node scripts/add-flipkart.js
+
+      - name: Save the new products
+        if: always()
+        run: |
+          git config user.name "product-adder"
+          git config user.email "product-adder@users.noreply.github.com"
+          git add data/products.json data/prices.json public/images/products
+          if git diff --cached --quiet; then
+            echo "Nothing to save."
+          else
+            git commit -m "Add products from Flipkart"
+            git push || (git pull --rebase && git push)
+          fi
