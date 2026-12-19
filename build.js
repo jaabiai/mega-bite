@@ -104,6 +104,16 @@ const UI_DEFAULTS = {
   noPosts: 'No articles yet.',
   backToShop: '← Back to products',
   allArticles: '← All articles',
+  latestPosts: 'From the blog',
+  seeAllPosts: 'See all posts →',
+  topics: 'Topics',
+  allTopics: 'All',
+  moreToRead: 'More to read',
+  postsAbout: 'Posts about {label}',
+  newerPosts: '← Newer posts',
+  olderPosts: 'Older posts →',
+  pageOf: 'Page {n} of {total}',
+  sections: 'Sections',
   notFoundTitle: 'Page not found',
   notFoundText: 'The page you are looking for does not exist.',
 };
@@ -357,6 +367,9 @@ function loadMdDir(dir) {
         title: fill(meta.title || slug, label),
         description: fill(meta.description || '', label),
         date: meta.date || '',
+        image: meta.image || '',
+        labels: (meta.labels || '').split(',').map((l) => l.trim()).filter(Boolean),
+        source: meta.source || '',
         body: filled,
       };
     });
@@ -374,7 +387,30 @@ const mdOpts = {
 
 const PAGE_ORDER = ['about', 'contact', 'privacy', 'disclosure', 'terms'];
 const pages = loadMdDir('content/pages').sort((a, b) => PAGE_ORDER.indexOf(a.slug) - PAGE_ORDER.indexOf(b.slug));
-const posts = loadMdDir('content/posts').sort((a, b) => (a.date < b.date ? 1 : -1));
+const posts = loadMdDir('content/posts').sort((a, b) => (a.date === b.date ? (a.slug < b.slug ? -1 : 1) : a.date < b.date ? 1 : -1));
+
+// Topics (Blogger labels): /blog/label/<topic>/
+const topics = new Map();
+for (const post of posts) {
+  for (const label of post.labels) {
+    const key = label.toLowerCase();
+    if (!topics.has(key)) topics.set(key, { label, slug: '', posts: [] });
+    topics.get(key).posts.push(post);
+  }
+}
+const topicList = [...topics.values()].sort((a, b) => b.posts.length - a.posts.length || a.label.localeCompare(b.label));
+{
+  const taken = new Set();
+  topicList.forEach((t, i) => {
+    const base = slugify(t.label) || `topic-${i + 1}`;
+    let slug = base;
+    for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
+    taken.add(slug);
+    t.slug = slug;
+  });
+}
+const topicOf = (label) => topics.get(label.toLowerCase());
+const POSTS_PER_PAGE = 12;
 
 /* --------------------------------------------------------------- products */
 
@@ -659,7 +695,7 @@ const CHEVRON =
 const dot = (o) => `<span class="dot s-${o.key}" aria-hidden="true">${esc([...o.store][0].toUpperCase())}</span>`;
 const fill2 = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 
-function head({ title, description, urlPath, type = 'website', noindex = false, image = '' }) {
+function head({ title, description, urlPath, type = 'website', noindex = false, image = '', jsonLd = null }) {
   const canonical = BASE ? `${BASE}${urlPath}` : '';
   // pages without their own picture share the site picture (public/og-image.png), when the site URL is known
   const ogImage = image || (BASE && fs.existsSync(path.join(ROOT, 'public', 'og-image.png')) ? `${BASE}/og-image.png` : '');
@@ -686,6 +722,7 @@ function head({ title, description, urlPath, type = 'website', noindex = false, 
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
     `<link rel="stylesheet" href="${fonts}">`,
     `<link rel="stylesheet" href="${u('/style.css')}?v=${fileHash('src/style.css')}">`,
+    jsonLd && `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`,
     adsOn && `<meta name="google-adsense-account" content="${adsId}">`,
     adsOn &&
       `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsId}" crossorigin="anonymous"></script>`,
@@ -708,13 +745,13 @@ function footerHtml() {
   );
 }
 
-function shell({ title, description, urlPath, body, type, noindex, image, bodyClass = '' }) {
+function shell({ title, description, urlPath, body, type, noindex, image, jsonLd, bodyClass = '' }) {
   const needsJs = bodyClass === 'is-home' || bodyClass === 'is-product';
   const wide = bodyClass !== 'is-home'; // home keeps the narrow app-style column; every other page is a bit wider
   return `<!DOCTYPE html>
 <html lang="${esc(site.lang)}" style="--accent:${accent};--accent2:${accent2};--accent-ink:${inkFor(accent)}">
 <head>
-${head({ title, description, urlPath, type, noindex, image })}
+${head({ title, description, urlPath, type, noindex, image, jsonLd })}
 </head>
 <body class="${bodyClass}"${needsJs && LIVE ? ` data-live-api="${esc(priceCfg.liveApi)}" data-live-ui="${esc(JSON.stringify(liveUi))}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
@@ -939,8 +976,9 @@ function homeBody() {
 <section class="id">
 <h1>${esc(site.name)}</h1>
 ${site.tagline ? `<p class="bio">${esc(site.tagline)}</p>` : ''}
+${posts.length ? tabsHtml('shop') : ''}
 <nav class="links" aria-label="Site">
-<a href="${u('/blog/')}">${esc(ui.blog)}</a><a href="${u('/about/')}">${esc(ui.about)}</a>${socials
+<a href="${u('/about/')}">${esc(ui.about)}</a>${socials
     .map(([n, url]) => `<a href="${esc(url)}" target="_blank" rel="me noopener">${n}</a>`)
     .join('')}
 </nav>
@@ -965,6 +1003,7 @@ ${cards.join('\n')}
 <p class="empty" id="empty" hidden>${esc(ui.noResults)}</p>
 <p class="aff-note">${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>
 ${adUnit('bottom')}
+${homeBlogHtml()}
 ${sheets(products)}
 </main>
 <noscript><style>.js-only{display:none!important}</style></noscript>`;
@@ -981,8 +1020,14 @@ function plainText(md, max) {
   return t.length > max ? `${t.slice(0, max - 1).trim()}…` : t;
 }
 
-function topBar() {
-  return `<div class="bar"><a class="bar-brand" href="${u('/')}">${esc(site.name)}</a><a href="${u('/')}">${esc(ui.shop)}</a></div>`;
+// "Shop | Blog": the two halves of the site
+function tabsHtml(active, cls = 'tabs') {
+  const tab = (id, href, label) => `<a href="${href}"${active === id ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
+  return `<nav class="${cls}" aria-label="${esc(ui.sections)}">${tab('shop', u('/'), ui.shop)}${posts.length ? tab('blog', u('/blog/'), ui.blog) : ''}</nav>`;
+}
+
+function topBar(active = '') {
+  return `<div class="bar"><a class="bar-brand" href="${u('/')}">${esc(site.name)}</a>${tabsHtml(active, 'bar-nav')}</div>`;
 }
 
 function productBody(p) {
@@ -1038,7 +1083,7 @@ function productBody(p) {
     ? `<section class="related"><h2>${esc(ui.related)}</h2><div class="grid">${related.map((q, i) => card(q, i + 4)).join('')}</div></section>`
     : '';
 
-  return `${topBar()}
+  return `${topBar('shop')}
 <main id="main" class="product">
 ${crumbs}
 <div class="pdp">
@@ -1065,10 +1110,94 @@ ${related.length ? sheets(related) : ''}
 </main>`;
 }
 
+/* ---- blog ---- */
+
+const imgSrc = (p) => (/^https?:\/\//i.test(p) ? p : u(p));
+
+function postMeta(post, withTopics) {
+  const bits = [];
+  if (post.date && fmtDate(post.date)) bits.push(esc(fmtDate(post.date)));
+  if (withTopics) {
+    for (const l of post.labels) {
+      const t = topicOf(l);
+      if (t) bits.push(`<a href="${u(`/blog/label/${t.slug}/`)}">${esc(t.label)}</a>`);
+    }
+  } else if (post.labels[0]) bits.push(esc(post.labels[0]));
+  return bits.length ? `<p class="meta">${bits.join(' · ')}</p>` : '';
+}
+
+function postCard(post) {
+  return (
+    `<li class="post-item"><a class="post-link" href="${u(`/blog/${post.slug}/`)}">` +
+    (post.image ? `<span class="post-thumb"><img src="${esc(imgSrc(post.image))}" alt="" loading="lazy" decoding="async"></span>` : '') +
+    `<div class="post-text"><h2>${esc(post.title)}</h2>${postMeta(post, false)}` +
+    `${post.description ? `<p class="post-desc">${esc(post.description)}</p>` : ''}</div></a></li>`
+  );
+}
+
+function topicChips(activeSlug) {
+  if (!topicList.length) return '';
+  const chip = (href, label, count, on) =>
+    `<a class="tag" href="${href}"${on ? ' aria-current="page"' : ''}>${esc(label)}${count ? ` <span>${count}</span>` : ''}</a>`;
+  return (
+    `<nav class="tags" aria-label="${esc(ui.topics)}">${chip(u('/blog/'), ui.allTopics, posts.length, !activeSlug)}` +
+    topicList.slice(0, 40).map((t) => chip(u(`/blog/label/${t.slug}/`), t.label, t.posts.length, t.slug === activeSlug)).join('') +
+    '</nav>'
+  );
+}
+
+function homeBlogHtml() {
+  if (!posts.length) return '';
+  return (
+    `<section class="home-blog"><div class="home-blog-head"><h2>${esc(ui.latestPosts)}</h2>` +
+    `<a href="${u('/blog/')}">${esc(ui.seeAllPosts)}</a></div>` +
+    `<ul class="post-list">${posts.slice(0, 3).map(postCard).join('')}</ul></section>`
+  );
+}
+
+// "More to read": other posts on the same topic first, then the newest ones
+function moreToReadHtml(post) {
+  const picks = [];
+  const add = (q) => q !== post && !picks.includes(q) && picks.length < 3 && picks.push(q);
+  for (const l of post.labels) (topicOf(l) ? topicOf(l).posts : []).forEach(add);
+  posts.forEach(add);
+  if (!picks.length) return '';
+  return `<section class="more-posts"><h2>${esc(ui.moreToRead)}</h2><ul class="post-list">${picks.map(postCard).join('')}</ul></section>`;
+}
+
+function emitPostList({ list, base, heading, intro, titleBase, activeTopic }) {
+  const total = Math.max(1, Math.ceil(list.length / POSTS_PER_PAGE));
+  for (let n = 1; n <= total; n++) {
+    const urlPath = n === 1 ? base : `${base}page/${n}/`;
+    const href = (k) => u(k === 1 ? base : `${base}page/${k}/`);
+    emit(
+      urlPath,
+      () => {
+        const slice = list.slice((n - 1) * POSTS_PER_PAGE, n * POSTS_PER_PAGE);
+        const pager =
+          total > 1
+            ? `<nav class="pager" aria-label="Pages">${n > 1 ? `<a rel="prev" href="${href(n - 1)}">${esc(ui.newerPosts)}</a>` : '<span></span>'}` +
+              `<span>${esc(fill2(ui.pageOf, { n, total }))}</span>` +
+              `${n < total ? `<a rel="next" href="${href(n + 1)}">${esc(ui.olderPosts)}</a>` : '<span></span>'}</nav>`
+            : '';
+        const html = list.length ? `${topicChips(activeTopic)}<ul class="post-list">${slice.map(postCard).join('')}</ul>${pager}` : `<p>${esc(ui.noPosts)}</p>`;
+        return shell({
+          title: `${titleBase}${n > 1 ? ` (${fill2(ui.pageOf, { n, total })})` : ''} — ${site.name}`,
+          description: intro,
+          urlPath,
+          noindex: !!activeTopic || n > 1,
+          body: innerBody({ section: 'blog', title: heading, meta: `<p class="meta">${esc(intro)}</p>`, html }),
+        });
+      },
+      { listed: !activeTopic && n === 1 },
+    );
+  }
+}
+
 /* ---- inner pages ---- */
 
-function innerBody({ title, meta = '', html, after = '', back = '' }) {
-  return `${topBar()}
+function innerBody({ title, meta = '', html, after = '', back = '', section = '' }) {
+  return `${topBar(section)}
 <main id="main" class="prose-wrap">
 <article class="prose">
 <h1>${esc(title)}</h1>
@@ -1134,38 +1263,47 @@ function build() {
     );
   }
 
-  emit('/blog/', () => {
-    const list = posts.length
-      ? `<ul class="post-list">${posts
-          .map(
-            (post) =>
-              `<li class="post-item"><a href="${u(`/blog/${post.slug}/`)}"><h2>${esc(post.title)}</h2>` +
-              `${post.date ? `<p class="meta">${esc(fmtDate(post.date))}</p>` : ''}` +
-              `${post.description ? `<p>${esc(post.description)}</p>` : ''}</a></li>`,
-          )
-          .join('')}</ul>`
-      : `<p>${esc(ui.noPosts)}</p>`;
-    return shell({
-      title: `${ui.blog} — ${site.name}`,
-      description: ui.blogIntro,
-      urlPath: '/blog/',
-      body: innerBody({ title: ui.blog, meta: `<p class="meta">${esc(ui.blogIntro)}</p>`, html: list }),
+  // /blog/ (with pages) and one list per topic
+  emitPostList({ list: posts, base: '/blog/', heading: ui.blog, intro: ui.blogIntro, titleBase: ui.blog, activeTopic: '' });
+  for (const t of topicList) {
+    emitPostList({
+      list: t.posts,
+      base: `/blog/label/${t.slug}/`,
+      heading: t.label,
+      intro: fill2(ui.postsAbout, { label: t.label }),
+      titleBase: t.label,
+      activeTopic: t.slug,
     });
-  });
+  }
 
   for (const post of posts) {
     const urlPath = `/blog/${post.slug}/`;
+    const cover = post.image ? absolute(post.image) : '';
     emit(urlPath, () =>
       shell({
         title: `${post.title} — ${site.name}`,
         description: post.description,
         urlPath,
         type: 'article',
+        image: cover,
+        jsonLd: BASE
+          ? {
+              '@context': 'https://schema.org',
+              '@type': 'BlogPosting',
+              headline: post.title,
+              ...(post.date ? { datePublished: post.date } : {}),
+              ...(cover ? { image: [cover] } : {}),
+              author: { '@type': 'Organization', name: site.name },
+              publisher: { '@type': 'Organization', name: site.name },
+              mainEntityOfPage: `${BASE}${urlPath}`,
+            }
+          : null,
         body: innerBody({
+          section: 'blog',
           title: post.title,
-          meta: post.date ? `<p class="meta">${esc(fmtDate(post.date))}</p>` : '',
+          meta: postMeta(post, true),
           html: markdown(post.body, mdOpts),
-          after: adUnit('article'),
+          after: adUnit('article') + moreToReadHtml(post),
           back: `<p class="back"><a href="${u('/blog/')}">${esc(ui.allArticles)}</a> · <a href="${u('/')}">${esc(ui.backToShop)}</a></p>`,
         }),
       }),
