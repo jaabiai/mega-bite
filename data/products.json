@@ -1,5 +1,37 @@
 [
   {
+    "title": "Heavy Stainless Steel Chopping Board (35 x 31 cm)",
+    "category": "Kitchen",
+    "summary": "A flat stainless steel chopping board, 35 cm x 31 cm, for everyday cutting in the kitchen.",
+    "description": "This is a flat chopping board made of stainless steel instead of wood or plastic. According to the listings it measures 35 cm x 31 cm and is meant for everyday cutting in the kitchen. In the product photos the front edge bends down over the edge of the worktop, which should help the board stay in place while you chop. Stainless steel does not soak up smells or stains the way wood can, and it wipes clean easily. One thing to keep in mind is that a metal surface is harder on knife edges than wood, so use a sharp knife, and check the thickness and weight in the store listing before you buy.",
+    "highlights": [
+      "Size 35 cm x 31 cm, according to the listings",
+      "Stainless steel surface that is easy to wipe clean",
+      "Front edge bends down over the worktop edge (see the photos)",
+      "Metal is harder on knife edges than wood, so keep your knife sharp"
+    ],
+    "images": [
+      "/images/products/steel-chopping-board-1.jpg",
+      "/images/products/steel-chopping-board-2.jpg",
+      "/images/products/steel-chopping-board-3.jpg"
+    ],
+    "priceUpdated": "2026-12-19",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://dl.flipkart.com/dl/norvium-35cm-x-31cm-heavy-stainless-steel-chopping-board-kitchen-use-cutting/p/itm366eb3ca5311c?pid=CTBHNGFCHEBNNSVW"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B09VGNLG6Z"
+      },
+      {
+        "store": "Meesho",
+        "link": "https://www.meesho.com/af_invite/3697201:youtube_long_form:18779430?p_id=625516486&ext_id=acezly&utm_source=youtube_long_form"
+      }
+    ]
+  },
+  {
     "title": "4-in-1 Retractable Car Charger",
     "trending": true,
     "category": "Car & Bike",
@@ -19,9 +51,18 @@
     ],
     "priceUpdated": "2026-12-18",
     "offers": [
-      { "store": "Amazon", "link": "https://www.amazon.in/dp/B0HSW63FLT" },
-      { "store": "Flipkart", "link": "https://www.flipkart.com/rv-enterprises-4-amp-qualcomm-certified-turbo-car-charger/p/itmeb127bdfc532d?pid=ACCHNKT8AVSSTZHR" },
-      { "store": "Meesho", "link": "https://www.meesho.com/af_invite/3697201:youtube_long_form:18695421?p_id=1130747651&ext_id=ip7ugz&utm_source=youtube_long_form" }
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B0HSW63FLT"
+      },
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/rv-enterprises-4-amp-qualcomm-certified-turbo-car-charger/p/itmeb127bdfc532d?pid=ACCHNKT8AVSSTZHR"
+      },
+      {
+        "store": "Meesho",
+        "link": "https://www.meesho.com/af_invite/3697201:youtube_long_form:18695421?p_id=1130747651&ext_id=ip7ugz&utm_source=youtube_long_form"
+      }
     ]
   },
   {
@@ -31,13 +72,29 @@
     "brand": "Sample Brand",
     "summary": "Sample: a one-line summary of the product goes here.",
     "description": "This is sample text. Describe the product in your own words: what it does, who it is for, what you liked and what you didn't. Original, helpful descriptions are what make your product pages valuable to visitors and to Google.",
-    "highlights": ["Sample highlight one", "Sample highlight two", "Sample highlight three"],
+    "highlights": [
+      "Sample highlight one",
+      "Sample highlight two",
+      "Sample highlight three"
+    ],
     "reel": "https://www.youtube.com/",
     "priceUpdated": "2026-12-17",
     "offers": [
-      { "store": "Amazon", "link": "https://www.amazon.in/", "price": 1499 },
-      { "store": "Flipkart", "link": "https://www.flipkart.com/", "price": 1399 },
-      { "store": "Meesho", "link": "https://www.meesho.com/", "price": 1299 }
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/",
+        "price": 1499
+      },
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/",
+        "price": 1399
+      },
+      {
+        "store": "Meesho",
+        "link": "https://www.meesho.com/",
+        "price": 1299
+      }
     ]
   },
   {
@@ -49,8 +106,14 @@
     "description": "This is sample text. Replace it with your own description of the product.",
     "priceUpdated": "2026-12-17",
     "offers": [
-      { "link": "https://www.amazon.in/", "price": 999 },
-      { "link": "https://www.flipkart.com/", "price": 1049 }
+      {
+        "link": "https://www.amazon.in/",
+        "price": 999
+      },
+      {
+        "link": "https://www.flipkart.com/",
+        "price": 1049
+      }
     ]
   },
   {
@@ -61,9 +124,18 @@
     "reel": "https://www.youtube.com/",
     "priceUpdated": "2026-12-17",
     "offers": [
-      { "link": "https://www.amazon.in/", "price": 1199 },
-      { "link": "https://www.flipkart.com/", "price": 1299 },
-      { "link": "https://www.meesho.com/", "price": 899 }
+      {
+        "link": "https://www.amazon.in/",
+        "price": 1199
+      },
+      {
+        "link": "https://www.flipkart.com/",
+        "price": 1299
+      },
+      {
+        "link": "https://www.meesho.com/",
+        "price": 899
+      }
     ]
   },
   {
@@ -73,8 +145,14 @@
     "description": "This is sample text. Replace it with your own description of the product.",
     "priceUpdated": "2026-12-17",
     "offers": [
-      { "link": "https://www.amazon.in/", "price": 1599 },
-      { "link": "https://www.flipkart.com/", "price": 1499 }
+      {
+        "link": "https://www.amazon.in/",
+        "price": 1599
+      },
+      {
+        "link": "https://www.flipkart.com/",
+        "price": 1499
+      }
     ]
   },
   {
@@ -85,8 +163,14 @@
     "reel": "https://www.youtube.com/",
     "priceUpdated": "2026-12-17",
     "offers": [
-      { "link": "https://www.flipkart.com/", "price": 699 },
-      { "link": "https://www.meesho.com/", "price": 599 }
+      {
+        "link": "https://www.flipkart.com/",
+        "price": 699
+      },
+      {
+        "link": "https://www.meesho.com/",
+        "price": 599
+      }
     ]
   },
   {
@@ -96,9 +180,18 @@
     "description": "This is sample text. Replace it with your own description of the product.",
     "priceUpdated": "2026-12-17",
     "offers": [
-      { "link": "https://www.amazon.in/", "price": 349 },
-      { "link": "https://www.flipkart.com/", "price": 329 },
-      { "link": "https://www.meesho.com/", "price": 249 }
+      {
+        "link": "https://www.amazon.in/",
+        "price": 349
+      },
+      {
+        "link": "https://www.flipkart.com/",
+        "price": 329
+      },
+      {
+        "link": "https://www.meesho.com/",
+        "price": 249
+      }
     ]
   },
   {
@@ -108,8 +201,14 @@
     "description": "This is sample text. Replace it with your own description of the product.",
     "priceUpdated": "2026-12-17",
     "offers": [
-      { "link": "https://www.amazon.in/", "price": 499 },
-      { "link": "https://www.flipkart.com/", "price": 549 }
+      {
+        "link": "https://www.amazon.in/",
+        "price": 499
+      },
+      {
+        "link": "https://www.flipkart.com/",
+        "price": 549
+      }
     ]
   },
   {
@@ -120,9 +219,17 @@
     "reel": "https://www.youtube.com/",
     "priceUpdated": "2026-12-17",
     "offers": [
-      { "link": "https://www.amazon.in/", "price": 399 },
-      { "link": "https://www.meesho.com/", "price": 299 },
-      { "link": "https://www.flipkart.com/" }
+      {
+        "link": "https://www.amazon.in/",
+        "price": 399
+      },
+      {
+        "link": "https://www.meesho.com/",
+        "price": 299
+      },
+      {
+        "link": "https://www.flipkart.com/"
+      }
     ]
   }
 ]
