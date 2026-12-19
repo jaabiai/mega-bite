@@ -19,6 +19,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { markdown, esc } = require('./lib/md');
 const { refFor } = require('./lib/prices');
+const priceHistory = require('./lib/history');
 
 const ROOT = __dirname;
 const DIST = path.resolve(ROOT, process.env.OUT_DIR || 'dist');
@@ -70,6 +71,19 @@ const UI_DEFAULTS = {
   related: 'You may also like',
   home: 'Home',
   priceAsOf: 'Prices as last checked on {date}.',
+  histTitle: 'Price history',
+  histSub: '{store} price · tracked since {date}',
+  histNow: 'Now',
+  histLow: 'Lowest',
+  histHigh: 'Highest',
+  histStarting: 'Tracking has just started. The chart appears here as the price is checked every few hours.',
+  histFlat: 'The price has not changed since tracking began.',
+  histAtLow: 'This is the lowest price recorded so far.',
+  histAtHigh: 'This is the highest price recorded so far.',
+  histAboveLow: '{amount} above the lowest recorded price ({date}).',
+  histFine: 'Taken from the store\'s own price data and checked every few hours, so it can differ slightly from the store page. History starts on the day tracking began.',
+  histPopup: 'Price history: lowest {low} · highest {high}',
+  histSee: 'See chart',
   priceNote:
     'Prices and availability change often and are set by the stores. Please confirm the final price on the store before you buy.',
   affiliateLine:
@@ -109,7 +123,7 @@ const DEFAULT_SITE = {
   social: {},
   categories: [],
   affiliate: { amazonTag: '', flipkartId: '', disclosure: '' },
-  prices: { show: true, hideFor: [], autoOnly: ['Amazon'], autoMaxAgeHours: 24, liveApi: '/api/prices', currency: '₹', maxAgeDays: 7, timezone: 'Asia/Kolkata' },
+  prices: { show: true, hideFor: [], historyStores: ['Flipkart'], autoOnly: ['Amazon'], autoMaxAgeHours: 24, liveApi: '/api/prices', currency: '₹', maxAgeDays: 7, timezone: 'Asia/Kolkata' },
   adsense: { publisherId: '', slots: {}, inFeedEvery: 8 },
   ui: UI_DEFAULTS,
 };
@@ -379,6 +393,10 @@ try {
 }
 const autoStats = { eligible: 0, used: 0, stale: 0 };
 
+// Price history (data/price-history.json) is shown for these stores only.
+const histStores = new Set((priceCfg.historyStores || []).map((s) => String(s).toLowerCase()));
+const histData = priceHistory.load(path.join(ROOT, 'data/price-history.json'));
+
 const money = (n) => `${priceCfg.currency}${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 
 function parsePrice(v) {
@@ -406,6 +424,17 @@ const fmtDate = (d) => {
   return Number.isNaN(t.getTime())
     ? ''
     : t.toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+};
+
+// "19 Dec 2026" (in the site's time zone) for a history time stamp
+const fmtShort = (v) => {
+  const t = new Date(v);
+  if (Number.isNaN(t.getTime())) return '';
+  try {
+    return t.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: priceCfg.timezone || 'Asia/Kolkata' });
+  } catch {
+    return fmtDate(v);
+  }
 };
 
 function placeholder(title, key) {
@@ -533,6 +562,15 @@ rawProducts.forEach((p, i) => {
     o.best = showBest && o.price === min;
   });
 
+  const historyBlocks = sorted
+    .filter((o) => o.ref && histStores.has(o.ref.split(':')[0]))
+    .map((o) => {
+      const points = histData.series[o.ref];
+      const st = priceHistory.stats(points);
+      return st ? { store: o.store, points, stats: st } : null;
+    })
+    .filter(Boolean);
+
   let slug = slugify(p.slug || title) || `product-${i + 1}`;
   for (let n = 2; usedSlugs.has(slug); n++) slug = `${slugify(p.slug || title) || 'product'}-${n}`;
   usedSlugs.add(slug);
@@ -574,6 +612,7 @@ rawProducts.forEach((p, i) => {
     cover: String(p.cover || '').trim() || (images.length ? '' : coverPlaceholder(title, `c${i + 1}`)),
     realPhoto: images.length > 0,
     offers: sorted,
+    history: historyBlocks,
     lowest: min,
     priceCount: priced.length,
     updated: dates.length ? dates[dates.length - 1] : '',
@@ -689,6 +728,97 @@ ${needsJs ? `<script src="${u('/app.js')}?v=${fileHash('src/app.js')}" defer></s
 `;
 }
 
+/* ---- price history box (chart + lowest / highest) ---- */
+
+function histVerdict(st) {
+  if (st.count < 2) return ui.histStarting;
+  if (st.highest.price === st.lowest.price) return ui.histFlat;
+  if (st.current <= st.lowest.price) return ui.histAtLow;
+  if (st.current >= st.highest.price) return ui.histAtHigh;
+  return fill2(ui.histAboveLow, { amount: money(st.current - st.lowest.price), date: fmtShort(st.lowest.at) });
+}
+
+// A step chart (the price stays the same until the next point). Plain SVG made at build time, no JavaScript.
+function historyChart(block) {
+  const pts = block.points.filter((q) => Number(q[1]) > 0);
+  const W = 480;
+  const H = 230;
+  const L = 60;
+  const R = 16;
+  const T = 18;
+  const B = 34;
+  const DAY = 86400000;
+  const t0 = Date.parse(pts[0][0]);
+  const span = Math.max(Math.max(Date.parse(pts[pts.length - 1][0]), Date.now()) - t0, DAY);
+  const prices = pts.map((q) => q[1]);
+  const lo = Math.min(...prices);
+  const hi = Math.max(...prices);
+  const pad = hi === lo ? Math.max(hi * 0.08, 1) : (hi - lo) * 0.2;
+  const yMin = Math.max(0, lo - pad);
+  const yMax = hi + pad;
+  const x = (t) => L + ((t - t0) / span) * (W - L - R);
+  const y = (v) => T + ((yMax - v) / (yMax - yMin)) * (H - T - B);
+  const f = (n) => Math.round(n * 10) / 10;
+
+  let d = `M${f(x(t0))} ${f(y(pts[0][1]))}`;
+  for (let i = 1; i < pts.length; i++) d += `H${f(x(Date.parse(pts[i][0])))}V${f(y(pts[i][1]))}`;
+  d += `H${f(x(t0 + span))}`;
+  const area = `${d}V${H - B}H${f(x(t0))}Z`;
+
+  const rows = hi === lo ? [hi] : [hi, lo];
+  const grid = rows
+    .map((v) => `<line class="hc-grid" x1="${L}" x2="${W - R}" y1="${f(y(v))}" y2="${f(y(v))}"/><text class="hc-txt" x="${L - 8}" y="${f(y(v)) + 5}" text-anchor="end">${esc(money(v))}</text>`)
+    .join('');
+  const first = fmtShort(t0);
+  const lastLabel = fmtShort(t0 + span);
+  const axis =
+    `<text class="hc-txt" x="${L}" y="${H - 10}" text-anchor="start">${esc(first)}</text>` +
+    (lastLabel !== first ? `<text class="hc-txt" x="${W - R}" y="${H - 10}" text-anchor="end">${esc(lastLabel)}</text>` : '');
+
+  const st = block.stats;
+  const dots = [];
+  if (hi !== lo) {
+    dots.push(`<circle class="hc-dot hc-low" cx="${f(x(Date.parse(st.lowest.at)))}" cy="${f(y(st.lowest.price))}" r="5"/>`);
+    dots.push(`<circle class="hc-dot hc-high" cx="${f(x(Date.parse(st.highest.at)))}" cy="${f(y(st.highest.price))}" r="5"/>`);
+  }
+  dots.push(`<circle class="hc-dot hc-now" cx="${f(x(t0 + span))}" cy="${f(y(st.current))}" r="5"/>`);
+
+  const label = `${block.store}: ${fmtShort(st.firstAt)} to ${lastLabel}, ${ui.histLow.toLowerCase()} ${money(st.lowest.price)}, ${ui.histHigh.toLowerCase()} ${money(st.highest.price)}, ${ui.histNow.toLowerCase()} ${money(st.current)}`;
+  return (
+    `<svg class="hist-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}" preserveAspectRatio="xMidYMid meet">` +
+    `${grid}<path class="hc-area" d="${area}"/><path class="hc-line" d="${d}"/>${dots.join('')}${axis}</svg>`
+  );
+}
+
+function historyBlockHtml(b, multi) {
+  const st = b.stats;
+  const tile = (cls, name, price, at) =>
+    `<div class="${cls}"><dt>${esc(name)}</dt><dd>${esc(money(price))}</dd>${at ? `<small>${esc(fmtShort(at))}</small>` : '<small>&nbsp;</small>'}</div>`;
+  const showDates = st.count >= 2 && st.highest.price !== st.lowest.price;
+  return (
+    `<div class="hist-block">` +
+    (multi ? `<h3 class="hist-store">${esc(b.store)}</h3>` : '') +
+    `<p class="hist-sub">${esc(fill2(ui.histSub, { store: b.store, date: fmtShort(st.firstAt) }))}</p>` +
+    `<dl class="hist-stats">` +
+    tile('hs-now', ui.histNow, st.current, '') +
+    tile('hs-low', ui.histLow, st.lowest.price, showDates ? st.lowest.at : '') +
+    tile('hs-high', ui.histHigh, st.highest.price, showDates ? st.highest.at : '') +
+    `</dl><p class="hist-verdict">${esc(histVerdict(st))}</p>` +
+    (st.count >= 2 ? `<figure class="hist-chart">${historyChart(b)}</figure>` : '') +
+    `</div>`
+  );
+}
+
+function historyHtml(p) {
+  if (!p.history.length) return '';
+  return (
+    `<section class="history" id="price-history" aria-labelledby="price-history-h">` +
+    `<h2 class="compare-h" id="price-history-h">${esc(ui.histTitle)}</h2>` +
+    p.history.map((b) => historyBlockHtml(b, p.history.length > 1)).join('') +
+    `<p class="fine">${esc(ui.histFine)}</p></section>`
+  );
+}
+
 /* ---- product card + "where to buy" popup ---- */
 
 function sheetHtml(p) {
@@ -710,12 +840,16 @@ function sheetHtml(p) {
   const reel = p.reel
     ? `<a class="btn btn-outline btn-block" href="${esc(p.reel)}" target="_blank" rel="noopener">${esc(ui.watchReel)} ${ARROW}</a>`
     : '';
+  const hb = p.history.find((b) => b.stats.count >= 2 && b.stats.highest.price > b.stats.lowest.price);
+  const histLine = hb
+    ? `<p class="sheet-hist">${esc(fill2(ui.histPopup, { low: money(hb.stats.lowest.price), high: money(hb.stats.highest.price) }))} <a href="${u(`${p.url}#price-history`)}">${esc(ui.histSee)} →</a></p>`
+    : '';
   return (
     `<dialog class="sheet" id="${p.id}" aria-labelledby="${p.id}-t"${hasLive(p) ? ' data-live' : ''}><div class="sheet-body">` +
     `<div class="sheet-head"><img class="sheet-thumb" src="${u(p.images[0])}" alt="" width="56" height="56">` +
     `<div class="sheet-ttl"><h3 id="${p.id}-t">${esc(p.title)}</h3><p>${esc(ui.chooseStore)}</p></div>` +
     `<button type="button" class="sheet-close" data-close aria-label="${esc(ui.close)}">×</button></div>` +
-    `<div class="sheet-scroll"><p class="sheet-live" data-live-note hidden></p>${save}<ul class="sheet-list">${rows}</ul>${reel}` +
+    `<div class="sheet-scroll"><p class="sheet-live" data-live-note hidden></p>${save}<ul class="sheet-list">${rows}</ul>${histLine}${reel}` +
     `<p class="sheet-fine"><span data-asof>${esc(asOf)}</span>${priceCfg.show && p.priceCount ? `${esc(ui.priceNote)} ` : ''}${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>` +
     `<a class="sheet-more" href="${u(p.url)}">${esc(ui.viewDetails)} →</a></div></div></dialog>`
   );
@@ -909,6 +1043,7 @@ function productBody(p) {
 ${crumbs}
 <div class="pdp">
 ${gallery}
+<div class="pdp-side">
 <div class="buy-box"${hasLive(p) ? ' data-live' : ''}>
 ${p.brand ? `<p class="brand-line">${esc(p.brand)}</p>` : ''}
 <h1>${esc(p.title)}</h1>
@@ -919,6 +1054,8 @@ ${bestLine}
 <p class="sheet-live" data-live-note hidden></p>
 <p class="fine"><span data-asof>${esc(asOf)}</span>${esc(ui.priceNote)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>
 ${reel}
+</div>
+${historyHtml(p)}
 </div>
 </div>
 ${text}
