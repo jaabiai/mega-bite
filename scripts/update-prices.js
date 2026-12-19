@@ -21,9 +21,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const prices = require('../lib/prices.js');
+const history = require('../lib/history.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'data/prices.json');
+const HIST = path.join(ROOT, 'data/price-history.json');
 const DRY = process.argv.includes('--dry-run');
 
 function readJSON(rel, fallback) {
@@ -43,6 +45,11 @@ if (!Array.isArray(products)) {
   console.error('\n✗ data/products.json must contain a JSON array [ ... ]\n');
   process.exit(1);
 }
+// Price history is kept for these stores only (data/price-history.json). Amazon is left out on purpose until
+// you have checked Amazon's rules on storing prices; add "Amazon" to "prices.historyStores" in data/site.json then.
+const histStores = new Set(((site.prices && site.prices.historyStores) || ['Flipkart']).map((s) => String(s).toLowerCase()));
+const hist = history.load(HIST);
+let histAdded = 0;
 const previous = readJSON('data/prices.json', { items: {} });
 const before = (previous && previous.items) || {};
 
@@ -96,6 +103,7 @@ for (const k of Object.keys(overrides)) if (overrides[k] === undefined) delete o
       if (hit) {
         items[`${store}:${id}`] = { price: hit.price, currency: hit.currency, inStock: hit.inStock, updated: now };
         for (const k of ['title', 'mrp', 'special']) if (hit[k] !== undefined) items[`${store}:${id}`][k] = hit[k];
+        if (histStores.has(store) && hit.inStock !== false && history.record(hist, `${store}:${id}`, hit.price, now)) histAdded++;
         if (hit.title) report.push(`   ${id}: ${hit.price === null ? 'no price' : `₹${hit.price}`}${hit.mrp ? ` (MRP ₹${hit.mrp})` : ''}${hit.special ? ` (special ₹${hit.special})` : ''} — ${hit.title}`);
         ok++;
       } else if (before[`${store}:${id}`]) {
@@ -135,6 +143,8 @@ for (const k of Object.keys(overrides)) if (overrides[k] === undefined) delete o
   const changed = Object.keys(items).filter((k) => !before[k] || before[k].price !== items[k].price || before[k].inStock !== items[k].inStock).length;
   console.log(`\n  ${Object.keys(items).length} price(s) in data/prices.json, ${changed} new or changed.`);
 
+  if (histStores.size) console.log(`  Price history: ${histAdded} new point(s) recorded${histAdded ? '' : ' (no price changed and the last point is less than a day old)'}.`);
+
   if (DRY) console.log('  --dry-run: nothing was saved.\n');
   else if (configured > 0) {
     const file = {
@@ -144,7 +154,11 @@ for (const k of Object.keys(overrides)) if (overrides[k] === undefined) delete o
     };
     fs.mkdirSync(path.dirname(OUT), { recursive: true });
     fs.writeFileSync(OUT, `${JSON.stringify(file, null, 2)}\n`);
-    console.log('  Saved data/prices.json.\n');
+    if (histAdded) {
+      history.trim(hist);
+      history.save(HIST, hist);
+    }
+    console.log(`  Saved data/prices.json${histAdded ? ' and data/price-history.json' : ''}.\n`);
   } else console.log('');
 
   // Red mark in GitHub Actions when a store we tried failed completely (the others are still saved).

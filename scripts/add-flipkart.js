@@ -23,6 +23,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const prices = require('../lib/prices.js');
+const history = require('../lib/history.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const MAX_PRODUCTS = 10;
@@ -436,6 +437,9 @@ const money = (n) => (n ? `₹${Number(n).toLocaleString('en-IN')}` : 'no price'
       for (const f of imageFiles) fs.writeFileSync(path.join(ROOT, 'public/images/products', f.file), f.buf);
       fs.writeFileSync(path.join(ROOT, 'data/products.json'), `${JSON.stringify([...added.map((a) => a.product), ...next], null, 2)}\n`);
       if (added.length) {
+        const hist = history.load(path.join(ROOT, 'data/price-history.json'));
+        for (const a of added) if (a.info.inStock !== false) history.record(hist, `flipkart:${a.info.pid}`, a.info.price, now);
+        history.save(path.join(ROOT, 'data/price-history.json'), hist);
         const file = {
           _note: 'Written automatically by scripts/update-prices.js and scripts/add-flipkart.js. Do not edit by hand.',
           updated: now,
@@ -443,7 +447,7 @@ const money = (n) => (n ? `₹${Number(n).toLocaleString('en-IN')}` : 'no price'
         };
         fs.writeFileSync(path.join(ROOT, 'data/prices.json'), `${JSON.stringify(file, null, 2)}\n`);
       }
-      console.log('  Saved data/products.json, data/prices.json and the photos.\n');
+      console.log('  Saved data/products.json, data/prices.json, data/price-history.json and the photos.\n');
     }
   }
 
