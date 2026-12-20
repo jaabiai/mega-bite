@@ -96,4 +96,4 @@ Voice & Language-ൽ മലയാളം തിരഞ്ഞെടുക്കാ�
 
 [▶ Android – Google Play](https://play.google.com/store/apps/details?id=in.equal.ai.assistant)  [iPhone – App Store](https://apps.apple.com/in/app/id6757906431)
 
-ഇതുപോലുള്ള ഉപകാരപ്രദമായ ടെക് വീഡിയോകൾക്ക് **V Create** YouTube ചാനൽ Subscribe ചെയ്യൂ.
+ഇതുപോലുള്ള ഉപകാരപ്രദമായ ടെക് വീഡിയോകൾക്ക് [**V Create**](https://youtube.com/@vcreate1) YouTube ചാനൽ Subscribe ചെയ്യൂ.

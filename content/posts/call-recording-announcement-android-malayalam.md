@@ -98,4 +98,4 @@ Phone ആപ്പിലെ **Recents**-ൽ ആ കോളിൽ ടാപ്പ�
 
 വീഡിയോ കാണാൻ: [https://youtu.be/YZk3_1Uw8B0](https://youtu.be/YZk3_1Uw8B0)
 
-ഇതുപോലുള്ള ഉപകാരപ്രദമായ വീഡിയോകൾക്ക് **V Create** YouTube ചാനൽ Subscribe ചെയ്യൂ.
+ഇതുപോലുള്ള ഉപകാരപ്രദമായ വീഡിയോകൾക്ക് [**V Create**](https://youtube.com/@vcreate1) YouTube ചാനൽ Subscribe ചെയ്യൂ.

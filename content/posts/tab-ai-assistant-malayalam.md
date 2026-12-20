@@ -107,6 +107,6 @@ Tab ഘട്ടം ഘട്ടമായാണ് ലൈനുകൾ തുറ�
 
 വീഡിയോ കാണാൻ: [https://youtu.be/cW2Mkd6eoO0](https://youtu.be/cW2Mkd6eoO0)
 
-ഇതുപോലുള്ള ഉപകാരപ്രദമായ വീഡിയോകൾക്ക് **V Create** YouTube ചാനൽ Subscribe ചെയ്യൂ.
+ഇതുപോലുള്ള ഉപകാരപ്രദമായ വീഡിയോകൾക്ക് [**V Create**](https://youtube.com/@vcreate1) YouTube ചാനൽ Subscribe ചെയ്യൂ.
 
 [**Create Your AI Assistant**](https://tab.bot/r/D40C6938929B3BF2)
