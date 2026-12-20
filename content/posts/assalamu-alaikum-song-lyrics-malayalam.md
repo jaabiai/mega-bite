@@ -252,3 +252,5 @@ Islamic Patriotic Nasheed Lyrics
 
 **ഈ ഗാനം ഏത് അവസരത്തിന് ചേരും?**  
 സ്വാതന്ത്ര്യദിനം, റിപ്പബ്ലിക് ദിനം, മദ്റസ-സ്കൂൾ ദേശഭക്തി പരിപാടികൾ എന്നിവയ്ക്ക്.
+
+🔔 കൂടുതൽ മലയാളം നശീദുകൾക്കായി [Miraya Studio](https://www.youtube.com/@Miraya-Studio) Subscribe ചെയ്യുക.

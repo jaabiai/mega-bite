@@ -8,6 +8,10 @@ source: https://raabso.blogspot.com/2026/08/salam-baith-arabic-style-version-mir
 ---
 [![](/images/blog/salam-baith-arabic-style-version-miraya-1.webp)](https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgqno1PLgcFHrohsCOFoOOHkf8OB-hYYyp_3cQd-mRSzdOc1C8-2f9gP17cemZBRaiHoAdBOWdKAFrVi4p4yEztkXjJ6hqNNnxUiAaEf1qUXDxQIBWTcbcru2ghm9IhcNNSCDTGIhiyFo_ymmlCvEQzqxmJIC_eInfgVJPOlnov3Johwf27Q8iGbyCMD0I3/s1672/ChatGPT%20Image%20Aug%2021,%202026,%2002_51_28%20PM.png)
 
+@[youtube](rxTHd6EyrG8)
+
+▶️ **Watch on YouTube:** [SALAM BAITH ﷺ | Arabic Style Version | Miraya Studio](https://www.youtube.com/watch?v=rxTHd6EyrG8)
+
 **സലാം ബൈത്ത്**
 
 اَلسَّلَامُ عَلَيْكَ زَيْنَ الْأَنْبِيَاءِ
@@ -173,3 +177,5 @@ Miraya Studio-യുടെ ഈ വേർഷൻ പരമ്പരാഗത വ�
 
 **ഈ വരികൾ പുതിയതാണോ?**  
 അല്ല, ഇവ പരമ്പരാഗത സലാം ബൈത്തിന്റെ വരികളാണ്; ഈണവും അവതരണവുമാണ് പുതിയത്.
+
+🔔 കൂടുതൽ മലയാളം നശീദുകൾക്കായി [Miraya Studio](https://www.youtube.com/@Miraya-Studio) Subscribe ചെയ്യുക.
