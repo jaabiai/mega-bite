@@ -156,8 +156,9 @@ const UI_DEFAULTS = {
   yourName: 'Your name',
   yourComment: 'Your comment',
   postComment: 'Post comment',
-  commentNote: 'Comments are read before they appear. Please be kind. Links are not allowed.',
+  commentNote: 'Please be kind. Links, phone numbers and e-mail addresses are not allowed. Comments that look like spam are checked before they appear.',
   commentThanks: 'Thank you! Your comment will appear once it is approved.',
+  commentLive: 'Thank you! Your comment is now on the page.',
   errName: 'Please write your name.',
   errText: 'Please write a comment (3 to 600 characters).',
   errLinks: 'Links are not allowed in comments.',
@@ -1012,7 +1013,7 @@ function shareSheetHtml(post, url) {
 function socialHtml(post, urlPath) {
   const url = absolute(urlPath) || u(urlPath);
   const text = {
-    copied: ui.linkCopied, liked: ui.liked, thanks: ui.commentThanks, name: ui.errName, text: ui.errText,
+    copied: ui.linkCopied, liked: ui.liked, thanks: ui.commentThanks, live: ui.commentLive, name: ui.errName, text: ui.errText,
     links: ui.errLinks, slow: ui.errSlow, fail: ui.errFail, none: ui.noComments, comments: ui.commentsTitle,
   };
   return (

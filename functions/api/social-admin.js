@@ -2,14 +2,14 @@
  * Moderation for blog comments (Cloudflare Pages only). Used by the page /moderate/.
  *
  *   GET  /api/social-admin                         -> { ok, pending: [...], recent: [...] }
- *   POST /api/social-admin { action:"approve", id }  -> the comment now shows under the post
- *   POST /api/social-admin { action:"delete", id }   -> removes a waiting or an approved comment
+ *   POST /api/social-admin { action:"approve", id }  -> a held comment now shows under the post
+ *   POST /api/social-admin { action:"delete", id }   -> removes a waiting or an already published comment
  *
  * Needs the KV binding SOCIAL (see social.js) and a Secret called ADMIN_TOKEN (at least 12 characters, a long
  * password you make up yourself; Cloudflare > Settings > Variables and Secrets > type "Secret").
  * Every request must carry that password. Wrong guesses are limited, and nothing is shown without it.
  */
-import { sha, hit, sameSite, MAX_KEPT } from './social.js';
+import { sha, hit, sameSite, publish } from './social.js';
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -73,12 +73,7 @@ async function postHandler({ request, env }) {
   if (body.action === 'approve') {
     const c = await kv.get(`cp:${id}`, 'json');
     if (!c) return json({ ok: false, error: 'not-found' }, 404);
-    const list = (await kv.get(`ca:${c.slug}`, 'json')) || [];
-    list.push({ id, n: c.n, t: c.t, d: c.d });
-    await kv.put(`ca:${c.slug}`, JSON.stringify(list.slice(-MAX_KEPT)));
-    const recent = (await kv.get('recent', 'json')) || [];
-    recent.unshift({ id, slug: c.slug, n: c.n, t: c.t, d: c.d });
-    await kv.put('recent', JSON.stringify(recent.slice(0, 60)));
+    await publish(kv, { id, ...c });
     await kv.delete(`cp:${id}`);
     return json({ ok: true });
   }
