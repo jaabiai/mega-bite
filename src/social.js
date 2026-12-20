@@ -30,6 +30,39 @@
     if (text) say.t = setTimeout(function () { for (var j = 0; j < msgs.length; j++) msgs[j].textContent = ''; }, 3500);
   }
 
+  /* ---------- count this visit (for "Trending" on the blog cover) ----------
+   * Once a day per post and visitor, and only after the page has been open for a few seconds. Nothing about the
+   * visitor is sent: only the post's name. If the counting service is not connected, nothing happens. */
+  (function () {
+    var viewsApi = root.dataset.views;
+    if (!viewsApi) return;
+    var KEY = 'vc-seen';
+    var today = new Date().toISOString().slice(0, 10);
+    var seen = {};
+    try { seen = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { seen = {}; }
+    if (seen[slug] === today) return;
+    function send() {
+      fetch(viewsApi, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: slug }), credentials: 'same-origin' })
+        .then(function (r) {
+          if (!r.ok) return;
+          seen[slug] = today;
+          var keep = {};
+          Object.keys(seen).forEach(function (k) { if (seen[k] === today) keep[k] = today; });
+          keep[slug] = today;
+          try { localStorage.setItem(KEY, JSON.stringify(keep)); } catch (e) { /* private mode: may count again tomorrow */ }
+        })
+        .catch(function () { /* not connected: fine */ });
+    }
+    setTimeout(function () {
+      if (!document.hidden) return send();
+      document.addEventListener('visibilitychange', function once() {
+        if (document.hidden) return;
+        document.removeEventListener('visibilitychange', once);
+        send();
+      });
+    }, 8000);
+  })();
+
   /* ---------- share popup + floating button ---------- */
   var sheet = document.getElementById('share-sheet');
   var canDialog = !!(sheet && typeof sheet.showModal === 'function');

@@ -30,6 +30,8 @@ Blog posts have Like and Comment buttons. When you press Like, the like is added
 
 If you write a comment, the name you type and your comment are saved so I can read it. A comment that looks normal is shown on the post right away; one that looks like spam waits until I have read it. I can delete any comment at any time. Please don't write personal details such as your phone number or address in a comment, because approved comments are public. Links are not allowed in comments. To have a comment removed, email {{email}}.
 
+To show which posts are popular ("Trending" on the blog cover), when you read a post for a few seconds the site counts one visit for that post, at most once a day per post. Only the post's name and a running total are stored; nothing that identifies you is saved. Your browser remembers on your own device which posts it has already counted today.
+
 The Share buttons (WhatsApp, Telegram, Facebook, X, Email and your phone's own share menu) simply open that service with the post's title and address. Nothing is sent to those services until you press a button, and this site loads none of their scripts.
 
 # Affiliate links

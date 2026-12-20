@@ -22,7 +22,7 @@
  *  - requests must come from this site itself (Origin check).
  */
 
-const SLUG_RE = /^[a-z0-9][a-z0-9_-]{0,150}$/i;
+export const SLUG_RE = /^[a-z0-9][a-z0-9_-]{0,150}$/i;
 const MAX_NAME = 40;
 const MAX_TEXT = 600;
 const MAX_KEPT = 200; // approved comments kept per post
@@ -57,7 +57,7 @@ export async function publish(kv, c) {
   await kv.put('recent', JSON.stringify(recent.slice(0, 60)));
 }
 
-const json = (data, status = 200) =>
+export const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
@@ -94,7 +94,7 @@ const clean = (v) =>
     .trim();
 
 const seenPosts = new Set();
-async function postExists(request, env, slug) {
+export async function postExists(request, env, slug) {
   if (!env.ASSETS || seenPosts.has(slug)) return true;
   const res = await env.ASSETS.fetch(new URL(`/blog/${slug}/`, request.url));
   if (res.ok) seenPosts.add(slug);

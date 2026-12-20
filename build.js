@@ -140,6 +140,7 @@ const UI_DEFAULTS = {
   articleCountOne: '1 article',
   articleCount: '{n} articles',
   newPost: 'New',
+  latest: 'Latest',
   moreToRead: 'More to read',
   share: 'Share',
   shareThis: 'Enjoyed this post? Share it',
@@ -193,7 +194,9 @@ const DEFAULT_SITE = {
   categories: [],
   affiliate: { amazonTag: '', flipkartId: '', disclosure: '' },
   prices: { show: true, hideFor: [], historyStores: ['Flipkart'], autoOnly: ['Amazon'], autoMaxAgeHours: 24, liveApi: '/api/prices', currency: '₹', maxAgeDays: 7, timezone: 'Asia/Kolkata' },
-  adsense: { publisherId: '', slots: {} },
+  // slots: one AdSense ad unit id per place ("article" is used wherever a more specific one is empty).
+  // placements: switch a place off with false. slideEvery / slideMax: an ad slide after every N slides, at most M times.
+  adsense: { publisherId: '', slots: {}, placements: {}, slideEvery: 2, slideMax: 1 },
   ui: UI_DEFAULTS,
 };
 
@@ -247,6 +250,70 @@ function inkFor(hex) {
 const adsId = String(site.adsense.publisherId || '').trim();
 const adsOn = /^ca-pub-\d{8,20}$/.test(adsId);
 if (adsId && !adsOn) warn('site.json: adsense.publisherId must look like "ca-pub-1234567890123456" — AdSense is OFF');
+
+// Where an ad may go. Every place is OFF until AdSense is connected AND the place has an ad unit id
+// (its own in adsense.slots, or the "article" one), and any place can be switched off in adsense.placements.
+const placementOn = (key) => (site.adsense.placements || {})[key] !== false;
+function adSlotId(...names) {
+  for (const n of names) {
+    const v = String((site.adsense.slots || {})[n] || '').trim();
+    if (/^\d{6,}$/.test(v)) return v;
+  }
+  return '';
+}
+
+// An ad that is one slide of the cover slideshow (src/app.js shows it for a little longer, hides the dots while it is
+// on screen, and asks AdSense for the ad only when the slide is first shown). No fades or movement on the ad itself.
+function adSlideHtml(placement) {
+  if (!placementOn(placement)) return '';
+  const slot = adSlotId('slide', 'article');
+  if (adsOn && slot) {
+    return (
+      `<div class="slide slide--ad" data-ad-slide aria-hidden="true"><div class="slide-ad"><aside class="ad ad--slide" aria-label="${esc(ui.advertisement)}">` +
+      `<span class="ad-label">${esc(ui.advertisement)}</span>` +
+      `<ins class="adsbygoogle" style="display:block" data-ad-client="${adsId}" data-ad-slot="${slot}" data-ad-format="horizontal" data-full-width-responsive="false"></ins>` +
+      `</aside></div></div>`
+    );
+  }
+  if (SHOW_AD_SLOTS) {
+    return `<div class="slide slide--ad" data-ad-slide aria-hidden="true"><div class="slide-ad"><aside class="ad ad--slide" aria-hidden="true"><span class="ad-label">${esc(ui.advertisement)}</span><div class="ad-preview">AdSense slot: slide</div></aside></div></div>`;
+  }
+  return '';
+}
+
+// Slides in, ad slide after every "slideEvery" of them (at most "slideMax" ad slides, never as the very last slide).
+function withAdSlides(slides, adHtml) {
+  if (!adHtml) return slides;
+  const every = Math.max(1, Math.floor(Number(site.adsense.slideEvery) || 2));
+  const max = Math.max(0, Math.floor(Number(site.adsense.slideMax ?? 1)));
+  const out = [];
+  let used = 0;
+  slides.forEach((html, i) => {
+    out.push(html);
+    if ((i + 1) % every === 0 && i < slides.length - 1 && used < max) {
+      out.push(adHtml);
+      used++;
+    }
+  });
+  return out;
+}
+
+// A wide ad between product cards (home page). src/app.js hides it while the list is searched, filtered or sorted.
+function adFeedHtml() {
+  if (!placementOn('shopFeed')) return '';
+  const slot = adSlotId('feed', 'article');
+  if (adsOn && slot) {
+    return (
+      `<aside class="ad ad--feed" data-feed-ad aria-label="${esc(ui.advertisement)}"><span class="ad-label">${esc(ui.advertisement)}</span>` +
+      `<ins class="adsbygoogle" style="display:block" data-ad-client="${adsId}" data-ad-slot="${slot}" data-ad-format="auto" data-full-width-responsive="true"></ins>` +
+      `<script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></aside>`
+    );
+  }
+  if (SHOW_AD_SLOTS) {
+    return `<aside class="ad ad--feed" data-feed-ad aria-hidden="true"><span class="ad-label">${esc(ui.advertisement)}</span><div class="ad-preview">AdSense slot: feed</div></aside>`;
+  }
+  return '';
+}
 
 function adUnit(name) {
   const slot = String((site.adsense.slots || {})[name] || '').trim();
@@ -1017,7 +1084,7 @@ function socialHtml(post, urlPath) {
     links: ui.errLinks, slow: ui.errSlow, fail: ui.errFail, none: ui.noComments, comments: ui.commentsTitle,
   };
   return (
-    `<section class="social" id="share" data-social data-slug="${esc(post.slug)}" data-api="${esc(u('/api/social'))}" ` +
+    `<section class="social" id="share" data-social data-slug="${esc(post.slug)}" data-api="${esc(u('/api/social'))}" data-views="${esc(u('/api/views'))}" ` +
     `data-title="${esc(post.title)}" data-url="${esc(url)}" data-ui="${esc(JSON.stringify(text))}">` +
     `<h2>${esc(ui.shareThis)}</h2>` +
     `<div class="social-actions">` +
@@ -1327,7 +1394,7 @@ function coverHtml() {
   const items = picks.map((c) => c.p);
   const tagOf = ({ p, why }) =>
     why === 'trending' ? ui.trending : why === 'drop' ? `${ui.priceDrop} −${p.drop}%` : why === 'new' ? ui.newArrival : ui.featured;
-  const slides = picks
+  const slideList = picks
     .map((pick, i) => {
       const p = pick.p;
       const wide = Boolean(p.cover);
@@ -1339,8 +1406,8 @@ function coverHtml() {
         `<span class="slide-fg">${img}</span>` +
         `<span class="slide-tag${pick.why === 'trending' || pick.why === 'drop' ? ' is-trending' : ''}">${lt(esc(tagOf(pick)))}</span></a>`
       );
-    })
-    .join('');
+    });
+  const slides = withAdSlides(slideList, adSlideHtml('shopSlides')).join('');
   const dots =
     items.length > 1
       ? `<div class="slide-dots js-only" role="group" aria-label="${esc(ui.newItems)}">${items
@@ -1359,8 +1426,13 @@ function coverHtml() {
 }
 
 function homeBody() {
-  // The home page is products only: no ads here (ads go to the articles and product pages).
+  // Ads on the home page: an ad slide in the slideshow and wide ad blocks between products. All of them stay off until AdSense is set up.
   const cards = shopProducts.map((p, i) => card(p, i));
+  // wide ads between the products: after the 6th, 18th and 36th (only when 2+ products still follow, so one never ends the list)
+  const feedAd = adFeedHtml();
+  if (feedAd) {
+    for (const at of [36, 18, 6]) if (cards.length >= at + 2) cards.splice(at, 0, feedAd);
+  }
 
   const socials = [
     ['YouTube', site.social.youtube],
@@ -1574,30 +1646,48 @@ function postTile(post, i) {
   );
 }
 
-// Slideshow posts: the ones named in data/site.json (blog.featured) first, then the newest ones, only posts with a picture.
+// Blog slideshow, chosen automatically at every build:
+//   - half of the slides are the LATEST posts (newest first; a new post appears here by itself);
+//   - the other half are TRENDING posts. What is trending is only known in the visitor's browser (it comes from the
+//     view counts, functions/api/views.js), so the page is built with a stand-in for each of them (a post from
+//     blog.featured, or else the next newest) and src/app.js swaps in the real trending posts as soon as there are any.
+// Slides go: latest, trending, latest, trending ... and an ad slide after the first two (only once AdSense is set up).
 function pickBlogSlides() {
   const n = Math.max(0, Math.min(10, Math.floor(Number(site.blog.slides) || 0)));
+  const withPic = posts.filter((x) => x.image);
+  const nTrend = Math.floor(n / 2);
+  const latest = withPic.slice(0, n - nTrend).map((post) => ({ post, kind: 'latest', tag: ui.latest }));
+  const used = new Set(latest.map((k) => k.post));
+  const stand = [];
+  const take = (post, tag) => post && post.image && stand.length < nTrend && !used.has(post) && !stand.some((k) => k.post === post) && stand.push({ post, kind: 'trend', tag });
+  for (const slug of site.blog.featured || []) take(posts.find((x) => x.slug === slug), ui.featured);
+  for (const post of withPic) take(post, ui.latest);
   const picks = [];
-  const add = (post, why) => post && post.image && picks.length < n && !picks.some((k) => k.post === post) && picks.push({ post, why });
-  for (const slug of site.blog.featured || []) add(posts.find((x) => x.slug === slug), 'featured');
-  for (const post of posts) add(post, 'new');
+  for (let i = 0; i < Math.max(latest.length, stand.length); i++) {
+    if (latest[i]) picks.push(latest[i]);
+    if (stand[i]) picks.push(stand[i]);
+  }
   return picks;
+}
+
+// the list the browser uses to turn "trending slugs" into slides: /blog-index.json
+function blogIndexJson() {
+  return JSON.stringify(posts.filter((x) => x.image).map((x) => ({ s: x.slug, t: x.title, i: imgSrc(x.image) })));
 }
 
 // Cover of the blog pages: same look as the shop home (slideshow + round logo in the middle).
 function blogCoverHtml() {
   const picks = pickBlogSlides();
-  const slides = picks
-    .map(({ post, why }, i) => {
-      const src = esc(imgSrc(post.image));
-      const img = `<img src="${src}" alt="" width="1200" height="675" decoding="async"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
-      return (
-        `<a class="slide${i === 0 ? ' is-active' : ''}" href="${u(`/blog/${post.slug}/`)}" aria-label="${esc(post.title)}"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
-        `<span class="slide-bg" aria-hidden="true">${img}</span><span class="slide-fg">${img}</span>` +
-        `<span class="slide-tag${why === 'featured' ? ' is-trending' : ''}">${lt(esc(why === 'featured' ? ui.featured : ui.newPost))}</span></a>`
-      );
-    })
-    .join('');
+  const slideList = picks.map(({ post, kind, tag }, i) => {
+    const src = esc(imgSrc(post.image));
+    const img = `<img src="${src}" alt="" width="1200" height="675" decoding="async"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
+    return (
+      `<a class="slide${i === 0 ? ' is-active' : ''}" href="${u(`/blog/${post.slug}/`)}" data-slug="${esc(post.slug)}" data-kind="${kind}"${kind === 'trend' ? ' data-swap' : ''} aria-label="${esc(post.title)}"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
+      `<span class="slide-bg" aria-hidden="true">${img}</span><span class="slide-fg">${img}</span>` +
+      `<span class="slide-tag${kind === 'trend' && tag === ui.featured ? ' is-trending' : ''}">${lt(esc(tag))}</span></a>`
+    );
+  });
+  const slides = withAdSlides(slideList, adSlideHtml('blogSlides')).join('');
   const dots =
     picks.length > 1
       ? `<div class="slide-dots js-only" role="group" aria-label="${esc(ui.blogSlides)}">${picks
@@ -1607,9 +1697,10 @@ function blogCoverHtml() {
   const photo = site.logo
     ? `<div class="photo"><img src="${u(site.logo)}" alt="${esc(blogName)}" width="104" height="104"></div>`
     : `<div class="photo"><span class="photo-mark" aria-hidden="true">${esc([...blogName][0].toUpperCase())}</span></div>`;
+  const trend = ` data-trend-api="${esc(u('/api/views'))}" data-trend-index="${esc(u('/blog-index.json'))}" data-trend-label="${esc(ui.trending)}" data-trend-base="${esc(u('/blog/'))}"`;
   return (
     `<header class="cover cover--blog"><div class="cover-img banner">` +
-    (picks.length ? `<div class="slides" id="slides" role="region" aria-roledescription="carousel" aria-label="${esc(ui.blogSlides)}">${slides}</div>${dots}` : '') +
+    (picks.length ? `<div class="slides" id="slides" role="region" aria-roledescription="carousel" aria-label="${esc(ui.blogSlides)}"${trend}>${slides}</div>${dots}` : '') +
     `</div>${photo}</header>`
   );
 }
@@ -1822,6 +1913,7 @@ function build() {
       '\n</urlset>\n',
   );
   write('catalog.json', catalogJson());
+  if (posts.length) write('blog-index.json', blogIndexJson());
   write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /moderate/\nDisallow: /api/\n\nSitemap: ${base}/sitemap.xml\n`);
   if (LIVE) write('prices-ids.json', `${JSON.stringify({ amazonTag: String(site.affiliate.amazonTag || '').trim(), ids: liveIds })}\n`);
   if (adsOn) write('ads.txt', `google.com, ${adsId.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`);
