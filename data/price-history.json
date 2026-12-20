@@ -1,8 +1,26 @@
 {
   "_note": "Written automatically by scripts/update-prices.js and scripts/add-flipkart.js. Do not edit by hand.",
   "series": {
+    "flipkart:ACCFP3MASZH2JJQZ": [
+      ["2026-12-20T06:33Z",2390]
+    ],
+    "flipkart:ACCGH7CPPYMDVPFW": [
+      ["2026-12-20T06:33Z",2569]
+    ],
     "flipkart:ACCGH9J64TBHMR34": [
       ["2026-12-20T04:45Z",2359]
+    ],
+    "flipkart:ACCGH9J6FJEFC8RC": [
+      ["2026-12-20T06:33Z",2853]
+    ],
+    "flipkart:ACCGH9NJYZZXYQTA": [
+      ["2026-12-20T06:33Z",2085]
+    ],
+    "flipkart:ACCGHFPNVK2EWUCE": [
+      ["2026-12-20T06:33Z",1861]
+    ],
+    "flipkart:ACCGJJFGA8HXBABM": [
+      ["2026-12-20T04:57Z",2832]
     ],
     "flipkart:ACCH6ZHHDNC5YRXU": [
       ["2026-12-20T04:13Z",4293]

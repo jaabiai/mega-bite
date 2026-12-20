@@ -13,8 +13,12 @@
  *       [--category "Kitchen"] [--name "Short name"] [--amazon <link>] [--meesho <link>] [--meesho-price 499] \
  *       [--remove-samples] [--dry-run]
  *
+ * To FIND products by name instead (nothing is saved, it only prints the best 10 matches with their product ids):
+ *   node scripts/add-flipkart.js --search "k&f concept 67mm nd filter"
+ * (several searches can be given at once, separated by "|")
+ *
  * The same options can come from environment variables (used by the GitHub Action):
- *   LINKS, CATEGORY, NAME, AMAZON_LINK, MEESHO_LINK, MEESHO_PRICE, REMOVE_SAMPLES (true/false)
+ *   LINKS, SEARCH, CATEGORY, NAME, AMAZON_LINK, MEESHO_LINK, MEESHO_PRICE, REMOVE_SAMPLES (true/false)
  *
  * The product text (summary / description / highlights) is NOT copied from Flipkart: write it in your own words.
  * Credentials come from environment variables only and are never written to a file or log line.
@@ -32,7 +36,7 @@ const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Geck
 /* ------------------------------------------------------------------ input */
 
 const argv = process.argv.slice(2);
-const VALUE_FLAGS = new Set(['category', 'name', 'amazon', 'meesho', 'meesho-price']);
+const VALUE_FLAGS = new Set(['category', 'name', 'amazon', 'meesho', 'meesho-price', 'search']);
 const flags = new Set();
 const values = {};
 const positional = [];
@@ -47,6 +51,7 @@ const option = (name) => values[name] || '';
 const env = (n) => String(process.env[n] || '').trim();
 
 const input = {
+  search: option('search') || env('SEARCH'),
   links: [env('LINKS'), ...positional].filter(Boolean).join(' '),
   category: option('category') || env('CATEGORY'),
   name: option('name') || env('NAME'),
@@ -283,6 +288,51 @@ async function downloadImage(urls, baseName) {
 
 const money = (n) => (n ? `₹${Number(n).toLocaleString('en-IN')}` : 'no price');
 
+/* ------------------------------------------------------------------------ search */
+
+// Prints the best matches of a Flipkart keyword search, to pick product ids from. Saves nothing.
+async function runSearch(query, creds, apiOptions) {
+  const base = (apiOptions.flipkartApiUrl || 'https://affiliate-api.flipkart.net/affiliate/1.0/product.json').replace(/product\.json$/, 'search.json');
+  const res = await fetch(`${base}?query=${encodeURIComponent(query)}&resultCount=10`, {
+    headers: { 'Fk-Affiliate-Id': creds.id, 'Fk-Affiliate-Token': creds.token, Accept: 'application/json', 'User-Agent': UA },
+    signal: AbortSignal.timeout(30000),
+  });
+  const text = await res.text();
+  if (!res.ok) fail(`The Flipkart search failed: HTTP ${res.status} ${text.slice(0, 200)}`);
+  let json;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    fail(`The Flipkart search did not return JSON: ${text.slice(0, 200)}`);
+  }
+  const amount = (v) => (v && typeof v === 'object' ? Number(v.amount) : Number(v)) || 0;
+  const found = [];
+  const walk = (o) => {
+    if (!o || typeof o !== 'object') return;
+    if (Array.isArray(o)) return o.forEach(walk);
+    const idn = o.productIdentifier && o.productIdentifier.productId;
+    const attrs = o.productAttributes || o;
+    const pid = idn || o.productId;
+    if (typeof pid === 'string' && attrs && attrs.title) {
+      const sell = amount(attrs.flipkartSpecialPrice || attrs.specialPrice) || amount(attrs.flipkartSellingPrice || attrs.sellingPrice);
+      found.push({ pid, title: String(attrs.title), brand: attrs.productBrand || '', price: sell, mrp: amount(attrs.maximumRetailPrice), inStock: attrs.inStock });
+      return;
+    }
+    Object.values(o).forEach(walk);
+  };
+  walk(json);
+  console.log(`\nFlipkart search: "${query}"`);
+  if (!found.length) {
+    console.log(`  No products were recognised in the answer. Raw answer (first 2500 characters):\n${text.slice(0, 2500)}\n`);
+    return;
+  }
+  found.forEach((f, i) =>
+    console.log(`  ${i + 1}. ${f.pid} | ${money(f.price)}${f.mrp ? ` (MRP ${money(f.mrp)})` : ''} | ${f.inStock === false ? 'OUT OF STOCK | ' : ''}${f.brand ? `${f.brand} | ` : ''}${f.title.slice(0, 150)}`),
+  );
+  console.log('');
+  writeSummary([`### Flipkart search: ${query}`, '', ...found.map((f) => `- \`${f.pid}\` ${money(f.price)} — ${f.title.slice(0, 120)}`)]);
+}
+
 /* ------------------------------------------------------------------------ run */
 
 (async () => {
@@ -295,6 +345,12 @@ const money = (n) => (n ? `₹${Number(n).toLocaleString('en-IN')}` : 'no price'
   const creds = { id: env('FLIPKART_AFFILIATE_ID'), token: env('FLIPKART_AFFILIATE_TOKEN') };
   if (!creds.id || !creds.token) fail('The secrets FLIPKART_AFFILIATE_ID and FLIPKART_AFFILIATE_TOKEN are missing (GitHub: Settings > Secrets and variables > Actions).');
   const apiOptions = env('FLIPKART_API_URL') ? { flipkartApiUrl: env('FLIPKART_API_URL') } : {};
+
+  if (input.search) {
+    // Several searches can be given in one go, separated by "|".
+    for (const q of input.search.split('|').map((x) => x.trim()).filter(Boolean)) await runSearch(q, creds, apiOptions);
+    return;
+  }
 
   if (!input.links) fail('No Flipkart link was given. Paste at least one Flipkart product link (or product id) into the "links" box.');
   const read = await readFlipkartInput(input.links);
