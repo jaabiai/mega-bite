@@ -187,6 +187,262 @@
     play();
   }
 
+  // ----- wishlist, cart and recently viewed -----
+  // The lists live in this browser only (localStorage); nothing is sent anywhere. /catalog.json says what each
+  // saved product is (name, photo, prices, store links), so any shop page can show them.
+  (() => {
+    if (!document.body.dataset.catalog) return;
+    let T = {};
+    try { T = JSON.parse(document.body.dataset.listUi || '{}'); } catch { /* keep defaults */ }
+    const KEY = 'vcshopy:lists:v1';
+    const SLUG = /^[a-z0-9][a-z0-9-]{0,119}$/;
+    const MAX_RECENT = 12;
+    const HEART = '<svg class="i-heart" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+    const current = document.body.dataset.slug || '';
+
+    const read = () => {
+      const empty = { wish: [], cart: {}, recent: [] };
+      try {
+        const j = JSON.parse(localStorage.getItem(KEY) || '{}');
+        const list = (a) => [...new Set((Array.isArray(a) ? a : []).filter((x) => typeof x === 'string' && SLUG.test(x)))];
+        const cart = {};
+        if (j.cart && typeof j.cart === 'object') {
+          for (const [k, v] of Object.entries(j.cart)) if (SLUG.test(k)) cart[k] = Math.min(99, Math.max(1, Math.floor(Number(v)) || 1));
+        }
+        return { wish: list(j.wish), cart, recent: list(j.recent).slice(0, MAX_RECENT) };
+      } catch { return empty; }
+    };
+    let state = read();
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode: the list lasts until the page closes */ } };
+
+    let catalog = null; // slug -> product, once /catalog.json has loaded
+    let failed = false;
+    const catalogUrl = new URL(document.body.dataset.catalog, location.href);
+    const here = (path) => new URL(String(path).replace(/^\//, ''), catalogUrl).href;
+    const known = (slug) => !catalog || catalog.has(slug);
+
+    const money = (n) => `${T.cur || '₹'}${Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+    const el = (tag, cls, text) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    };
+    const btn = (cls, text, attrs = {}) => {
+      const b = el('button', cls, text);
+      b.type = 'button';
+      Object.entries(attrs).forEach(([k, v]) => b.setAttribute(k, v));
+      return b;
+    };
+    const photo = (p, cls) => {
+      const a = el('a', cls);
+      a.href = here(p.u);
+      const img = el('img');
+      img.src = here(p.i);
+      img.alt = '';
+      img.loading = 'lazy';
+      img.width = 120;
+      img.height = 120;
+      a.append(img);
+      return a;
+    };
+
+    // --- changing the lists
+    const toggleWish = (slug) => {
+      state.wish = state.wish.includes(slug) ? state.wish.filter((x) => x !== slug) : [slug, ...state.wish];
+      save();
+      render();
+    };
+    const addCart = (slug) => { if (!state.cart[slug]) state.cart[slug] = 1; save(); render(); };
+    const setQty = (slug, n) => {
+      if (!state.cart[slug]) return;
+      state.cart[slug] = Math.min(99, Math.max(1, n));
+      save();
+      render();
+    };
+    const removeCart = (slug) => { delete state.cart[slug]; save(); render(); };
+    const viewed = (slug) => {
+      if (!SLUG.test(slug)) return;
+      state.recent = [slug, ...state.recent.filter((x) => x !== slug)].slice(0, MAX_RECENT);
+      save();
+      renderStrips();
+    };
+    const openPanel = (kind) => {
+      $$('dialog[open]').forEach((d) => d.close());
+      const d = document.getElementById(`panel-${kind}`);
+      if (d) (d.showModal ? d.showModal() : d.setAttribute('open', ''));
+    };
+
+    // --- showing them
+    function syncButtons() {
+      $$('[data-fav]').forEach((b) => {
+        const on = state.wish.includes(b.dataset.fav);
+        b.setAttribute('aria-pressed', String(on));
+        const text = $('[data-fav-text]', b);
+        if (text) text.textContent = on ? T.savedWish : T.addWish;
+        else {
+          b.setAttribute('aria-label', on ? T.removeWish : T.addWish);
+          b.title = on ? T.removeWish : T.addWish;
+        }
+      });
+      $$('[data-cart]').forEach((b) => {
+        const n = state.cart[b.dataset.cart] || 0;
+        b.classList.toggle('is-on', n > 0);
+        const text = $('[data-cart-text]', b);
+        if (text) text.textContent = n ? `${T.inCart} · ${n}` : T.addCart;
+      });
+      const wishN = state.wish.filter(known).length;
+      const cartN = Object.entries(state.cart).filter(([s]) => known(s)).reduce((sum, [, q]) => sum + q, 0);
+      $$('[data-count="wish"]').forEach((e) => { e.textContent = String(wishN); e.hidden = !wishN; });
+      $$('[data-count="cart"]').forEach((e) => { e.textContent = String(cartN); e.hidden = !cartN; });
+    }
+
+    const message = (box, text) => { box.replaceChildren(el('p', 'panel-empty', text)); };
+
+    function renderWishPanel(box) {
+      if (!catalog) return message(box, failed ? T.fail : '');
+      const items = state.wish.map((s) => catalog.get(s)).filter(Boolean);
+      if (!items.length) return message(box, T.wishEmpty);
+      const ul = el('ul', 'list');
+      items.forEach((p) => {
+        const li = el('li', 'list-row');
+        const main = el('div', 'l-main');
+        const title = el('a', 'l-title', p.t);
+        title.href = here(p.u);
+        main.append(title);
+        if (p.p !== null) main.append(el('p', 'l-price', (T.from || '{price}').replace('{price}', money(p.p))));
+        const actions = el('div', 'l-actions');
+        const add = btn('btn btn-solid btn-sm', '', { 'data-cart': p.s });
+        const addText = el('span', '', T.addCart);
+        addText.setAttribute('data-cart-text', '');
+        add.append(addText);
+        actions.append(add, btn('btn btn-outline btn-sm', T.remove, { 'data-unwish': p.s }));
+        main.append(actions);
+        li.append(photo(p, 'l-media'), main);
+        ul.append(li);
+      });
+      box.replaceChildren(ul);
+    }
+
+    function renderCartPanel(box) {
+      if (!catalog) return message(box, failed ? T.fail : '');
+      const items = Object.entries(state.cart).map(([s, qty]) => ({ p: catalog.get(s), qty })).filter((x) => x.p);
+      if (!items.length) return message(box, T.cartEmpty);
+      const ul = el('ul', 'list');
+      let total = 0;
+      let unpriced = 0;
+      items.forEach(({ p, qty }) => {
+        if (p.p !== null) total += p.p * qty;
+        else unpriced += 1;
+        const li = el('li', 'list-row');
+        const main = el('div', 'l-main');
+        const title = el('a', 'l-title', p.t);
+        title.href = here(p.u);
+        main.append(title);
+        if (p.p !== null) main.append(el('p', 'l-price', `${money(p.p)} × ${qty} = ${money(p.p * qty)}`));
+        const qtyBox = el('div', 'qty');
+        qtyBox.setAttribute('role', 'group');
+        qtyBox.setAttribute('aria-label', T.qty);
+        const minus = btn('', '−', { 'data-qty': '-1', 'data-for': p.s, 'aria-label': '−' });
+        minus.disabled = qty <= 1;
+        qtyBox.append(minus, el('span', '', String(qty)), btn('', '+', { 'data-qty': '1', 'data-for': p.s, 'aria-label': '+' }));
+        const actions = el('div', 'l-actions');
+        actions.append(qtyBox, btn('btn btn-outline btn-sm', T.remove, { 'data-uncart': p.s }));
+        main.append(actions);
+        // the stores, cheapest first: each product is bought on the store's own site
+        const stores = p.o.slice().sort((a, b) => (a.p === null) - (b.p === null) || (a.p || 0) - (b.p || 0));
+        const buy = el('div', 'l-actions l-buy');
+        stores.forEach((o, i) => {
+          const a = el('a', `btn btn-sm ${i === 0 ? 'btn-solid' : 'btn-outline'}`, (T.buyOn || 'Buy on {store}').replace('{store}', o.n));
+          a.href = o.l;
+          a.target = '_blank';
+          a.rel = 'sponsored nofollow noopener';
+          buy.append(a);
+        });
+        main.append(buy);
+        li.append(photo(p, 'l-media'), main);
+        ul.append(li);
+      });
+      const sum = el('div', 'cart-sum');
+      if (total > 0) {
+        const line = el('p', 'cart-total');
+        line.append(document.createTextNode(`${T.estTotal}: `), el('strong', '', money(total)));
+        sum.append(line, el('p', 'cart-note', T.estNote));
+      }
+      if (unpriced) sum.append(el('p', 'cart-note', (T.unpriced || '').replace('{n}', String(unpriced))));
+      sum.append(el('p', 'cart-note', T.cartNote), btn('cart-clear', T.clearAll, { 'data-clear': 'cart' }));
+      box.replaceChildren(ul, sum);
+    }
+
+    function renderStrips() {
+      if (!catalog) return;
+      [['wish', state.wish], ['recent', state.recent]].forEach(([kind, slugs]) => {
+        const sec = $(`[data-strip="${kind}"]`);
+        if (!sec) return;
+        const row = $('.strip-row', sec);
+        const items = slugs.filter((s) => s !== current).map((s) => catalog.get(s)).filter(Boolean);
+        row.replaceChildren();
+        sec.hidden = !items.length;
+        items.forEach((p) => {
+          const wrap = el('div', 'mini-wrap');
+          const a = photo(p, 'mini');
+          const box = el('span', 'mini-media');
+          box.append(a.firstChild);
+          a.replaceChildren(box, el('span', 'mini-title', p.t));
+          wrap.append(a);
+          if (kind === 'wish') {
+            const heart = btn('fav', '', { 'data-fav': p.s, 'aria-pressed': 'true' });
+            heart.innerHTML = HEART; // a fixed icon, no data from outside
+            wrap.append(heart);
+          }
+          row.append(wrap);
+        });
+      });
+      syncButtons();
+    }
+
+    function render() {
+      syncButtons();
+      const wish = $('[data-panel="wish"]');
+      const cart = $('[data-panel="cart"]');
+      if (wish) renderWishPanel(wish);
+      if (cart) renderCartPanel(cart);
+      renderStrips();
+    }
+
+    document.addEventListener('click', (event) => {
+      const t = event.target.closest('[data-fav],[data-cart],[data-unwish],[data-uncart],[data-qty],[data-clear],[data-open][data-slug]');
+      if (!t) return;
+      const plain = !(event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+      if (t.dataset.open && t.dataset.slug) { if (plain) viewed(t.dataset.slug); return; }
+      if (t.dataset.fav) { event.preventDefault(); toggleWish(t.dataset.fav); return; }
+      if (t.dataset.cart) {
+        event.preventDefault();
+        if (state.cart[t.dataset.cart]) openPanel('cart');
+        else addCart(t.dataset.cart);
+        return;
+      }
+      if (t.dataset.unwish) { state.wish = state.wish.filter((x) => x !== t.dataset.unwish); save(); render(); return; }
+      if (t.dataset.uncart) { removeCart(t.dataset.uncart); return; }
+      if (t.dataset.qty) { setQty(t.dataset.for, (state.cart[t.dataset.for] || 1) + Number(t.dataset.qty)); return; }
+      if (t.dataset.clear === 'cart') { state.cart = {}; save(); render(); return; }
+      if (t.dataset.clear === 'recent') { state.recent = []; save(); render(); }
+    });
+
+    window.addEventListener('storage', (event) => {
+      if (event.key !== KEY) return;
+      state = read();
+      render();
+    });
+
+    syncButtons();
+    if (current) viewed(current);
+    fetch(catalogUrl, { credentials: 'omit' })
+      .then((res) => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); })
+      .then((list) => { catalog = new Map(list.map((p) => [p.s, p])); render(); })
+      .catch(() => { failed = true; render(); });
+  })();
+
   // ----- home page: search, filters, sort -----
   const grid = $('#grid');
   if (!grid) return;

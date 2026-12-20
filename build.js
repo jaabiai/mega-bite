@@ -40,6 +40,27 @@ const UI_DEFAULTS = {
   trending: 'Trending',
   priceDrop: 'Price drop',
   featured: 'Featured',
+  wishlist: 'Wishlist',
+  addWish: 'Save to wishlist',
+  savedWish: 'Saved',
+  removeWish: 'Remove from wishlist',
+  addCart: 'Add to cart',
+  inCart: 'In cart',
+  cart: 'Cart',
+  yourWishlist: 'Your wishlist',
+  recentlyViewed: 'Recently viewed',
+  wishEmpty: 'Nothing saved yet. Tap the heart on a product to keep it here.',
+  cartEmpty: 'Your cart is empty. Tap "Add to cart" on a product to put it here.',
+  cartNote: 'This is your shopping list. You buy each product on the store\'s own website, with the Buy buttons on each item.',
+  estTotal: 'Estimated total',
+  estNote: 'Lowest price shown for each product, times the quantity. Check the final price on the store.',
+  unpriced: 'Not counted, no price yet: {n}.',
+  remove: 'Remove',
+  clearAll: 'Clear all',
+  fromPrice: 'From {price}',
+  viewProduct: 'View',
+  quantity: 'Quantity',
+  loadFail: 'Could not load your list. Please reload the page.',
   slideN: 'Show item {n}',
   newItems: 'New arrivals',
   all: 'All',
@@ -757,6 +778,10 @@ const ARROW =
   '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>';
 const SEARCH_ICON =
   '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+const HEART_ICON =
+  '<svg class="i-heart" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+const CART_ICON =
+  '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
 const CHEVRON =
   '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
 
@@ -811,7 +836,7 @@ function footerHtml() {
   );
 }
 
-function shell({ title, description, urlPath, body, type, noindex, image, jsonLd, bodyClass = '' }) {
+function shell({ title, description, urlPath, body, type, noindex, image, jsonLd, bodyClass = '', slug = '' }) {
   const needsJs = bodyClass === 'is-home' || bodyClass === 'is-product';
   const wide = bodyClass !== 'is-home'; // home keeps the narrow app-style column; every other page is a bit wider
   return `<!DOCTYPE html>
@@ -819,7 +844,7 @@ function shell({ title, description, urlPath, body, type, noindex, image, jsonLd
 <head>
 ${head({ title, description, urlPath, type, noindex, image, jsonLd })}
 </head>
-<body class="${bodyClass}"${needsJs && LIVE ? ` data-live-api="${esc(priceCfg.liveApi)}" data-live-ui="${esc(JSON.stringify(liveUi))}"` : ''}>
+<body class="${bodyClass}"${needsJs && LIVE ? ` data-live-api="${esc(priceCfg.liveApi)}" data-live-ui="${esc(JSON.stringify(liveUi))}"` : ''}${needsJs ? ` data-catalog="${esc(u('/catalog.json'))}" data-list-ui="${esc(JSON.stringify(listUi))}"${slug ? ` data-slug="${esc(slug)}"` : ''}` : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <div class="page${wide ? ' page--wide' : ''}">
 ${body}
@@ -922,6 +947,81 @@ function historyHtml(p) {
   );
 }
 
+/* ---- wishlist, cart and recently viewed (kept in the visitor's own browser, see app.js) ---- */
+
+const listUi = {
+  cur: priceCfg.currency,
+  wish: ui.wishlist,
+  addWish: ui.addWish,
+  savedWish: ui.savedWish,
+  removeWish: ui.removeWish,
+  addCart: ui.addCart,
+  inCart: ui.inCart,
+  cart: ui.cart,
+  wishEmpty: ui.wishEmpty,
+  cartEmpty: ui.cartEmpty,
+  cartNote: ui.cartNote,
+  estTotal: ui.estTotal,
+  estNote: ui.estNote,
+  unpriced: ui.unpriced,
+  remove: ui.remove,
+  clearAll: ui.clearAll,
+  from: ui.fromPrice,
+  view: ui.viewProduct,
+  qty: ui.quantity,
+  buyOn: ui.buyOn,
+  fail: ui.loadFail,
+};
+
+// "Wishlist" and "Add to cart" buttons for one product (popup and product page)
+function listActions(p, size) {
+  const cls = size === 'sm' ? 'btn btn-outline btn-sm' : 'btn btn-outline';
+  return (
+    `<div class="p-actions js-only">` +
+    `<button type="button" class="${cls}" data-fav="${esc(p.slug)}" aria-pressed="false">${HEART_ICON}<span data-fav-text>${esc(ui.addWish)}</span></button>` +
+    `<button type="button" class="${cls}" data-cart="${esc(p.slug)}">${CART_ICON}<span data-cart-text>${esc(ui.addCart)}</span></button>` +
+    `</div>`
+  );
+}
+
+// the two round buttons (wishlist, cart) with their counters; shown on shop pages only
+function quickHtml() {
+  const btn = (id, icon, label, kind) =>
+    `<button type="button" class="q-btn" data-open="${id}" aria-haspopup="dialog" aria-label="${esc(label)}" title="${esc(label)}">${icon}<span class="q-count" data-count="${kind}" hidden>0</span></button>`;
+  return `<div class="quick js-only">${btn('panel-wish', HEART_ICON, ui.wishlist, 'wish')}${btn('panel-cart', CART_ICON, ui.cart, 'cart')}</div>`;
+}
+
+function panelsHtml() {
+  const panel = (kind, title, extra = '') =>
+    `<dialog class="sheet panel" id="panel-${kind}" aria-labelledby="panel-${kind}-t"><div class="sheet-body">` +
+    `<div class="sheet-head"><div class="sheet-ttl"><h3 id="panel-${kind}-t">${esc(title)}</h3></div>` +
+    `<button type="button" class="sheet-close" data-close aria-label="${esc(ui.close)}">×</button></div>` +
+    `<div class="sheet-scroll" data-panel="${kind}">${extra}</div></div></dialog>`;
+  return `<div class="panels js-only">${panel('wish', ui.wishlist)}${panel('cart', ui.cart)}</div>`;
+}
+
+function stripsHtml() {
+  const strip = (kind, title, clear) =>
+    `<section class="strip js-only" data-strip="${kind}" hidden><div class="strip-head"><h2>${esc(title)}</h2>` +
+    (clear ? `<button type="button" class="strip-clear" data-clear="${kind}">${esc(ui.clearAll)}</button>` : '') +
+    `</div><div class="strip-row"></div></section>`;
+  return `<div class="strips">${strip('wish', ui.yourWishlist, false)}${strip('recent', ui.recentlyViewed, true)}</div>`;
+}
+
+// every product, short, for the lists above (so any page can show them): /catalog.json
+function catalogJson() {
+  return JSON.stringify(
+    products.map((p) => ({
+      s: p.slug,
+      t: p.title,
+      i: p.images[0],
+      u: p.url,
+      p: p.lowest,
+      o: p.offers.map((o) => ({ n: o.store, l: o.link, p: o.price, x: o.out ? 1 : 0 })),
+    })),
+  );
+}
+
 /* ---- product card + "where to buy" popup ---- */
 
 function sheetHtml(p) {
@@ -952,7 +1052,7 @@ function sheetHtml(p) {
     `<div class="sheet-head"><img class="sheet-thumb" src="${u(p.images[0])}" alt="" width="56" height="56">` +
     `<div class="sheet-ttl"><h3 id="${p.id}-t">${esc(p.title)}</h3><p>${esc(ui.chooseStore)}</p></div>` +
     `<button type="button" class="sheet-close" data-close aria-label="${esc(ui.close)}">×</button></div>` +
-    `<div class="sheet-scroll"><p class="sheet-live" data-live-note hidden></p>${save}<ul class="sheet-list">${rows}</ul>${histLine}${reel}` +
+    `<div class="sheet-scroll">${listActions(p, 'sm')}<p class="sheet-live" data-live-note hidden></p>${save}<ul class="sheet-list">${rows}</ul>${histLine}${reel}` +
     `<p class="sheet-fine"><span data-asof>${esc(asOf)}</span>${priceCfg.show && p.priceCount ? `${esc(ui.priceNote)} ` : ''}${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>` +
     `<a class="sheet-more" href="${u(p.url)}">${esc(ui.viewDetails)} →</a></div></div></dialog>`
   );
@@ -965,9 +1065,10 @@ function card(p, index) {
   return (
     `<article class="card" data-cat="${esc(p.category)}" data-search="${esc(search)}" data-price="${p.lowest ?? ''}" ` +
     `data-stores="${esc(p.offers.map((o) => o.key).join(' '))}" data-order="${p.order}">` +
-    `<a class="card-open" href="${u(p.url)}" data-open="${p.id}" aria-haspopup="dialog">` +
+    `<a class="card-open" href="${u(p.url)}" data-open="${p.id}" data-slug="${esc(p.slug)}" aria-haspopup="dialog">` +
     `<span class="card-media"><img src="${u(p.images[0])}" alt="" width="600" height="600" decoding="async"${index > 3 ? ' loading="lazy"' : ''}></span>` +
     `<span class="card-title">${esc(p.title)}</span></a>` +
+    `<button type="button" class="fav js-only" data-fav="${esc(p.slug)}" aria-pressed="false" aria-label="${esc(ui.addWish)}" title="${esc(ui.addWish)}">${HEART_ICON}</button>` +
     '</article>'
   );
 }
@@ -990,7 +1091,7 @@ function coverHtml() {
       const src = u(wide ? p.cover : p.images[0]);
       const img = `<img src="${src}" alt="" width="${wide ? 1200 : 600}" height="${wide ? 800 : 600}" decoding="async"${i === 0 ? ' fetchpriority="high"' : ''}>`;
       return (
-        `<a class="slide${wide ? ' slide--wide' : ''}${i === 0 ? ' is-active' : ''}" href="${u(p.url)}" data-open="${p.id}" aria-haspopup="dialog" aria-label="${esc(p.title)}"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
+        `<a class="slide${wide ? ' slide--wide' : ''}${i === 0 ? ' is-active' : ''}" href="${u(p.url)}" data-open="${p.id}" data-slug="${esc(p.slug)}" aria-haspopup="dialog" aria-label="${esc(p.title)}"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
         (wide ? '' : `<span class="slide-bg" aria-hidden="true">${img}</span>`) +
         `<span class="slide-fg">${img}</span>` +
         `<span class="slide-tag${pick.why === 'trending' || pick.why === 'drop' ? ' is-trending' : ''}">${esc(tagOf(pick))}</span></a>`
@@ -1010,7 +1111,7 @@ function coverHtml() {
   return (
     `<header class="cover"><div class="cover-img banner${bg}">` +
     (items.length ? `<div class="slides" id="slides" role="region" aria-roledescription="carousel" aria-label="${esc(ui.newItems)}">${slides}</div>${dots}` : '') +
-    `</div>${photo}</header>`
+    `</div>${photo}${quickHtml()}</header>`
   );
 }
 
@@ -1072,7 +1173,9 @@ ${cards.join('\n')}
 <p class="empty" id="empty" hidden>${esc(ui.noResults)}</p>
 <p class="aff-note">${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>
 ${adUnit('bottom')}
+${stripsHtml()}
 ${sheets(products)}
+${panelsHtml()}
 </main>
 <noscript><style>.js-only{display:none!important}</style></noscript>`;
 }
@@ -1095,7 +1198,7 @@ function tabsHtml(active, cls = 'tabs') {
 }
 
 function topBar(active = '') {
-  return `<div class="bar"><a class="bar-brand" href="${u('/')}">${esc(site.name)}</a>${tabsHtml(active, 'bar-nav')}</div>`;
+  return `<div class="bar"><a class="bar-brand" href="${u('/')}">${esc(site.name)}</a>${tabsHtml(active, 'bar-nav')}${active === 'shop' ? quickHtml() : ''}</div>`;
 }
 
 function productBody(p) {
@@ -1162,6 +1265,7 @@ ${p.brand ? `<p class="brand-line">${esc(p.brand)}</p>` : ''}
 <h1>${esc(p.title)}</h1>
 ${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ''}
 ${bestLine}
+${listActions(p, 'lg')}
 <h2 class="compare-h">${esc(ui.comparePrices)}</h2>
 <ul class="compare">${rows}</ul>
 <p class="sheet-live" data-live-note hidden></p>
@@ -1174,7 +1278,9 @@ ${historyHtml(p)}
 ${text}
 ${adUnit('article')}
 ${relatedHtml}
+${stripsHtml()}
 ${related.length ? sheets(related) : ''}
+${panelsHtml()}
 </main>`;
 }
 
@@ -1309,6 +1415,7 @@ function build() {
         urlPath: p.url,
         body: productBody(p),
         bodyClass: 'is-product',
+        slug: p.slug,
         image: img,
       });
     });
@@ -1397,6 +1504,7 @@ function build() {
       sitemap.map((p) => `  <url><loc>${esc(base + p)}</loc></url>`).join('\n') +
       '\n</urlset>\n',
   );
+  write('catalog.json', catalogJson());
   write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`);
   if (LIVE) write('prices-ids.json', `${JSON.stringify({ amazonTag: String(site.affiliate.amazonTag || '').trim(), ids: liveIds })}\n`);
   if (adsOn) write('ads.txt', `google.com, ${adsId.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`);

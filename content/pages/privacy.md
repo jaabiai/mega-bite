@@ -2,7 +2,7 @@
 title: Privacy Policy
 description: How {{name}} handles visitor data, cookies, advertising and affiliate links.
 ---
-Last updated: 2026-12-17
+Last updated: 2026-12-20
 
 This policy explains what happens to information when you visit {{url}} ("the site"), run by {{name}}. If you have questions, email {{email}}.
 
@@ -19,6 +19,10 @@ This site may use Google AdSense to show ads. Google, as a third-party vendor, u
 You can opt out of personalised advertising by visiting [Google Ads Settings](https://adssettings.google.com). You can also learn how Google uses information from sites that use its services at [policies.google.com/technologies/partner-sites](https://policies.google.com/technologies/partner-sites), or opt out of some third-party vendors' use of cookies for personalised advertising at [aboutads.info](https://www.aboutads.info).
 
 Where required by law (for example for visitors in the European Economic Area, the UK and Switzerland), ads and cookies are only used after you give consent through the consent message shown on the site.
+
+# Wishlist, cart and recently viewed
+
+The shop has a wishlist, a cart (a shopping list) and a "recently viewed" list. They are saved only in your own browser, on your own device (in its local storage, not in cookies), so the site can show them again when you come back. They are not sent to me or to anyone else, they contain no personal details (only which products you saved), and you can empty them with the "Remove" and "Clear all" buttons or by clearing the site data in your browser. The cart does not take payments: you buy each product on the store's own website.
 
 # Affiliate links
 
