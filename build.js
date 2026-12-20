@@ -350,6 +350,7 @@ function prepareDist() {
   }
   fs.copyFileSync(path.join(ROOT, 'src/style.css'), path.join(DIST, 'style.css'));
   fs.copyFileSync(path.join(ROOT, 'src/app.js'), path.join(DIST, 'app.js'));
+  fs.copyFileSync(path.join(ROOT, 'src/glass.js'), path.join(DIST, 'glass.js'));
   // The glass-bending filters for Chrome-based browsers (see "Liquid glass" in src/style.css). The little pictures
   // inside say how far to push the background near the edge of a shape; made by scripts/make-lens-maps.py.
   {
@@ -899,6 +900,16 @@ function footerHtml() {
   );
 }
 
+// Words inside glass buttons are shown through a small "barrel lens" (middle a little bigger, the two ends squeezed),
+// so they look wrapped around a drop of water. It is a normal SVG filter on the text itself, so it also works on
+// iPhone / Safari, which cannot bend the picture *behind* the glass. See src/lens-text.png and src/style.css (.lt).
+const lt = (html) => `<span class="lt">${html}</span>`;
+const LENS_DEFS =
+  `<svg class="lg-defs" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute">` +
+  `<filter id="lg-lens" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">` +
+  `<feImage href="data:image/png;base64,${fs.readFileSync(path.join(ROOT, 'src/lens-text.png')).toString('base64')}" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="m"/>` +
+  `<feDisplacementMap in="SourceGraphic" in2="m" scale=".1" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;
+
 function shell({ title, description, urlPath, body, type, noindex, image, jsonLd, bodyClass = '', slug = '' }) {
   const needsJs = bodyClass === 'is-home' || bodyClass === 'is-product';
   const wide = bodyClass !== 'is-home'; // home keeps the narrow app-style column; every other page is a bit wider
@@ -908,11 +919,13 @@ function shell({ title, description, urlPath, body, type, noindex, image, jsonLd
 ${head({ title, description, urlPath, type, noindex, image, jsonLd })}
 </head>
 <body class="${bodyClass}"${needsJs && LIVE ? ` data-live-api="${esc(priceCfg.liveApi)}" data-live-ui="${esc(JSON.stringify(liveUi))}"` : ''}${needsJs ? ` data-catalog="${esc(u('/catalog.json'))}" data-list-ui="${esc(JSON.stringify(listUi))}"${slug ? ` data-slug="${esc(slug)}"` : ''}` : ''}>
+${LENS_DEFS}
 <a class="skip" href="#main">Skip to content</a>
 <div class="page${wide ? ' page--wide' : ''}">
 ${body}
 ${footerHtml()}
 </div>
+<script src="${u('/glass.js')}?v=${fileHash('src/glass.js')}" defer></script>
 ${needsJs || bodyClass === 'is-blog' ? `<script src="${u('/app.js')}?v=${fileHash('src/app.js')}" defer></script>` : ''}
 </body>
 </html>
@@ -1041,8 +1054,8 @@ function listActions(p, size) {
   const cls = size === 'sm' ? 'btn btn-outline btn-sm' : 'btn btn-outline';
   return (
     `<div class="p-actions js-only">` +
-    `<button type="button" class="${cls}" data-fav="${esc(p.slug)}" aria-pressed="false">${HEART_ICON}<span data-fav-text>${esc(ui.addWish)}</span></button>` +
-    `<button type="button" class="${cls}" data-cart="${esc(p.slug)}">${CART_ICON}<span data-cart-text>${esc(ui.addCart)}</span></button>` +
+    `<button type="button" class="${cls}" data-fav="${esc(p.slug)}" aria-pressed="false">${HEART_ICON}<span class="lt" data-fav-text>${esc(ui.addWish)}</span></button>` +
+    `<button type="button" class="${cls}" data-cart="${esc(p.slug)}">${CART_ICON}<span class="lt" data-cart-text>${esc(ui.addCart)}</span></button>` +
     `</div>`
   );
 }
@@ -1098,7 +1111,7 @@ function sizesHtml(p) {
   const chips = p.sizes
     .map(
       (q) =>
-        `<a class="size-chip" href="${u(q.url)}"${q === p ? ' aria-current="page"' : ''}>${esc(q.variant || q.title)}${q.lowest !== null ? `<small>${esc(money(q.lowest))}</small>` : ''}</a>`,
+        `<a class="size-chip" href="${u(q.url)}"${q === p ? ' aria-current="page"' : ''}>${lt(esc(q.variant || q.title))}${q.lowest !== null ? `<small>${esc(money(q.lowest))}</small>` : ''}</a>`,
     )
     .join('');
   return `<div class="sizes" id="sizes"><h2 class="compare-h">${esc(ui.size)}</h2><div class="size-row">${chips}</div></div>`;
@@ -1114,14 +1127,14 @@ function sheetHtml(p) {
           o.best ? `<span class="tag-best">${esc(ui.bestPrice)}</span>` : ''
         }</div></div>` +
         `<div class="s-price">${o.price !== null ? esc(money(o.price)) : `<span class="muted">${esc(o.out ? ui.outOfStock : ui.checkPriceShort)}</span>`}</div>` +
-        `<a class="btn btn-solid btn-sm" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}" aria-label="${esc(aria)}">${esc(ui.buyNow)} ${ARROW}</a></li>`
+        `<a class="btn btn-solid btn-sm" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}" aria-label="${esc(aria)}">${lt(esc(ui.buyNow))} ${ARROW}</a></li>`
       );
     })
     .join('');
   const save = `<p class="sheet-save" data-save${p.saving > 0 ? '' : ' hidden'}>${p.saving > 0 ? esc(fill2(ui.saveUpTo, { amount: money(p.saving) })) : ''}</p>`;
   const asOf = p.priceCount && p.updated ? `${fill2(ui.priceAsOf, { date: fmtStamp(p.updated) })} ` : '';
   const reel = p.reel
-    ? `<a class="btn btn-outline btn-block" href="${esc(p.reel)}" target="_blank" rel="noopener">${esc(ui.watchReel)} ${ARROW}</a>`
+    ? `<a class="btn btn-outline btn-block" href="${esc(p.reel)}" target="_blank" rel="noopener">${lt(esc(ui.watchReel))} ${ARROW}</a>`
     : '';
   const hb = p.history.find((b) => b.stats.count >= 2 && b.stats.highest.price > b.stats.lowest.price);
   const histLine = hb
@@ -1177,7 +1190,7 @@ function coverHtml() {
         `<a class="slide${wide ? ' slide--wide' : ''}${i === 0 ? ' is-active' : ''}" href="${u(p.url)}" data-open="${p.id}" data-slug="${esc(p.slug)}" aria-haspopup="dialog" aria-label="${esc(p.title)}"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
         (wide ? '' : `<span class="slide-bg" aria-hidden="true">${img}</span>`) +
         `<span class="slide-fg">${img}</span>` +
-        `<span class="slide-tag${pick.why === 'trending' || pick.why === 'drop' ? ' is-trending' : ''}">${esc(tagOf(pick))}</span></a>`
+        `<span class="slide-tag${pick.why === 'trending' || pick.why === 'drop' ? ' is-trending' : ''}">${lt(esc(tagOf(pick)))}</span></a>`
       );
     })
     .join('');
@@ -1211,8 +1224,8 @@ function homeBody() {
 
   const chips = chipCategories.length
     ? `<div class="chips-wrap js-only"><div class="chips" id="chips" role="group" aria-label="${esc(ui.categories)}">` +
-      `<button type="button" class="chip" data-cat="" aria-pressed="true">${esc(ui.all)}</button>` +
-      chipCategories.map((c) => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('') +
+      `<button type="button" class="chip" data-cat="" aria-pressed="true">${lt(esc(ui.all))}</button>` +
+      chipCategories.map((c) => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="false">${lt(esc(c))}</button>`).join('') +
       `</div><button type="button" class="chips-next" id="chips-next" aria-label="${esc(ui.scrollCategories)}">${CHEVRON}</button></div>`
     : '';
 
@@ -1268,7 +1281,7 @@ function plainText(md, max) {
 
 // "Shop | Blog": the two halves of the site
 function tabsHtml(active, cls = 'tabs') {
-  const tab = (id, href, label) => `<a href="${href}"${active === id ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
+  const tab = (id, href, label) => `<a href="${href}"${active === id ? ' aria-current="page"' : ''}>${lt(esc(label))}</a>`;
   return `<nav class="${cls}" aria-label="${esc(ui.sections)}">${tab('shop', u('/'), ui.shop)}${posts.length ? tab('blog', u('/blog/'), ui.blog) : ''}</nav>`;
 }
 
@@ -1310,13 +1323,13 @@ function productBody(p) {
         `<li class="compare-row${o.best ? ' is-best' : ''}" data-price="${o.price ?? ''}"${LIVE && o.ref ? ` data-ref="${esc(o.ref)}"` : ''}>` +
         `<div class="c-store">${dot(o)}<span>${esc(o.store)}</span>${o.best ? `<span class="tag-best">${esc(ui.bestPrice)}</span>` : ''}</div>` +
         `<div class="c-price">${o.price !== null ? esc(money(o.price)) : `<span class="muted">${esc(o.out ? ui.outOfStock : ui.checkPriceLong)}</span>`}</div>` +
-        `<a class="btn btn-solid" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}">${esc(fill2(ui.buyOn, { store: o.store }))} ${ARROW}</a></li>`,
+        `<a class="btn btn-solid" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}">${lt(esc(fill2(ui.buyOn, { store: o.store })))} ${ARROW}</a></li>`,
     )
     .join('');
 
   const asOf = p.priceCount && p.updated ? `${fill2(ui.priceAsOf, { date: fmtStamp(p.updated) })} ` : '';
   const reel = p.reel
-    ? `<a class="btn btn-outline" href="${esc(p.reel)}" target="_blank" rel="noopener">${esc(ui.watchVideo)} ${ARROW}</a>`
+    ? `<a class="btn btn-outline" href="${esc(p.reel)}" target="_blank" rel="noopener">${lt(esc(ui.watchVideo))} ${ARROW}</a>`
     : '';
 
   const text =
@@ -1390,7 +1403,7 @@ function postCard(post) {
 
 // The blog menu (like a normal website): All Posts + the main topics. active = '' (none), 'all' or a topic slug.
 function blogMenu(active = '') {
-  const item = (href, label, on) => `<a href="${href}"${on ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
+  const item = (href, label, on) => `<a href="${href}"${on ? ' aria-current="page"' : ''}>${lt(esc(label))}</a>`;
   return (
     `<nav class="blog-menu" aria-label="${esc(ui.blogMenu)}"><div class="blog-menu-in">` +
     item(u('/blog/'), ui.allPosts, active === 'all') +
@@ -1434,7 +1447,7 @@ function blogCoverHtml() {
       return (
         `<a class="slide${i === 0 ? ' is-active' : ''}" href="${u(`/blog/${post.slug}/`)}" aria-label="${esc(post.title)}"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
         `<span class="slide-bg" aria-hidden="true">${img}</span><span class="slide-fg">${img}</span>` +
-        `<span class="slide-tag${why === 'featured' ? ' is-trending' : ''}">${esc(why === 'featured' ? ui.featured : ui.newPost)}</span></a>`
+        `<span class="slide-tag${why === 'featured' ? ' is-trending' : ''}">${lt(esc(why === 'featured' ? ui.featured : ui.newPost))}</span></a>`
       );
     })
     .join('');
@@ -1487,9 +1500,9 @@ function emitPostList({ list, base, heading, intro, titleBase, activeTopic }) {
         const slice = list.slice((n - 1) * POSTS_PER_PAGE, n * POSTS_PER_PAGE);
         const pager =
           total > 1
-            ? `<nav class="pager" aria-label="Pages">${n > 1 ? `<a rel="prev" href="${href(n - 1)}">${esc(ui.newerPosts)}</a>` : '<span></span>'}` +
+            ? `<nav class="pager" aria-label="Pages">${n > 1 ? `<a rel="prev" href="${href(n - 1)}">${lt(esc(ui.newerPosts))}</a>` : '<span></span>'}` +
               `<span>${esc(fill2(ui.pageOf, { n, total }))}</span>` +
-              `${n < total ? `<a rel="next" href="${href(n + 1)}">${esc(ui.olderPosts)}</a>` : '<span></span>'}</nav>`
+              `${n < total ? `<a rel="next" href="${href(n + 1)}">${lt(esc(ui.olderPosts))}</a>` : '<span></span>'}</nav>`
             : '';
         const home = !activeTopic;
         const count = list.length === 1 ? ui.articleCountOne : fill2(ui.articleCount, { n: list.length });

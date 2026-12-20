@@ -5,6 +5,10 @@ Each picture tells the browser how far to push the background sideways near the 
 the way a thick piece of glass bends what is behind it. Red = push left/right, green = push up/down,
 128 = no push. Only Chrome-based browsers use them (see the "liquid glass" part of src/style.css).
 
+lens-text.png is different: it is a "barrel" lens for the words inside a glass button. The middle of the word is
+magnified a little and the two ends are squeezed, so the text looks wrapped around a drop of water. It works in
+every browser, including Safari / iPhone (it is applied to the text itself, not to the picture behind the glass).
+
 Run:  python3 scripts/make-lens-maps.py      (needs numpy and Pillow)
 """
 import os
@@ -39,3 +43,18 @@ def lens(name, w, h, radius, bezel, power=2.2):
 lens('lens-pill.png', 288, 96, 48, 30)      # wide capsules: tabs, menu, chips, tags
 lens('lens-round.png', 128, 128, 64, 36)      # round buttons: heart, cart, close
 lens('lens-card.png', 240, 144, 30, 30)      # rounded panels: popup, cards
+
+
+def barrel(name, w, h, a, b, rng=0.1):
+    """Sideways-only barrel lens. a = how much the middle is magnified, b = how much the ends are squeezed.
+    Red = how far to look left/right (the filter uses scale=".1", so rng must match), green stays neutral."""
+    u = 2 * ((np.arange(w) + 0.5) / w - 0.5)                  # -1 (left end) .. +1 (right end)
+    dx = (0.5 * (-a * u + b * u ** 3))[None, :].repeat(h, 0)  # fraction of the width
+    r = np.clip(127.5 + 255 * dx / rng, 0, 255)
+    g = np.full_like(r, 127.5)
+    img = np.stack([r, g, np.full_like(r, 128)], axis=-1).round().astype(np.uint8)
+    Image.fromarray(img, 'RGB').save(os.path.join(OUT, name), optimize=True)
+    print(name, w, h, os.path.getsize(os.path.join(OUT, name)), 'bytes')
+
+
+barrel('lens-text.png', 256, 8, 0.15, 0.15)  # words inside glass buttons
