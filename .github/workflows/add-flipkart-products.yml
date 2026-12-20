@@ -23,7 +23,7 @@ on:
         required: false
         type: string
       search:
-        description: '(optional) INSTEAD of links: search Flipkart by name, e.g. k&f 67mm nd filter. Only lists the matches, saves nothing'
+        description: '(optional) INSTEAD of links: search Flipkart by name, e.g. k&f 67mm nd filter (several: separate with |). Only lists the matches, saves nothing'
         required: false
         type: string
       category:

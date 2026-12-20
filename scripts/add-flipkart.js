@@ -15,6 +15,7 @@
  *
  * To FIND products by name instead (nothing is saved, it only prints the best 10 matches with their product ids):
  *   node scripts/add-flipkart.js --search "k&f concept 67mm nd filter"
+ * (several searches can be given at once, separated by "|")
  *
  * The same options can come from environment variables (used by the GitHub Action):
  *   LINKS, SEARCH, CATEGORY, NAME, AMAZON_LINK, MEESHO_LINK, MEESHO_PRICE, REMOVE_SAMPLES (true/false)
@@ -345,7 +346,11 @@ async function runSearch(query, creds, apiOptions) {
   if (!creds.id || !creds.token) fail('The secrets FLIPKART_AFFILIATE_ID and FLIPKART_AFFILIATE_TOKEN are missing (GitHub: Settings > Secrets and variables > Actions).');
   const apiOptions = env('FLIPKART_API_URL') ? { flipkartApiUrl: env('FLIPKART_API_URL') } : {};
 
-  if (input.search) return runSearch(input.search, creds, apiOptions);
+  if (input.search) {
+    // Several searches can be given in one go, separated by "|".
+    for (const q of input.search.split('|').map((x) => x.trim()).filter(Boolean)) await runSearch(q, creds, apiOptions);
+    return;
+  }
 
   if (!input.links) fail('No Flipkart link was given. Paste at least one Flipkart product link (or product id) into the "links" box.');
   const read = await readFlipkartInput(input.links);
