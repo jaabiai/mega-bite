@@ -1,0 +1,81 @@
+# Copies the posts of your Blogger blog into this site's Blog (with their pictures).
+# Nothing is changed or deleted on Blogger.
+#
+# How to use (GitHub > the "Actions" tab > "Import Blogger posts" > "Run workflow"):
+#   1. Type the address of your Blogger blog, e.g. https://yourname.blogspot.com
+#   2. (Optional) a label, to bring only the posts with that label (for example "App Review").
+#   3. First tick "Dry run" to see the list without saving; then run again without it.
+#
+# The blog must be public, and in Blogger > Settings > "Site feed" > "Allow blog feed" must be "Full".
+# Posts that were already imported are skipped (tick "Replace" to import them again).
+#
+# GitHub only lists "Run workflow" for workflows that are on the default branch (usually "main").
+
+name: Import Blogger posts
+
+on:
+  workflow_dispatch:
+    inputs:
+      blog_url:
+        description: 'Blogger address, e.g. https://yourname.blogspot.com'
+        required: true
+        type: string
+      label:
+        description: '(optional) only posts with this label, e.g. App Review'
+        required: false
+        type: string
+      dry_run:
+        description: 'Dry run: only show what would be imported, save nothing'
+        required: false
+        type: boolean
+        default: true
+      overwrite:
+        description: 'Replace posts that were imported before'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+# Shares its group with the other data workflows so two of them never save at the same time.
+concurrency:
+  group: site-data
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The form values go in through environment variables (never pasted into the shell command).
+      - name: Import the posts
+        env:
+          BLOG_URL: ${{ inputs.blog_url }}
+          LABEL: ${{ inputs.label }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          OVERWRITE: ${{ inputs.overwrite }}
+        run: node scripts/import-blogger.js
+
+      - name: Check that the site still builds
+        if: ${{ !inputs.dry_run }}
+        run: node build.js
+
+      - name: Save the imported posts
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git config user.name "blog-importer"
+          git config user.email "blog-importer@users.noreply.github.com"
+          git add content/posts public/images/blog
+          if git diff --cached --quiet; then
+            echo "Nothing to save."
+          else
+            git commit -m "Import posts from Blogger"
+            git push || (git pull --rebase && git push)
+          fi

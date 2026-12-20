@@ -8,7 +8,8 @@
     "start": "node build.js && node serve.js",
     "preview-ads": "node build.js --show-ad-slots && node serve.js",
     "prices": "node scripts/update-prices.js",
-    "add-flipkart": "node scripts/add-flipkart.js"
+    "add-flipkart": "node scripts/add-flipkart.js",
+    "import-blogger": "node scripts/import-blogger.js"
   },
   "engines": {
     "node": ">=18"
