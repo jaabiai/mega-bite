@@ -45,11 +45,8 @@
   "adsense": {
     "publisherId": "",
     "slots": {
-      "inFeed": "",
-      "bottom": "",
       "article": ""
-    },
-    "inFeedEvery": 8
+    }
   },
   "ui": {
     "blocksTitle": "Find your product 👇",

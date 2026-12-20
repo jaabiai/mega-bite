@@ -61,6 +61,10 @@ const UI_DEFAULTS = {
   viewProduct: 'View',
   quantity: 'Quantity',
   loadFail: 'Could not load your list. Please reload the page.',
+  size: 'Size',
+  sizesCount: '{n} sizes',
+  moreSizes: 'Available in {sizes}.',
+  chooseSize: 'Choose size',
   slideN: 'Show item {n}',
   newItems: 'New arrivals',
   all: 'All',
@@ -157,7 +161,7 @@ const DEFAULT_SITE = {
   categories: [],
   affiliate: { amazonTag: '', flipkartId: '', disclosure: '' },
   prices: { show: true, hideFor: [], historyStores: ['Flipkart'], autoOnly: ['Amazon'], autoMaxAgeHours: 24, liveApi: '/api/prices', currency: '₹', maxAgeDays: 7, timezone: 'Asia/Kolkata' },
-  adsense: { publisherId: '', slots: {}, inFeedEvery: 8 },
+  adsense: { publisherId: '', slots: {} },
   ui: UI_DEFAULTS,
 };
 
@@ -619,7 +623,7 @@ function pickCoverItems(list, n) {
   const newDays = Math.max(1, Number(cfg.newDays) || 14);
   const minDrop = Math.max(1, Number(cfg.minDrop) || 3);
   const scored = list
-    .filter((p) => p.realPhoto && p.offers.some((o) => !o.out))
+    .filter((p) => inShop(p) && p.realPhoto && p.offers.some((o) => !o.out))
     .map((p) => {
       const age = p.added ? (Date.now() - Date.parse(`${p.added}T00:00:00Z`)) / DAY_MS : Infinity;
       const isNew = age >= 0 && age <= newDays;
@@ -730,6 +734,9 @@ rawProducts.forEach((p, i) => {
     images: images.length ? images : [placeholder(title, `p${i + 1}`)],
     trending: Boolean(p.trending),
     added: /^\d{4}-\d{2}-\d{2}$/.test(String(p.added || '')) ? String(p.added) : '',
+    family: String(p.family || '').trim(),
+    variant: String(p.variant || '').trim(),
+    familyLead: Boolean(p.familyLead),
     drop: recentDrop(historyBlocks),
     // cover: wide picture for the home-page slideshow. Without one we use the product photo
     // (shown whole on a blurred copy of itself) or, for sample products, a generated wide picture.
@@ -744,6 +751,23 @@ rawProducts.forEach((p, i) => {
 });
 
 const uniq = (list) => [...new Set(list)];
+
+// A "family" is one product sold in several versions, e.g. a filter in many sizes ("family" and "variant" in products.json).
+// The shop lists the first one only (or the one with "familyLead": true); the others are reached with the size buttons on its page,
+// and they are kept out of search engines because their text is almost the same.
+const sizeNum = (p) => parseFloat(String(p.variant).replace(/[^\d.]/g, '')) || 0;
+const families = new Map();
+for (const p of products) if (p.family) families.set(p.family, [...(families.get(p.family) || []), p]);
+for (const members of families.values()) {
+  const lead = members.find((m) => m.familyLead) || members.slice().sort((a, z) => a.order - z.order)[0];
+  const sizes = members.slice().sort((a, z) => sizeNum(a) - sizeNum(z) || a.order - z.order);
+  members.forEach((m) => {
+    m.sizes = sizes;
+    m.isLead = m === lead;
+  });
+}
+const inShop = (p) => !p.family || p.isLead;
+const shopProducts = products.filter(inShop);
 if (pendingTitles.length) console.log(`  ℹ ${pendingTitles.length} product(s) are not shown yet, waiting for their photo ("pending": true): ${pendingTitles.join('; ')}`);
 if (sampleTitles.length) warn(`${sampleTitles.length} sample product(s) in data/products.json are still there — replace them with your own`);
 if (noDescription.length) warn(`${noDescription.length} product(s) have no real "description" (under 40 words): add your own text, it helps AdSense approval — e.g. ${uniq(noDescription).slice(0, 3).join(', ')}`);
@@ -1024,6 +1048,23 @@ function catalogJson() {
 
 /* ---- product card + "where to buy" popup ---- */
 
+function sizesLine(p) {
+  if (!p.family || !p.isLead || p.sizes.length < 2) return '';
+  return `<p class="sheet-sizes">${esc(fill2(ui.moreSizes, { sizes: p.sizes.map((q) => q.variant || q.title).join(', ') }))} <a href="${u(p.url)}#sizes">${esc(ui.chooseSize)} →</a></p>`;
+}
+
+// the size buttons on a product page (all versions of the same product)
+function sizesHtml(p) {
+  if (!p.family || p.sizes.length < 2) return '';
+  const chips = p.sizes
+    .map(
+      (q) =>
+        `<a class="size-chip" href="${u(q.url)}"${q === p ? ' aria-current="page"' : ''}>${esc(q.variant || q.title)}${q.lowest !== null ? `<small>${esc(money(q.lowest))}</small>` : ''}</a>`,
+    )
+    .join('');
+  return `<div class="sizes" id="sizes"><h2 class="compare-h">${esc(ui.size)}</h2><div class="size-row">${chips}</div></div>`;
+}
+
 function sheetHtml(p) {
   const rows = p.offers
     .map((o) => {
@@ -1054,19 +1095,22 @@ function sheetHtml(p) {
     `<button type="button" class="sheet-close" data-close aria-label="${esc(ui.close)}">×</button></div>` +
     `<div class="sheet-scroll">${listActions(p, 'sm')}<p class="sheet-live" data-live-note hidden></p>${save}<ul class="sheet-list">${rows}</ul>${histLine}${reel}` +
     `<p class="sheet-fine"><span data-asof>${esc(asOf)}</span>${priceCfg.show && p.priceCount ? `${esc(ui.priceNote)} ` : ''}${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>` +
+    sizesLine(p) +
     `<a class="sheet-more" href="${u(p.url)}">${esc(ui.viewDetails)} →</a></div></div></dialog>`
   );
 }
 
 function card(p, index) {
-  const search = [p.title, p.category, p.brand, p.summary, ...p.tags, ...p.offers.map((o) => o.store)].join(' ').toLowerCase();
+  const sizeText = p.family && p.isLead ? p.sizes.flatMap((q) => [q.title, q.variant]) : [];
+  const search = [p.title, p.category, p.brand, p.summary, ...p.tags, ...p.offers.map((o) => o.store), ...sizeText].join(' ').toLowerCase();
+  const badge = p.family && p.isLead && p.sizes.length > 1 ? `<span class="card-badge">${esc(fill2(ui.sizesCount, { n: p.sizes.length }))}</span>` : '';
   // Plain card: picture + name only. Prices, store buttons and the reel live in the popup.
   // It is a real link, so it still works (and can be opened in a new tab) without JavaScript.
   return (
     `<article class="card" data-cat="${esc(p.category)}" data-search="${esc(search)}" data-price="${p.lowest ?? ''}" ` +
     `data-stores="${esc(p.offers.map((o) => o.key).join(' '))}" data-order="${p.order}">` +
     `<a class="card-open" href="${u(p.url)}" data-open="${p.id}" data-slug="${esc(p.slug)}" aria-haspopup="dialog">` +
-    `<span class="card-media"><img src="${u(p.images[0])}" alt="" width="600" height="600" decoding="async"${index > 3 ? ' loading="lazy"' : ''}></span>` +
+    `<span class="card-media"><img src="${u(p.images[0])}" alt="" width="600" height="600" decoding="async"${index > 3 ? ' loading="lazy"' : ''}>${badge}</span>` +
     `<span class="card-title">${esc(p.title)}</span></a>` +
     `<button type="button" class="fav js-only" data-fav="${esc(p.slug)}" aria-pressed="false" aria-label="${esc(ui.addWish)}" title="${esc(ui.addWish)}">${HEART_ICON}</button>` +
     '</article>'
@@ -1116,15 +1160,8 @@ function coverHtml() {
 }
 
 function homeBody() {
-  const every = Number(site.adsense.inFeedEvery) || 0;
-  const cards = [];
-  products.forEach((p, i) => {
-    cards.push(card(p, i));
-    if (every > 0 && (i + 1) % every === 0 && i + 1 < products.length) {
-      const ad = adUnit('inFeed');
-      if (ad) cards.push(`<div class="grid-ad" data-feed>${ad}</div>`);
-    }
-  });
+  // The home page is products only: no ads here (ads go to the articles and product pages).
+  const cards = shopProducts.map((p, i) => card(p, i));
 
   const socials = [
     ['YouTube', site.social.youtube],
@@ -1161,7 +1198,7 @@ ${SEARCH_ICON}
 </div>
 ${chips}
 <div class="toolbar">
-<p class="count" id="count" data-one="${esc(ui.productCountOne)}" data-many="${esc(ui.productCount)}">${esc(products.length === 1 ? ui.productCountOne : fill2(ui.productCount, { n: products.length }))}</p>
+<p class="count" id="count" data-one="${esc(ui.productCountOne)}" data-many="${esc(ui.productCount)}">${esc(shopProducts.length === 1 ? ui.productCountOne : fill2(ui.productCount, { n: shopProducts.length }))}</p>
 <div class="tools js-only">
 <select id="store" aria-label="${esc(ui.storeFilter)}"><option value="">${esc(ui.allStores)}</option>${storeOptions}</select>
 <select id="sort" aria-label="${esc(ui.sortBy)}"><option value="new">${esc(ui.sortNew)}</option><option value="low">${esc(ui.sortLow)}</option><option value="high">${esc(ui.sortHigh)}</option></select>
@@ -1172,9 +1209,8 @@ ${cards.join('\n')}
 </div>
 <p class="empty" id="empty" hidden>${esc(ui.noResults)}</p>
 <p class="aff-note">${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>
-${adUnit('bottom')}
 ${stripsHtml()}
-${sheets(products)}
+${sheets(shopProducts)}
 ${panelsHtml()}
 </main>
 <noscript><style>.js-only{display:none!important}</style></noscript>`;
@@ -1249,7 +1285,7 @@ function productBody(p) {
         '</section>'
       : '';
 
-  const related = products.filter((q) => q !== p && p.category && q.category === p.category).slice(0, 3);
+  const related = products.filter((q) => q !== p && inShop(q) && (!p.family || q.family !== p.family) && p.category && q.category === p.category).slice(0, 3);
   const relatedHtml = related.length
     ? `<section class="related"><h2>${esc(ui.related)}</h2><div class="grid">${related.map((q, i) => card(q, i + 4)).join('')}</div></section>`
     : '';
@@ -1265,6 +1301,7 @@ ${p.brand ? `<p class="brand-line">${esc(p.brand)}</p>` : ''}
 <h1>${esc(p.title)}</h1>
 ${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ''}
 ${bestLine}
+${sizesHtml(p)}
 ${listActions(p, 'lg')}
 <h2 class="compare-h">${esc(ui.comparePrices)}</h2>
 <ul class="compare">${rows}</ul>
@@ -1403,6 +1440,7 @@ function build() {
   );
 
   for (const p of products) {
+    const hidden = Boolean(p.family) && !p.isLead; // see "families" above
     emit(p.url, () => {
       const stores = p.offers.map((o) => o.store).join(', ');
       const desc =
@@ -1416,9 +1454,10 @@ function build() {
         body: productBody(p),
         bodyClass: 'is-product',
         slug: p.slug,
+        noindex: hidden,
         image: img,
       });
-    });
+    }, { listed: !hidden });
   }
 
   for (const p of pages) {
