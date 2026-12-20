@@ -12,6 +12,10 @@ source: https://raabso.blogspot.com/2026/04/catch-snoopers-red-handed-ultimate.h
 
 ![](/images/blog/catch-snoopers-red-handed-ultimate-2.webp)
 
+# വീഡിയോ കാണാം
+
+@[youtube](MDLCAm3yVbg)
+
 # ആദ്യം: ആപ്പ് ലോക്ക് ചെയ്യുക
 
 - **iOS 18 മുതൽ:** ഹോം സ്ക്രീനിൽ WhatsApp ഐക്കണിൽ അമർത്തിപ്പിടിച്ച് **Require Face ID** തിരഞ്ഞെടുക്കാം.

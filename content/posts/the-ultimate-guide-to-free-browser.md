@@ -12,6 +12,10 @@ source: https://raabso.blogspot.com/2025/11/the-ultimate-guide-to-free-browser.h
 
 *ശ്രദ്ധിക്കുക: സമയം ചെലവഴിക്കാനും വിശ്രമിക്കാനും മാത്രം ഉപയോഗിക്കുക. കുട്ടികൾ കളിക്കുമ്പോൾ മാതാപിതാക്കൾ ശ്രദ്ധിക്കണം; സൈറ്റുകളിലെ പരസ്യങ്ങളിൽ ക്ലിക്ക് ചെയ്ത് ഒന്നും ഡൗൺലോഡ് ചെയ്യരുത്.*
 
+# വീഡിയോ കാണാം
+
+@[youtube](ZDAJMP5Wiz0)
+
 # 1. CrazyGames – ഏറ്റവും വലിയ ശേഖരം
 
 ![](/images/blog/the-ultimate-guide-to-free-browser-2.webp)
