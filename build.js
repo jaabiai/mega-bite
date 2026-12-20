@@ -564,7 +564,13 @@ const noDescription = [];
 const missingDate = [];
 const stale = [];
 
+const pendingTitles = [];
 rawProducts.forEach((p, i) => {
+  // "pending": true = the product is written but still waits for its photo (the "Add Flipkart products" action completes it)
+  if (p && p.pending) {
+    pendingTitles.push(String(p.title || '').trim() || `#${i + 1}`);
+    return;
+  }
   const title = String(p.title || '').trim();
   const label = `products.json #${i + 1} (${title || 'untitled'})`;
   if (!title) {
@@ -656,6 +662,7 @@ rawProducts.forEach((p, i) => {
 });
 
 const uniq = (list) => [...new Set(list)];
+if (pendingTitles.length) console.log(`  ℹ ${pendingTitles.length} product(s) are not shown yet, waiting for their photo ("pending": true): ${pendingTitles.join('; ')}`);
 if (sampleTitles.length) warn(`${sampleTitles.length} sample product(s) in data/products.json are still there — replace them with your own`);
 if (noDescription.length) warn(`${noDescription.length} product(s) have no real "description" (under 40 words): add your own text, it helps AdSense approval — e.g. ${uniq(noDescription).slice(0, 3).join(', ')}`);
 if (missingDate.length) warn(`${uniq(missingDate).length} product(s) show prices but have no "priceUpdated" date — e.g. ${uniq(missingDate).slice(0, 3).join(', ')}`);

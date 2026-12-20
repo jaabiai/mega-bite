@@ -329,12 +329,17 @@ const money = (n) => (n ? `₹${Number(n).toLocaleString('en-IN')}` : 'no price'
 
   // products already on the site (so that nothing is added twice)
   const have = new Set();
+  const stubs = new Map(); // products written by hand with "pending": true: they only wait for their Flipkart photo
   for (const p of products) for (const o of Array.isArray(p.offers) ? p.offers : []) {
     const ref = prices.refFor(o);
-    if (ref && ref.store === 'flipkart') have.add(ref.id);
+    if (ref && ref.store === 'flipkart') {
+      have.add(ref.id);
+      if (p.pending) stubs.set(ref.id, p);
+    }
   }
 
   const added = [];
+  const completed = [];
   const skipped = [];
   const failed = read.problems.map((p) => ({ what: p.split(' — ')[0], why: p.split(' — ').slice(1).join(' — ') }));
   const newPriceItems = {};
@@ -343,7 +348,7 @@ const money = (n) => (n ? `₹${Number(n).toLocaleString('en-IN')}` : 'no price'
   const imageFiles = [];
 
   for (const { pid, link } of read.items) {
-    if (have.has(pid)) {
+    if (have.has(pid) && !stubs.has(pid)) {
       skipped.push({ what: pid, why: 'this Flipkart product is already on the site' });
       continue;
     }
@@ -351,6 +356,34 @@ const money = (n) => (n ? `₹${Number(n).toLocaleString('en-IN')}` : 'no price'
       const info = await prices.fetchFlipkartProduct(pid, creds, apiOptions);
       if (!info.title) throw new Error('Flipkart returned no product name');
       if (info.currency !== 'INR') throw new Error(`the price is in ${info.currency}, not INR`);
+
+      const stub = stubs.get(pid);
+      if (stub) {
+        // finish a product that was written by hand: keep everything written, add the photo (and what is missing)
+        const stubTitle = String(stub.title || '').trim() || cleanTitle(info.title);
+        const candidates = imageCandidates(info.images);
+        if (!candidates.length) throw new Error('Flipkart gave no photo for this product');
+        const img = await downloadImage(candidates, slugify(stubTitle) || `flipkart-${pid.toLowerCase()}`);
+        stub.title = stubTitle;
+        if (!stub.category) stub.category = category || guessCategory(info, allowed);
+        if (!stub.brand && info.brand) stub.brand = info.brand;
+        stub.images = [img.web, ...(Array.isArray(stub.images) ? stub.images.filter((x) => x && x !== img.web) : [])];
+        stub.priceUpdated = today;
+        delete stub.pending;
+        imageFiles.push(img);
+        completed.push({ product: stub, info });
+        newPriceItems[`flipkart:${pid}`] = {
+          price: info.price,
+          currency: 'INR',
+          inStock: info.inStock,
+          updated: now,
+          ...(info.title ? { title: info.title.slice(0, 120) } : {}),
+          ...(info.mrp ? { mrp: info.mrp } : {}),
+          ...(info.special ? { special: info.special } : {}),
+        };
+        stubs.delete(pid);
+        continue;
+      }
 
       let flipLink = link || cleanFlipkartLink(info.productUrl);
       if (!prices.flipkartPid(flipLink)) flipLink = `https://www.flipkart.com/product/p/item?pid=${pid}`;
@@ -411,6 +444,11 @@ const money = (n) => (n ? `₹${Number(n).toLocaleString('en-IN')}` : 'no price'
     if (a.info.keySpecs.length) out.push(`    Key specs (for your own description): ${a.info.keySpecs.join(' | ')}`);
     if (a.info.description) out.push(`    Flipkart description (do not copy, write your own): ${a.info.description.slice(0, 200)}`);
   }
+  for (const c of completed) {
+    const line = `Finished "${c.product.title}" — photo added, Flipkart ${money(c.info.price)}${c.info.mrp ? ` (MRP ${money(c.info.mrp)})` : ''}`;
+    out.push(`✓ ${line}`);
+    md.push(`- ✅ ${line}`);
+  }
   for (const s of skipped) {
     out.push(`– Skipped ${s.what}: ${s.why}`);
     md.push(`- ⏭️ Skipped \`${s.what}\`: ${s.why}`);
@@ -429,16 +467,16 @@ const money = (n) => (n ? `₹${Number(n).toLocaleString('en-IN')}` : 'no price'
     md.push(`- 🧹 Removed ${products.length - next.length} sample product(s)`);
     console.log(`  Removed ${products.length - next.length} sample product(s).`);
   }
-  if (added.length || (input.removeSamples && next.length !== products.length)) {
+  if (added.length || completed.length || (input.removeSamples && next.length !== products.length)) {
     if (input.dry) {
       console.log('  --dry-run: nothing was saved.\n');
     } else {
       fs.mkdirSync(path.join(ROOT, 'public/images/products'), { recursive: true });
       for (const f of imageFiles) fs.writeFileSync(path.join(ROOT, 'public/images/products', f.file), f.buf);
       fs.writeFileSync(path.join(ROOT, 'data/products.json'), `${JSON.stringify([...added.map((a) => a.product), ...next], null, 2)}\n`);
-      if (added.length) {
+      if (added.length || completed.length) {
         const hist = history.load(path.join(ROOT, 'data/price-history.json'));
-        for (const a of added) if (a.info.inStock !== false) history.record(hist, `flipkart:${a.info.pid}`, a.info.price, now);
+        for (const a of [...added, ...completed]) if (a.info.inStock !== false) history.record(hist, `flipkart:${a.info.pid}`, a.info.price, now);
         history.save(path.join(ROOT, 'data/price-history.json'), hist);
         const file = {
           _note: 'Written automatically by scripts/update-prices.js and scripts/add-flipkart.js. Do not edit by hand.',
@@ -452,11 +490,11 @@ const money = (n) => (n ? `₹${Number(n).toLocaleString('en-IN')}` : 'no price'
   }
 
   writeSummary([
-    `### Add Flipkart products: ${added.length} added${skipped.length ? `, ${skipped.length} skipped` : ''}${failed.length ? `, ${failed.length} problem(s)` : ''}`,
+    `### Add Flipkart products: ${added.length} added${completed.length ? `, ${completed.length} finished` : ''}${skipped.length ? `, ${skipped.length} skipped` : ''}${failed.length ? `, ${failed.length} problem(s)` : ''}`,
     '',
     ...md,
     '',
-    added.length ? 'The site updates by itself in a minute or two. Then send the product names to Claude to write the descriptions.' : '',
+    added.length ? 'The site updates by itself in a minute or two. Then send the product names to Claude to write the descriptions.' : completed.length ? 'The site updates by itself in a minute or two.' : '',
   ]);
 
   if (failed.length) {
