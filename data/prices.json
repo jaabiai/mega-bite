@@ -1,6 +1,6 @@
 {
-  "_note": "Written automatically by scripts/update-prices.js. Do not edit by hand.",
-  "updated": "2026-12-19T23:55:55.677Z",
+  "_note": "Written automatically by scripts/update-prices.js and scripts/add-flipkart.js. Do not edit by hand.",
+  "updated": "2026-12-20T04:13:18.237Z",
   "items": {
     "flipkart:CTBHNGFCHEBNNSVW": {
       "price": 298,
@@ -19,6 +19,24 @@
       "title": "RV Enterprises 4 Amp Qualcomm Certified Turbo Car Charger(Black, With USB Cable)",
       "mrp": 2799,
       "special": 421
+    },
+    "flipkart:ACCH6ZHHDNC5YRXU": {
+      "price": 4293,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-20T04:13:18.237Z",
+      "title": "Xiaomi Sound Outdoor, Upto 12 Hours Playback Time, IP67 Water and Dust Resistant 30 W Bluetooth Speaker(Black, Mono Chan",
+      "mrp": 6999,
+      "special": 4293
+    },
+    "flipkart:ACCHZW2E9KZZD3WA": {
+      "price": 703,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-20T04:13:18.237Z",
+      "title": "HANIRY Apple iPhone 17 Pro 5G, Apple iPhone 18 Pro 5G Back Cover(Black, Dual Protection, Polycarbonate, Pack of: 1)",
+      "mrp": 1999,
+      "special": 703
     }
   }
 }

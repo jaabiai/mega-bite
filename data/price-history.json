@@ -1,9 +1,15 @@
 {
   "_note": "Written automatically by scripts/update-prices.js and scripts/add-flipkart.js. Do not edit by hand.",
   "series": {
+    "flipkart:ACCH6ZHHDNC5YRXU": [
+      ["2026-12-20T04:13Z",4293]
+    ],
     "flipkart:ACCHNKT8AVSSTZHR": [
       ["2026-12-18T22:12Z",425],
       ["2026-12-19T05:29Z",421]
+    ],
+    "flipkart:ACCHZW2E9KZZD3WA": [
+      ["2026-12-20T04:13Z",703]
     ],
     "flipkart:CTBHNGFCHEBNNSVW": [
       ["2026-12-19T05:29Z",298]

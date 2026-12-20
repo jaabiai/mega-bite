@@ -2,7 +2,6 @@
   {
     "title": "Xiaomi Outdoor Bluetooth Speaker",
     "category": "Tech & Gadgets",
-    "pending": true,
     "summary": "A portable Bluetooth speaker from Xiaomi made for the outdoors, with a rugged body and USB Type-C charging.",
     "description": "This is a portable Bluetooth speaker from Xiaomi that is made to be carried outside. The body has a fabric cover with rubber edges, which gives a good grip and some protection against small drops. In my review I found the sound loud and clear for its size, with decent bass, which is enough for a small room, a picnic or a trip. Xiaomi quotes up to about 12 hours of playback, and the time gets shorter at full volume. It connects by Bluetooth, has an AUX input for a cable, and charges over USB Type-C. It is not meant for big parties, and the specifications can differ between listings, so check the exact model on the store page before you buy.\n\n[Read my full review (in Malayalam)](/blog/xiaomi-outdoor-bluetooth-speaker/)",
     "highlights": [
@@ -21,12 +20,16 @@
         "store": "Amazon",
         "link": "https://amzn.to/46pFLmt"
       }
-    ]
+    ],
+    "brand": "Xiaomi",
+    "images": [
+      "/images/products/xiaomi-outdoor-bluetooth-speaker.jpg"
+    ],
+    "priceUpdated": "2026-12-20"
   },
   {
     "title": "Back Cover for iPhone 17 Pro / 18 Pro",
     "category": "Tech & Gadgets",
-    "pending": true,
     "summary": "A back cover for the iPhone 17 Pro and 18 Pro with a raised camera border, MagSafe support and a covered Action Button.",
     "description": "This is a back cover made for the iPhone 17 Pro and iPhone 18 Pro. In my review the points I liked were the raised border around the camera, which keeps the lenses off the table so you may not need a separate lens protector, the cover over the Action Button that still lets you press it, MagSafe support for chargers and accessories, a textured back that is easy to hold, and heat vents. The cut-outs for the ports and speakers are in the right places. It is a budget cover, so check the exact model and your phone version in the Flipkart listing before you order.\n\n[Read my full review (in Malayalam)](/blog/iphone-17-pro-case-review-malayalam/)",
     "highlights": [
@@ -41,7 +44,12 @@
         "store": "Flipkart",
         "link": "https://dl.flipkart.com/dl/haniry-back-cover-apple-iphone-17-pro-5g-18-5g/p/itm61108a5665f41?pid=ACCHZW2E9KZZD3WA"
       }
-    ]
+    ],
+    "brand": "HANIRY",
+    "images": [
+      "/images/products/back-cover-for-iphone-17-pro-18-pro.jpg"
+    ],
+    "priceUpdated": "2026-12-20"
   },
   {
     "title": "Anker 240W USB-C Braided Cable (2 m)",
