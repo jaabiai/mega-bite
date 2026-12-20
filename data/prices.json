@@ -1,6 +1,6 @@
 {
   "_note": "Written automatically by scripts/update-prices.js and scripts/add-flipkart.js. Do not edit by hand.",
-  "updated": "2026-12-20T04:45:07.071Z",
+  "updated": "2026-12-20T04:57:52.485Z",
   "items": {
     "flipkart:CTBHNGFCHEBNNSVW": {
       "price": 298,
@@ -46,6 +46,15 @@
       "title": "K&F Concept 72mm Variable Neutral Density Filter Slim Fader ND2-400 Optical for DSLR Camera Variable ND Filter(72 mm)",
       "mrp": 5999,
       "special": 2359
+    },
+    "flipkart:ACCGJJFGA8HXBABM": {
+      "price": 2832,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-20T04:57:52.485Z",
+      "title": "K&F Concept 67mm Variable Neutral Density Filter Slim Fader ND2-400 Optical for DSLR Camera Variable ND Filter(67 mm)",
+      "mrp": 5999,
+      "special": 2832
     }
   }
 }
