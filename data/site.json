@@ -8,6 +8,7 @@
   "logo": "/images/logo.webp",
   "banner": "",
   "coverSlides": 5,
+  "cover": { "auto": true, "newDays": 14, "dropDays": 14, "minDrop": 3, "perBrand": 2 },
   "accent": "#141210",
   "accent2": "#8a6b45",
   "social": {

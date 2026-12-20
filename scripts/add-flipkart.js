@@ -425,6 +425,7 @@ async function runSearch(query, creds, apiOptions) {
         if (!stub.brand && info.brand) stub.brand = info.brand;
         stub.images = [img.web, ...(Array.isArray(stub.images) ? stub.images.filter((x) => x && x !== img.web) : [])];
         stub.priceUpdated = today;
+        if (!stub.added) stub.added = today; // the home-page slideshow likes new products
         delete stub.pending;
         imageFiles.push(img);
         completed.push({ product: stub, info });
@@ -469,6 +470,7 @@ async function runSearch(query, creds, apiOptions) {
       if (info.brand) product.brand = info.brand;
       product.images = [img.web];
       product.priceUpdated = today;
+      product.added = today; // the home-page slideshow likes new products
       product.offers = offers;
 
       imageFiles.push(img);
