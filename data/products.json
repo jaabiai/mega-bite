@@ -1,5 +1,95 @@
 [
   {
+    "title": "Xiaomi Outdoor Bluetooth Speaker",
+    "category": "Tech & Gadgets",
+    "pending": true,
+    "summary": "A portable Bluetooth speaker from Xiaomi made for the outdoors, with a rugged body and USB Type-C charging.",
+    "description": "This is a portable Bluetooth speaker from Xiaomi that is made to be carried outside. The body has a fabric cover with rubber edges, which gives a good grip and some protection against small drops. In my review I found the sound loud and clear for its size, with decent bass, which is enough for a small room, a picnic or a trip. Xiaomi quotes up to about 12 hours of playback, and the time gets shorter at full volume. It connects by Bluetooth, has an AUX input for a cable, and charges over USB Type-C. It is not meant for big parties, and the specifications can differ between listings, so check the exact model on the store page before you buy.\n\n[Read my full review (in Malayalam)](/blog/xiaomi-outdoor-bluetooth-speaker/)",
+    "highlights": [
+      "Fabric cover with rubber edges for grip",
+      "Bluetooth, plus an AUX input for a cable",
+      "USB Type-C charging",
+      "Up to about 12 hours of playback, according to Xiaomi (less at full volume)",
+      "Made for outdoor use; check the exact water-resistance rating on the listing"
+    ],
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://dl.flipkart.com/dl/mi-sound-outdoor-30w-ip67-upto-12-hours-playback-30-w-bluetooth-speaker/p/itm3ee646ed1fa2f?pid=ACCH6ZHHDNC5YRXU"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://amzn.to/46pFLmt"
+      }
+    ]
+  },
+  {
+    "title": "Back Cover for iPhone 17 Pro / 18 Pro",
+    "category": "Tech & Gadgets",
+    "pending": true,
+    "summary": "A back cover for the iPhone 17 Pro and 18 Pro with a raised camera border, MagSafe support and a covered Action Button.",
+    "description": "This is a back cover made for the iPhone 17 Pro and iPhone 18 Pro. In my review the points I liked were the raised border around the camera, which keeps the lenses off the table so you may not need a separate lens protector, the cover over the Action Button that still lets you press it, MagSafe support for chargers and accessories, a textured back that is easy to hold, and heat vents. The cut-outs for the ports and speakers are in the right places. It is a budget cover, so check the exact model and your phone version in the Flipkart listing before you order.\n\n[Read my full review (in Malayalam)](/blog/iphone-17-pro-case-review-malayalam/)",
+    "highlights": [
+      "Made for the iPhone 17 Pro and iPhone 18 Pro",
+      "Raised border around the camera",
+      "Covers the Action Button",
+      "MagSafe support",
+      "Textured back and heat vents"
+    ],
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://dl.flipkart.com/dl/haniry-back-cover-apple-iphone-17-pro-5g-18-5g/p/itm61108a5665f41?pid=ACCHZW2E9KZZD3WA"
+      }
+    ]
+  },
+  {
+    "title": "Anker 240W USB-C Braided Cable (2 m)",
+    "category": "Tech & Gadgets",
+    "summary": "A 2-metre braided USB-C cable from Anker that supports up to 240 W charging for phones, tablets and laptops.",
+    "description": "This is a 2-metre USB-C to USB-C cable from Anker with a braided nylon cover. It supports up to 240 W power delivery (USB PD 3.1), so one cable can charge a phone quickly and also a laptop, as long as your charger can supply that power. Data speed is the normal USB 2.0 speed of 480 Mbps, which is fine for photos and small files but slow for very large video files. Anker is a well-known charger and cable brand, and a longer cable is handy when the socket is far from the bed or desk. Check the current price on the store page, it changes often.\n\n[Read my full review (in Malayalam)](/blog/anker-240w-usb-type-c-braided-cable/)",
+    "highlights": [
+      "2-metre braided cable",
+      "Up to 240 W charging (USB PD 3.1, needs a charger that can supply it)",
+      "USB 2.0 data speed (480 Mbps)",
+      "Works with phones, tablets and laptops that use USB-C"
+    ],
+    "images": [
+      "/images/products/anker-240w-usb-c-braided-cable.jpg"
+    ],
+    "priceUpdated": "2026-12-20",
+    "offers": [
+      {
+        "store": "Amazon",
+        "link": "https://amzn.to/47AHXJR"
+      }
+    ]
+  },
+  {
+    "title": "Electric Hydraulic Car Jack (12V)",
+    "category": "Car & Bike",
+    "summary": "A car jack that lifts the car at the press of a button, powered from the car's 12 V socket.",
+    "description": "A normal hydraulic jack needs many strokes of the handle. This electric version has a small motor that does the work, so lifting the car is just a button press, which helps older people and anyone who finds the handle hard. It runs from the car's 12 V supply, so it will not work without that power. Choose a model that is rated for more than your car weighs, and check the capacity in the listing. It costs more than a manual jack and needs service if the electric part fails.\n\n**Use it safely:** park on level, firm ground, put on the handbrake, place the jack only on the jack point shown in the car manual, lift just until the tyre clears the ground, and never go under a car that is held only by a jack.\n\nThere are three versions: the jack alone (this link), a [3-in-1 set](https://amzn.to/3T3QHQv) and a [jack kit](https://amzn.to/42kLZ6e). For changing a tyre the jack alone is enough.\n\n[Read my full review (in Malayalam)](/blog/this-electric-hydraulic-jack-will-blow/)",
+    "highlights": [
+      "Lifts the car with a button instead of a hand pump",
+      "Runs from the car's 12 V supply",
+      "Check that the capacity is more than your car's weight",
+      "Also sold as a 3-in-1 set and a kit"
+    ],
+    "images": [
+      "/images/products/electric-hydraulic-car-jack-2.jpg",
+      "/images/products/electric-hydraulic-car-jack-3.jpg",
+      "/images/products/electric-hydraulic-car-jack-4.jpg"
+    ],
+    "priceUpdated": "2026-12-20",
+    "offers": [
+      {
+        "store": "Amazon",
+        "link": "https://amzn.to/4kltMw1"
+      }
+    ]
+  },
+  {
     "title": "Heavy Stainless Steel Chopping Board (35 x 31 cm)",
     "category": "Kitchen",
     "summary": "A flat stainless steel chopping board, 35 cm x 31 cm, for everyday cutting in the kitchen.",
