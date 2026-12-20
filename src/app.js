@@ -457,7 +457,6 @@
   const next = $('#chips-next');
   const original = Array.from(grid.children); // cards and in-feed ads, in their built order
   const cards = $$('.card', grid);
-  const feedAds = $$('[data-feed]', grid);
   let category = '';
 
   const priceOf = (card) => (card.dataset.price === '' ? Infinity : Number(card.dataset.price));
@@ -497,9 +496,6 @@
     if (sorters[sort]) grid.append(...cards.slice().sort(sorters[sort]));
     else grid.append(...original);
 
-    // In-feed ads only make sense in the default, unfiltered list.
-    const customised = Boolean(category || store || term || sort !== 'new');
-    feedAds.forEach((el) => { el.hidden = customised; });
 
     if (count) {
       count.textContent = shown === 1 ? count.dataset.one : count.dataset.many.replace('{n}', String(shown));
