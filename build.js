@@ -133,6 +133,13 @@ const UI_DEFAULTS = {
   allArticles: '← All articles',
   topics: 'Topics',
   allTopics: 'All',
+  allPosts: 'All Posts',
+  latestPosts: 'Latest posts',
+  blogMenu: 'Blog menu',
+  blogSlides: 'Featured posts',
+  articleCountOne: '1 article',
+  articleCount: '{n} articles',
+  newPost: 'New',
   moreToRead: 'More to read',
   postsAbout: 'Posts about {label}',
   newerPosts: '← Newer posts',
@@ -155,6 +162,8 @@ const DEFAULT_SITE = {
   coverSlides: 5,
   // The home-page slideshow picks its products by itself every time the site is built (see pickCoverItems).
   cover: { auto: true, newDays: 14, dropDays: 14, minDrop: 3, perBrand: 2 },
+  // The blog (V Create): its own name and tagline, the posts shown in its cover slideshow (by slug) and the menu (by topic).
+  blog: { name: '', tagline: '', slides: 6, featured: [], menu: [] },
   accent: '#141210',
   accent2: '#8a6b45',
   social: {},
@@ -417,11 +426,14 @@ const pages = loadMdDir('content/pages').sort((a, b) => PAGE_ORDER.indexOf(a.slu
 const posts = loadMdDir('content/posts').sort((a, b) => (a.date === b.date ? (a.slug < b.slug ? -1 : 1) : a.date < b.date ? 1 : -1));
 
 // Topics (Blogger labels): /blog/label/<topic>/
+// "TIPS & TRICKS" (all capitals, as Blogger often has it) is shown as "Tips & Tricks".
+const prettyLabel = (s) =>
+  s === s.toUpperCase() && /[A-Z]/.test(s) ? s.toLowerCase().replace(/(^|[\s&(/-])([a-z])/g, (m, a, b) => a + b.toUpperCase()) : s;
 const topics = new Map();
 for (const post of posts) {
   for (const label of post.labels) {
     const key = label.toLowerCase();
-    if (!topics.has(key)) topics.set(key, { label, slug: '', posts: [] });
+    if (!topics.has(key)) topics.set(key, { label: prettyLabel(label), slug: '', posts: [] });
     topics.get(key).posts.push(post);
   }
 }
@@ -438,6 +450,15 @@ const topicList = [...topics.values()].sort((a, b) => b.posts.length - a.posts.l
 }
 const topicOf = (label) => topics.get(label.toLowerCase());
 const POSTS_PER_PAGE = 12;
+
+// The blog menu: the topics named in data/site.json (blog.menu); without that, the biggest topics.
+const blogName = site.blog.name || ui.blog;
+const blogTagline = site.blog.tagline || ui.blogIntro;
+const blogMenuTopics = [];
+for (const name of site.blog.menu && site.blog.menu.length ? site.blog.menu : topicList.filter((t) => t.posts.length >= 4).slice(0, 6).map((t) => t.label)) {
+  const t = topicOf(String(name));
+  if (t && !blogMenuTopics.includes(t)) blogMenuTopics.push(t);
+}
 
 /* --------------------------------------------------------------- products */
 
@@ -874,7 +895,7 @@ ${head({ title, description, urlPath, type, noindex, image, jsonLd })}
 ${body}
 ${footerHtml()}
 </div>
-${needsJs ? `<script src="${u('/app.js')}?v=${fileHash('src/app.js')}" defer></script>` : ''}
+${needsJs || bodyClass === 'is-blog' ? `<script src="${u('/app.js')}?v=${fileHash('src/app.js')}" defer></script>` : ''}
 </body>
 </html>
 `;
@@ -1233,8 +1254,11 @@ function tabsHtml(active, cls = 'tabs') {
   return `<nav class="${cls}" aria-label="${esc(ui.sections)}">${tab('shop', u('/'), ui.shop)}${posts.length ? tab('blog', u('/blog/'), ui.blog) : ''}</nav>`;
 }
 
-function topBar(active = '') {
-  return `<div class="bar"><a class="bar-brand" href="${u('/')}">${esc(site.name)}</a>${tabsHtml(active, 'bar-nav')}${active === 'shop' ? quickHtml() : ''}</div>`;
+function topBar(active = '', menuActive = '') {
+  return (
+    `<div class="bar"><a class="bar-brand" href="${u(active === 'blog' ? '/blog/' : '/')}">${esc(active === 'blog' ? blogName : site.name)}</a>${tabsHtml(active, 'bar-nav')}${active === 'shop' ? quickHtml() : ''}</div>` +
+    (active === 'blog' ? blogMenu(menuActive) : '')
+  );
 }
 
 function productBody(p) {
@@ -1333,7 +1357,7 @@ function postMeta(post, withTopics) {
       const t = topicOf(l);
       if (t) bits.push(`<a href="${u(`/blog/label/${t.slug}/`)}">${esc(t.label)}</a>`);
     }
-  } else if (post.labels[0]) bits.push(esc(post.labels[0]));
+  } else if (post.labels[0]) bits.push(esc((topicOf(post.labels[0]) || { label: post.labels[0] }).label));
   return bits.length ? `<p class="meta">${bits.join(' · ')}</p>` : '';
 }
 
@@ -1346,19 +1370,81 @@ function postCard(post) {
   );
 }
 
-function topicChips(activeSlug) {
-  if (!topicList.length) return '';
-  const chip = (href, label, count, on) =>
-    `<a class="tag" href="${href}"${on ? ' aria-current="page"' : ''}>${esc(label)}${count ? ` <span>${count}</span>` : ''}</a>`;
+// The blog menu (like a normal website): All Posts + the main topics. active = '' (none), 'all' or a topic slug.
+function blogMenu(active = '') {
+  const item = (href, label, on) => `<a href="${href}"${on ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
   return (
-    `<nav class="tags" aria-label="${esc(ui.topics)}">${chip(u('/blog/'), ui.allTopics, posts.length, !activeSlug)}` +
-    // only the topics with 2 or more posts get a chip (every topic still has its own page), at most 10, plus the open one
-    topicList
-      .filter((t, i) => t.slug === activeSlug || (t.posts.length >= 2 && topicList.slice(0, i).filter((x) => x.posts.length >= 2).length < 10))
-      .map((t) => chip(u(`/blog/label/${t.slug}/`), t.label, t.posts.length, t.slug === activeSlug))
-      .join('') +
-    '</nav>'
+    `<nav class="blog-menu" aria-label="${esc(ui.blogMenu)}"><div class="blog-menu-in">` +
+    item(u('/blog/'), ui.allPosts, active === 'all') +
+    blogMenuTopics.map((t) => item(u(`/blog/label/${t.slug}/`), t.label, t.slug === active)).join('') +
+    // keeps the open menu item in view on a phone, where the menu scrolls sideways
+    `</div></nav><script>document.querySelectorAll('.blog-menu [aria-current]').forEach(function(a){var m=a.parentNode;m.scrollLeft=a.offsetLeft-(m.clientWidth-a.offsetWidth)/2})</script>`
   );
+}
+
+// One card in the blog grid: picture, topic, title, short text, date.
+function postTile(post, i) {
+  const t = post.labels[0] ? topicOf(post.labels[0]) : null;
+  const pic = post.image
+    ? `<img src="${esc(imgSrc(post.image))}" alt="" width="1200" height="675"${i < 3 ? '' : ' loading="lazy"'} decoding="async">`
+    : `<span class="tile-ph" aria-hidden="true">${site.logo ? `<img src="${u(site.logo)}" alt="" width="72" height="72">` : ''}</span>`;
+  return (
+    `<li class="tile"><a class="tile-link" href="${u(`/blog/${post.slug}/`)}"><span class="tile-img">${pic}</span>` +
+    `<span class="tile-body">${t ? `<span class="tile-tag">${esc(t.label)}</span>` : ''}` +
+    `<h2>${esc(post.title)}</h2>${post.description ? `<span class="tile-desc">${esc(post.description)}</span>` : ''}` +
+    `${post.date && fmtDate(post.date) ? `<span class="tile-date">${esc(fmtDate(post.date))}</span>` : ''}</span></a></li>`
+  );
+}
+
+// Slideshow posts: the ones named in data/site.json (blog.featured) first, then the newest ones, only posts with a picture.
+function pickBlogSlides() {
+  const n = Math.max(0, Math.min(10, Math.floor(Number(site.blog.slides) || 0)));
+  const picks = [];
+  const add = (post, why) => post && post.image && picks.length < n && !picks.some((k) => k.post === post) && picks.push({ post, why });
+  for (const slug of site.blog.featured || []) add(posts.find((x) => x.slug === slug), 'featured');
+  for (const post of posts) add(post, 'new');
+  return picks;
+}
+
+// Cover of the blog pages: same look as the shop home (slideshow + round logo in the middle).
+function blogCoverHtml() {
+  const picks = pickBlogSlides();
+  const slides = picks
+    .map(({ post, why }, i) => {
+      const src = esc(imgSrc(post.image));
+      const img = `<img src="${src}" alt="" width="1200" height="675" decoding="async"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
+      return (
+        `<a class="slide${i === 0 ? ' is-active' : ''}" href="${u(`/blog/${post.slug}/`)}" aria-label="${esc(post.title)}"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
+        `<span class="slide-bg" aria-hidden="true">${img}</span><span class="slide-fg">${img}</span>` +
+        `<span class="slide-tag${why === 'featured' ? ' is-trending' : ''}">${esc(why === 'featured' ? ui.featured : ui.newPost)}</span></a>`
+      );
+    })
+    .join('');
+  const dots =
+    picks.length > 1
+      ? `<div class="slide-dots js-only" role="group" aria-label="${esc(ui.blogSlides)}">${picks
+          .map((_, i) => `<button type="button" class="slide-dot" aria-label="${esc(fill2(ui.slideN, { n: i + 1 }))}" aria-current="${i === 0}"></button>`)
+          .join('')}</div>`
+      : '';
+  const photo = site.logo
+    ? `<div class="photo"><img src="${u(site.logo)}" alt="${esc(blogName)}" width="104" height="104"></div>`
+    : `<div class="photo"><span class="photo-mark" aria-hidden="true">${esc([...blogName][0].toUpperCase())}</span></div>`;
+  return (
+    `<header class="cover cover--blog"><div class="cover-img banner">` +
+    (picks.length ? `<div class="slides" id="slides" role="region" aria-roledescription="carousel" aria-label="${esc(ui.blogSlides)}">${slides}</div>${dots}` : '') +
+    `</div>${photo}</header>`
+  );
+}
+
+// Top of every blog list page: slideshow, logo, name, Shop | Blog switch, menu.
+function blogHeader({ home, active }) {
+  return `${blogCoverHtml()}
+<section class="id id--blog">
+${home ? `<h1>${esc(blogName)}</h1>` : `<p class="id-name"><a href="${u('/blog/')}">${esc(blogName)}</a></p>`}
+<p class="bio">${esc(blogTagline)}</p>
+${tabsHtml('blog')}
+</section>
+${blogMenu(active)}`;
 }
 
 // "More to read": other posts on the same topic first, then the newest ones
@@ -1373,6 +1459,7 @@ function moreToReadHtml(post) {
 
 function emitPostList({ list, base, heading, intro, titleBase, activeTopic }) {
   const total = Math.max(1, Math.ceil(list.length / POSTS_PER_PAGE));
+  const inMenu = blogMenuTopics.some((t) => t.slug === activeTopic);
   for (let n = 1; n <= total; n++) {
     const urlPath = n === 1 ? base : `${base}page/${n}/`;
     const href = (k) => u(k === 1 ? base : `${base}page/${k}/`);
@@ -1386,24 +1473,35 @@ function emitPostList({ list, base, heading, intro, titleBase, activeTopic }) {
               `<span>${esc(fill2(ui.pageOf, { n, total }))}</span>` +
               `${n < total ? `<a rel="next" href="${href(n + 1)}">${esc(ui.olderPosts)}</a>` : '<span></span>'}</nav>`
             : '';
-        const html = list.length ? `${topicChips(activeTopic)}<ul class="post-list">${slice.map(postCard).join('')}</ul>${pager}` : `<p>${esc(ui.noPosts)}</p>`;
+        const home = !activeTopic;
+        const count = list.length === 1 ? ui.articleCountOne : fill2(ui.articleCount, { n: list.length });
+        const head = home
+          ? `<h2>${esc(ui.latestPosts)}</h2>`
+          : `<h1>${esc(heading)}</h1>`;
+        const grid = list.length ? `<ul class="post-grid">${slice.map(postTile).join('')}</ul>${pager}` : `<p>${esc(ui.noPosts)}</p>`;
         return shell({
-          title: `${titleBase}${n > 1 ? ` (${fill2(ui.pageOf, { n, total })})` : ''} — ${site.name}`,
+          title: home && n === 1 ? `${blogName} — ${blogTagline}` : `${titleBase}${n > 1 ? ` (${fill2(ui.pageOf, { n, total })})` : ''} — ${home ? blogName : `${blogName} · ${site.name}`}`,
           description: intro,
           urlPath,
-          noindex: !!activeTopic || n > 1,
-          body: innerBody({ section: 'blog', title: heading, meta: `<p class="meta">${esc(intro)}</p>`, html }),
+          // the menu topics are proper sections of the site and may be found in Google; other topic lists and later pages stay out
+          noindex: n > 1 || (!!activeTopic && !inMenu),
+          bodyClass: 'is-blog',
+          body: `${blogHeader({ home: !activeTopic, active: activeTopic || 'all' })}
+<main id="main" class="blog-main">
+<div class="blog-head">${head}<p class="meta">${esc(count)}</p></div>
+${grid}
+</main>`,
         });
       },
-      { listed: !activeTopic && n === 1 },
+      { listed: (!activeTopic || inMenu) && n === 1 },
     );
   }
 }
 
 /* ---- inner pages ---- */
 
-function innerBody({ title, meta = '', html, after = '', back = '', section = '' }) {
-  return `${topBar(section)}
+function innerBody({ title, meta = '', html, after = '', back = '', section = '', menuActive = '' }) {
+  return `${topBar(section, menuActive)}
 <main id="main" class="prose-wrap">
 <article class="prose">
 <h1>${esc(title)}</h1>
@@ -1473,7 +1571,7 @@ function build() {
   }
 
   // /blog/ (with pages) and one list per topic
-  emitPostList({ list: posts, base: '/blog/', heading: ui.blog, intro: ui.blogIntro, titleBase: ui.blog, activeTopic: '' });
+  emitPostList({ list: posts, base: '/blog/', heading: ui.allPosts, intro: ui.blogIntro, titleBase: ui.allPosts, activeTopic: '' });
   for (const t of topicList) {
     emitPostList({
       list: t.posts,
@@ -1509,6 +1607,7 @@ function build() {
           : null,
         body: innerBody({
           section: 'blog',
+          menuActive: (blogMenuTopics.find((t) => post.labels.some((l) => l.toLowerCase() === t.label.toLowerCase())) || {}).slug || '',
           title: post.title,
           meta: postMeta(post, true),
           html: markdown(post.body, mdOpts),
