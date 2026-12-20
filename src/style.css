@@ -1078,6 +1078,40 @@ body::before {
 /* ---------- a row that scrolls sideways bends away at both ends, like words on a glass cylinder ---------- */
 .lg-bend.lg-bend { transform: perspective(240px) rotateY(var(--bend, 0deg)) scale(var(--bs, 1)); transition: scale .4s var(--lg-spring), color .2s, box-shadow .25s; }
 
+/* ---------- share / like / comments on blog posts ---------- */
+.top-share { margin: 12px 0 0; }
+.prose .top-share a.btn { color: var(--ink); text-decoration: none; }
+.top-share .btn svg { width: 16px; height: 16px; }
+.social, .comments { margin: 32px 0 0; }
+.social h2, .comments h2 { margin: 0 0 14px; font-size: 18px; line-height: 1.4; }
+.social-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.share-list { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.share-list .btn .dot { width: 22px; height: 22px; font-size: 11px; }
+.count { font-variant-numeric: tabular-nums; }
+.count:empty { display: none; }
+[data-like][aria-pressed="true"] { color: #d6285f; }
+[data-like][aria-pressed="true"] .i-heart { fill: currentColor; }
+[data-like]:disabled { opacity: 1; cursor: default; }
+.social-msg { min-height: 20px; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.comment-list { margin: 0 0 8px; padding: 0; list-style: none; }
+.comment-list li { padding: 14px 0; border-bottom: 1px solid rgba(120, 100, 70, .16); }
+.c-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 0 4px; font-size: 14px; }
+.c-head span { font-size: 12px; color: var(--muted); }
+.c-body { margin: 0; font-size: 15px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-form { display: grid; gap: 14px; margin-top: 18px; padding: 18px; background: rgba(255, 255, 255, .5); border: 1px solid rgba(255, 255, 255, .85); border-radius: 20px; box-shadow: 0 14px 30px -20px rgba(48, 32, 12, .45), inset 0 1px 0 #fff; }
+.comment-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+.comment-form input:not(.hp), .comment-form textarea { width: 100%; padding: 12px 14px; font: inherit; font-size: 16px; font-weight: 400; color: var(--ink); background: rgba(255, 255, 255, .7); border: 1px solid rgba(120, 100, 70, .22); border-radius: 14px; box-shadow: inset 0 1px 3px rgba(60, 40, 20, .1); }
+.comment-form textarea { min-height: 110px; resize: vertical; }
+.comment-form input:focus, .comment-form textarea:focus { outline: 2px solid var(--accent2); outline-offset: 1px; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.form-note { margin: 0; font-size: 12px; color: var(--muted); }
+.comment-form .btn { justify-self: start; }
+.form-msg { min-height: 20px; margin: 0; font-size: 14px; }
+.form-msg.is-good { color: var(--good); }
+.form-msg.is-bad { color: #b3261e; }
+/* keep the ad well away from buttons, so nobody taps it by accident */
+.ad { margin-block: 32px; }
+
 /* ---------- fallbacks ---------- */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .tabs, .bar-nav, .bar, .search input, .tools select, .sheet, .foot, .chips-next, .sheet-close { background: rgba(255, 255, 255, .92); }

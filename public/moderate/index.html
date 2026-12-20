@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Comments — moderation</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px 16px 60px; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1c1813; background: #f6f1e8; }
+  main { max-width: 720px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  h2 { margin: 28px 0 10px; font-size: 17px; }
+  p.hint { margin: 0 0 16px; color: #6b6558; font-size: 14px; }
+  form, .item { padding: 14px; background: #fff; border: 1px solid #e4dccd; border-radius: 14px; margin-bottom: 12px; }
+  label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+  input { width: 100%; padding: 12px; font-size: 16px; border: 1px solid #cfc6b4; border-radius: 10px; }
+  button { padding: 10px 18px; font-size: 15px; font-weight: 600; color: #fff; background: #1c1813; border: 0; border-radius: 999px; cursor: pointer; }
+  button.ghost { color: #1c1813; background: #fff; border: 1px solid #cfc6b4; }
+  button.bad { background: #b3261e; }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .meta { margin: 0 0 6px; font-size: 13px; color: #6b6558; }
+  .text { margin: 0; white-space: pre-wrap; word-break: break-word; }
+  #msg { min-height: 22px; margin: 10px 0; font-size: 14px; color: #b3261e; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Comments</h1>
+  <p class="hint">Approve or delete the comments visitors wrote. Only you can open this list. · കമൻറുകൾ അംഗീകരിക്കുകയോ ഒഴിവാക്കുകയോ ചെയ്യാം.</p>
+
+  <form id="login">
+    <label for="token">Your admin password (the ADMIN_TOKEN you saved in Cloudflare)</label>
+    <input id="token" type="password" autocomplete="current-password" required>
+    <div class="row"><button type="submit">Open</button></div>
+  </form>
+  <p id="msg" role="status" aria-live="polite"></p>
+
+  <section id="app" hidden>
+    <div class="row"><button class="ghost" id="reload" type="button">Refresh</button> <button class="ghost" id="logout" type="button">Close</button></div>
+    <h2>Waiting for approval (<span id="pcount">0</span>) · കാത്തിരിക്കുന്നവ</h2>
+    <div id="pending"></div>
+    <h2>Recently approved · അംഗീകരിച്ചവ</h2>
+    <div id="recent"></div>
+  </section>
+</main>
+<script>
+(function () {
+  var API = '/api/social-admin';
+  var $ = function (id) { return document.getElementById(id); };
+  var token = sessionStorage.getItem('vc-admin') || '';
+
+  function say(t) { $('msg').textContent = t || ''; }
+
+  function call(method, body) {
+    return fetch(API, {
+      method: method,
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; });
+    });
+  }
+
+  function item(c, buttons) {
+    var box = document.createElement('div');
+    box.className = 'item';
+    var meta = document.createElement('p');
+    meta.className = 'meta';
+    meta.textContent = c.n + ' · ' + c.d + ' · /blog/' + c.slug + '/';
+    var text = document.createElement('p');
+    text.className = 'text';
+    text.textContent = c.t;
+    var row = document.createElement('div');
+    row.className = 'row';
+    buttons.forEach(function (b) { row.appendChild(b); });
+    box.appendChild(meta); box.appendChild(text); box.appendChild(row);
+    return box;
+  }
+
+  function action(label, cls, name, id, btn) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = label; if (cls) b.className = cls;
+    b.addEventListener('click', function () {
+      b.disabled = true;
+      call('POST', { action: name, id: id }).then(function (j) {
+        if (j.ok) load(); else { say('Could not do that (' + (j.error || j.status) + ')'); b.disabled = false; }
+      });
+    });
+    return b;
+  }
+
+  function show(j) {
+    $('pcount').textContent = j.pending.length;
+    var p = $('pending'), r = $('recent');
+    p.textContent = ''; r.textContent = '';
+    if (!j.pending.length) { var e = document.createElement('p'); e.className = 'hint'; e.textContent = 'Nothing is waiting.'; p.appendChild(e); }
+    j.pending.forEach(function (c) { p.appendChild(item(c, [action('Approve', '', 'approve', c.id), action('Delete', 'bad', 'delete', c.id)])); });
+    if (!j.recent.length) { var f = document.createElement('p'); f.className = 'hint'; f.textContent = 'No approved comments yet.'; r.appendChild(f); }
+    j.recent.forEach(function (c) { r.appendChild(item(c, [action('Delete', 'bad', 'delete', c.id)])); });
+  }
+
+  function load() {
+    say('');
+    call('GET').then(function (j) {
+      if (j.ok) { $('login').hidden = true; $('app').hidden = false; show(j); return; }
+      $('app').hidden = true; $('login').hidden = false;
+      sessionStorage.removeItem('vc-admin');
+      say(j.error === 'wrong-token' ? 'That password is not right.' :
+          j.error === 'slow-down' ? 'Too many tries. Please wait 15 minutes.' :
+          j.error === 'not-configured' ? 'The comment storage (KV) is not connected yet. See the README.' :
+          j.error === 'no-token' ? 'ADMIN_TOKEN is not set in Cloudflare yet (at least 12 characters).' :
+          'Could not open (' + (j.error || j.status) + ').');
+    }).catch(function () { say('No connection.'); });
+  }
+
+  $('login').addEventListener('submit', function (e) {
+    e.preventDefault();
+    token = $('token').value.trim();
+    sessionStorage.setItem('vc-admin', token);
+    $('token').value = '';
+    load();
+  });
+  $('reload').addEventListener('click', load);
+  $('logout').addEventListener('click', function () { sessionStorage.removeItem('vc-admin'); token = ''; $('app').hidden = true; $('login').hidden = false; });
+  if (token) load();
+})();
+</script>
+</body>
+</html>

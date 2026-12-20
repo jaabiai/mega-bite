@@ -8,7 +8,7 @@ This policy explains what happens to information when you visit {{url}} ("the si
 
 # Information I collect
 
-I don't ask you to create an account, and the site has no sign-up or comment forms, so I don't collect your name, email address or other personal details directly. If you email me, I receive your email address and whatever you write, and I use it only to reply.
+I don't ask you to create an account and there is no sign-up. I don't collect your email address or other personal details directly, except what you choose to write in a blog comment (see "Likes, comments and sharing" below). If you email me, I receive your email address and whatever you write, and I use it only to reply.
 
 Like most websites, the hosting provider automatically processes technical data needed to deliver the pages, such as your IP address, browser type, device type and the pages you request. This is used to run and secure the site.
 
@@ -23,6 +23,14 @@ Where required by law (for example for visitors in the European Economic Area, t
 # Wishlist, cart and recently viewed
 
 The shop has a wishlist, a cart (a shopping list) and a "recently viewed" list. They are saved only in your own browser, on your own device (in its local storage, not in cookies), so the site can show them again when you come back. They are not sent to me or to anyone else, they contain no personal details (only which products you saved), and you can empty them with the "Remove" and "Clear all" buttons or by clearing the site data in your browser. The cart does not take payments: you buy each product on the store's own website.
+
+# Likes, comments and sharing
+
+Blog posts have Like and Comment buttons. When you press Like, the like is added to that post's total. To limit abuse, a one-way scrambled code made from your IP address (it cannot be turned back into the address) is kept for up to one hour to count how many likes or comments came from the same place. Your browser also remembers on your own device which posts you liked, so the heart stays filled.
+
+If you write a comment, the name you type and your comment are saved so I can read it. A comment is shown on the post only after I approve it, and I can delete any comment. Please don't write personal details such as your phone number or address in a comment, because approved comments are public. Links are not allowed in comments. To have a comment removed, email {{email}}.
+
+The Share buttons (WhatsApp, Telegram, Facebook, X, Email and your phone's own share menu) simply open that service with the post's title and address. Nothing is sent to those services until you press a button, and this site loads none of their scripts.
 
 # Affiliate links
 

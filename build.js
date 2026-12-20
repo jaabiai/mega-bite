@@ -141,6 +141,27 @@ const UI_DEFAULTS = {
   articleCount: '{n} articles',
   newPost: 'New',
   moreToRead: 'More to read',
+  share: 'Share',
+  shareThis: 'Enjoyed this post? Share it',
+  shareOn: 'Share on',
+  shareMore: 'Share…',
+  copyLink: 'Copy link',
+  linkCopied: 'Link copied',
+  like: 'Like',
+  liked: 'Liked',
+  comment: 'Comment',
+  commentsTitle: 'Comments',
+  noComments: 'No comments yet. Be the first!',
+  yourName: 'Your name',
+  yourComment: 'Your comment',
+  postComment: 'Post comment',
+  commentNote: 'Comments are read before they appear. Please be kind. Links are not allowed.',
+  commentThanks: 'Thank you! Your comment will appear once it is approved.',
+  errName: 'Please write your name.',
+  errText: 'Please write a comment (3 to 600 characters).',
+  errLinks: 'Links are not allowed in comments.',
+  errSlow: 'Too many tries. Please wait a little and try again.',
+  errFail: 'Sorry, that did not work. Please try again later.',
   postsAbout: 'Posts about {label}',
   newerPosts: '← Newer posts',
   olderPosts: 'Older posts →',
@@ -351,6 +372,7 @@ function prepareDist() {
   fs.copyFileSync(path.join(ROOT, 'src/style.css'), path.join(DIST, 'style.css'));
   fs.copyFileSync(path.join(ROOT, 'src/app.js'), path.join(DIST, 'app.js'));
   fs.copyFileSync(path.join(ROOT, 'src/glass.js'), path.join(DIST, 'glass.js'));
+  fs.copyFileSync(path.join(ROOT, 'src/social.js'), path.join(DIST, 'social.js'));
   // The glass-bending filters for Chrome-based browsers (see "Liquid glass" in src/style.css). The little pictures
   // inside say how far to push the background near the edge of a shape; made by scripts/make-lens-maps.py.
   {
@@ -910,6 +932,77 @@ const LENS_DEFS =
   `<feImage href="data:image/png;base64,${fs.readFileSync(path.join(ROOT, 'src/lens-text.png')).toString('base64')}" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="m"/>` +
   `<feDisplacementMap in="SourceGraphic" in2="m" scale=".1" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;
 
+/* ------------------------------------------------------------- share / like / comments on blog posts */
+
+const SHARE_ICON =
+  '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v14"/></svg>';
+const COMMENT_ICON =
+  '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+
+// Share always works: these are plain links to each app's own share page (no scripts, no tracking).
+// On a phone the "Share…" button (src/social.js) opens the phone's own share sheet instead.
+function shareTargets(title, url) {
+  const e = encodeURIComponent;
+  return [
+    { label: 'WhatsApp', mark: 'W', color: '#25d366', href: `https://wa.me/?text=${e(`${title}\n${url}`)}` },
+    { label: 'Telegram', mark: 'T', color: '#2aabee', href: `https://t.me/share/url?url=${e(url)}&text=${e(title)}` },
+    { label: 'Facebook', mark: 'f', color: '#1877f2', href: `https://www.facebook.com/sharer/sharer.php?u=${e(url)}` },
+    { label: 'X', mark: 'X', color: '#111111', href: `https://twitter.com/intent/tweet?text=${e(title)}&url=${e(url)}` },
+    { label: 'Email', mark: '@', color: '#64748b', href: `mailto:?subject=${e(title)}&body=${e(`${title}\n${url}`)}`, mail: true },
+  ];
+}
+
+// small "Share" button under the post title
+function topShareHtml() {
+  return `<p class="top-share"><a class="btn btn-outline btn-sm" href="#share" data-share-top>${SHARE_ICON}${lt(esc(ui.share))}</a></p>`;
+}
+
+// the bar after the article: Like · Comment · Share…, then the share buttons
+function socialHtml(post, urlPath) {
+  const url = absolute(urlPath) || u(urlPath);
+  const text = {
+    copied: ui.linkCopied, liked: ui.liked, thanks: ui.commentThanks, name: ui.errName, text: ui.errText,
+    links: ui.errLinks, slow: ui.errSlow, fail: ui.errFail, none: ui.noComments, comments: ui.commentsTitle,
+  };
+  return (
+    `<section class="social" id="share" data-social data-slug="${esc(post.slug)}" data-api="${esc(u('/api/social'))}" ` +
+    `data-title="${esc(post.title)}" data-url="${esc(url)}" data-ui="${esc(JSON.stringify(text))}">` +
+    `<h2>${esc(ui.shareThis)}</h2>` +
+    `<div class="social-actions">` +
+    `<button type="button" class="btn btn-outline" data-like aria-pressed="false" hidden>${HEART_ICON}${lt(esc(ui.like))}<span class="count" data-like-count></span></button>` +
+    `<a class="btn btn-outline" href="#comments" data-comment-jump hidden>${COMMENT_ICON}${lt(esc(ui.comment))}<span class="count" data-comment-count></span></a>` +
+    `<button type="button" class="btn btn-outline" data-share-native hidden>${SHARE_ICON}${lt(esc(ui.shareMore))}</button>` +
+    `</div>` +
+    `<ul class="share-list" aria-label="${esc(ui.shareOn)}">` +
+    shareTargets(post.title, url)
+      .map(
+        (t) =>
+          `<li><a class="btn btn-outline" href="${esc(t.href)}"${t.mail ? '' : ' target="_blank" rel="noopener noreferrer"'}>` +
+          `<span class="dot" style="background:${t.color}" aria-hidden="true">${esc(t.mark)}</span>${lt(esc(t.label))}</a></li>`,
+      )
+      .join('') +
+    `<li><button type="button" class="btn btn-outline" data-copy hidden>${lt(esc(ui.copyLink))}</button></li>` +
+    `</ul><p class="social-msg" role="status" aria-live="polite" data-social-msg></p></section>`
+  );
+}
+
+// comments: hidden until the visitor's browser confirms that the comment storage is connected
+function commentsHtml() {
+  return (
+    `<section class="comments" id="comments" data-comments hidden>` +
+    `<h2>${esc(ui.commentsTitle)} <span class="count" data-comment-total></span></h2>` +
+    `<ul class="comment-list" data-comment-list></ul>` +
+    `<p class="panel-empty" data-no-comments>${esc(ui.noComments)}</p>` +
+    `<form class="comment-form" data-comment-form novalidate>` +
+    `<label>${esc(ui.yourName)}<input name="name" maxlength="40" autocomplete="nickname" required></label>` +
+    `<label>${esc(ui.yourComment)}<textarea name="text" maxlength="600" rows="4" required></textarea></label>` +
+    `<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">` +
+    `<p class="form-note">${esc(ui.commentNote)}</p>` +
+    `<button type="submit" class="btn btn-solid">${lt(esc(ui.postComment))}</button>` +
+    `<p class="form-msg" role="status" aria-live="polite" data-form-msg></p></form></section>`
+  );
+}
+
 function shell({ title, description, urlPath, body, type, noindex, image, jsonLd, bodyClass = '', slug = '' }) {
   const needsJs = bodyClass === 'is-home' || bodyClass === 'is-product';
   const wide = bodyClass !== 'is-home'; // home keeps the narrow app-style column; every other page is a bit wider
@@ -926,6 +1019,7 @@ ${body}
 ${footerHtml()}
 </div>
 <script src="${u('/glass.js')}?v=${fileHash('src/glass.js')}" defer></script>
+${bodyClass === 'is-post' ? `<script src="${u('/social.js')}?v=${fileHash('src/social.js')}" defer></script>` : ''}
 ${needsJs || bodyClass === 'is-blog' ? `<script src="${u('/app.js')}?v=${fileHash('src/app.js')}" defer></script>` : ''}
 </body>
 </html>
@@ -1623,6 +1717,7 @@ function build() {
         description: post.description,
         urlPath,
         type: 'article',
+        bodyClass: 'is-post',
         image: cover,
         jsonLd: BASE
           ? {
@@ -1640,9 +1735,9 @@ function build() {
           section: 'blog',
           menuActive: (blogMenuTopics.find((t) => post.labels.some((l) => l.toLowerCase() === t.label.toLowerCase())) || {}).slug || '',
           title: post.title,
-          meta: postMeta(post, true),
+          meta: postMeta(post, true) + topShareHtml(),
           html: markdown(post.body, mdOpts),
-          after: adUnit('article') + moreToReadHtml(post),
+          after: socialHtml(post, urlPath) + adUnit('article') + commentsHtml() + moreToReadHtml(post),
           back: `<p class="back"><a href="${u('/blog/')}">${esc(ui.allArticles)}</a> · <a href="${u('/')}">${esc(ui.backToShop)}</a></p>`,
         }),
       }),
@@ -1674,7 +1769,7 @@ function build() {
       '\n</urlset>\n',
   );
   write('catalog.json', catalogJson());
-  write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`);
+  write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /moderate/\nDisallow: /api/\n\nSitemap: ${base}/sitemap.xml\n`);
   if (LIVE) write('prices-ids.json', `${JSON.stringify({ amazonTag: String(site.affiliate.amazonTag || '').trim(), ids: liveIds })}\n`);
   if (adsOn) write('ads.txt', `google.com, ${adsId.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`);
 }

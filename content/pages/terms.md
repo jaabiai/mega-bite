@@ -20,6 +20,10 @@ Some links are affiliate links and the site may show advertising. See the [affil
 
 Unless stated otherwise, the text, design and original images on this site belong to {{name}}. Product names, logos and trademarks belong to their respective owners. Please don't copy or republish my content without permission.
 
+# Comments
+
+If you write a comment, you agree that it is your own, that it is not unlawful, abusive, misleading or spam, and that it contains no links or personal details of other people. I read every comment before it appears and may refuse or delete any comment at any time without giving a reason.
+
 # Liability
 
 To the extent allowed by law, I'm not liable for any loss or damage arising from your use of the site or from purchases you make on third-party websites.
