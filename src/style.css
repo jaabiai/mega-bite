@@ -1086,13 +1086,24 @@ body::before {
 .social h2, .comments h2 { margin: 0 0 14px; font-size: 18px; line-height: 1.4; }
 .social-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
 .share-list { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.share-list .btn .dot { width: 22px; height: 22px; font-size: 11px; }
+/* each platform's own mark in a round badge */
+.sicon {
+  display: grid; place-items: center; flex: none; width: 46px; height: 46px; overflow: hidden; border-radius: 50%;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 52%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35), inset 0 -3px 5px rgba(0, 0, 0, .14), 0 5px 10px -5px rgba(20, 16, 12, .55);
+}
+.sicon svg { display: block; width: 24px; height: 24px; }
+.sicon.is-full { background-image: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), 0 5px 10px -5px rgba(20, 16, 12, .55); }
+.sicon.is-full svg { width: 100%; height: 100%; }
+.share-list .sicon { width: 26px; height: 26px; margin-left: -6px; }
+.share-list .sicon svg { width: 15px; height: 15px; }
+.share-list .sicon.is-full svg { width: 100%; height: 100%; }
 .count { font-variant-numeric: tabular-nums; }
 .count:empty { display: none; }
 [data-like][aria-pressed="true"] { color: #d6285f; }
 [data-like][aria-pressed="true"] .i-heart { fill: currentColor; }
 [data-like]:disabled { opacity: 1; cursor: default; }
-.social-msg { min-height: 20px; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.social-msg, .prose .social-msg { min-height: 20px; margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .comment-list { margin: 0 0 8px; padding: 0; list-style: none; }
 .comment-list li { padding: 14px 0; border-bottom: 1px solid rgba(120, 100, 70, .16); }
 .c-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 0 4px; font-size: 14px; }
@@ -1109,6 +1120,58 @@ body::before {
 .form-msg { min-height: 20px; margin: 0; font-size: 14px; }
 .form-msg.is-good { color: var(--good); }
 .form-msg.is-bad { color: #b3261e; }
+/* the floating Share button (src/social.js hides it near ads, the comment form and the footer) */
+.share-fab, .prose a.share-fab {
+  position: fixed; z-index: 30; display: grid; place-items: center; width: 54px; height: 54px; isolation: isolate;
+  right: max(16px, env(safe-area-inset-right)); bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px));
+  color: #fff; text-decoration: none; -webkit-tap-highlight-color: transparent;
+  background: var(--lg-dark); border-radius: 50%;
+  box-shadow: var(--lg-dark-rim), 0 0 0 1.5px rgba(255, 255, 255, .6), 0 16px 28px -10px rgba(20, 16, 12, .7);
+  transition: opacity .3s, translate .45s var(--lg-spring), scale .4s var(--lg-spring), box-shadow .25s;
+}
+.share-fab svg { width: 24px; height: 24px; }
+.share-fab::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none; opacity: .5;
+  background:
+    radial-gradient(ellipse 36% 22% at 36% 21%, rgba(255, 255, 255, .95), rgba(255, 255, 255, .4) 58%, rgba(255, 255, 255, 0)),
+    radial-gradient(ellipse 20% 16% at 70% 80%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0));
+}
+.share-fab.is-away { opacity: 0; visibility: hidden; pointer-events: none; translate: 0 16px; transition: opacity .25s, translate .3s, visibility 0s .3s; }
+
+/* the share popup: one big glass tile per platform */
+.share-sheet .sheet-ttl h3 { margin: 0; font-size: 16px; line-height: 1.3; }
+.share-sheet .sheet-ttl p { margin: 2px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); display: -webkit-box; overflow: hidden; -webkit-line-clamp: 1; line-clamp: 1; -webkit-box-orient: vertical; }
+.share-sheet .share-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; }
+.share-sheet .share-grid li { margin: 0; padding: 0; font-size: 12.5px; line-height: 1.3; }
+.share-sheet .share-item {
+  position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px;
+  width: 100%; min-height: 100px; padding: 14px 6px 12px; font: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.3;
+  color: var(--ink); text-align: center; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  background: var(--lg-body); border: 0; border-radius: 22px;
+  box-shadow: var(--lg-small-contact), var(--lg-edge), var(--lg-fringe);
+  transition: scale .4s var(--lg-spring), box-shadow .25s;
+}
+.share-sheet .share-grid li:has(> [hidden]) { display: none; }
+.share-sheet .social-msg, .prose .share-sheet .social-msg { min-height: 18px; margin: 6px 0 -6px; text-align: center; }
+.share-sheet .share-grid li:has(> [data-share-native]) { grid-column: 1 / -1; }
+.share-sheet .share-item[data-share-native] { flex-direction: row; min-height: 64px; gap: 12px; font-size: 14px; }
+.share-sheet .share-item[data-share-native] .sicon { width: 40px; height: 40px; }
+.share-sheet .share-item::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none;
+  background:
+    radial-gradient(ellipse 44% 21% at 30% 20%, rgba(255, 255, 255, .95), rgba(255, 255, 255, .4) 55%, rgba(255, 255, 255, 0)),
+    radial-gradient(ellipse 18% 15% at 83% 83%, rgba(255, 255, 255, .75), rgba(255, 255, 255, 0));
+}
+.share-sheet .sicon { width: 48px; height: 48px; }
+.share-sheet .sicon svg { width: 26px; height: 26px; }
+.share-sheet .sicon.is-full svg { width: 100%; height: 100%; }
+.share-sheet[open] .share-grid li { animation: lg-pop .5s var(--lg-spring) both; }
+.share-sheet[open] .share-grid li:nth-child(2) { animation-delay: .04s; }
+.share-sheet[open] .share-grid li:nth-child(3) { animation-delay: .08s; }
+.share-sheet[open] .share-grid li:nth-child(4) { animation-delay: .12s; }
+.share-sheet[open] .share-grid li:nth-child(5) { animation-delay: .16s; }
+.share-sheet[open] .share-grid li:nth-child(6) { animation-delay: .2s; }
+.share-sheet[open] .share-grid li:nth-child(7) { animation-delay: .24s; }
 /* keep the ad well away from buttons, so nobody taps it by accident */
 .ad { margin-block: 32px; }
 
@@ -1120,10 +1183,13 @@ body::before {
 @media (prefers-reduced-transparency: reduce) {
   .tabs, .bar-nav, .bar, .blog-menu a, .search input, .tools select, .sheet, .foot, .chips-next, .sheet-close, .q-btn, .fav, .photo, .chip, .btn-outline, .tag, .size-chip { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .sheet::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .share-sheet .share-item { background: #fff; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lg-rip { display: none; }
   .lg-bend.lg-bend { transform: none; }
   .tabs a, .bar-nav a, .blog-menu a, .btn, .chip, .tag, .size-chip { transition: none; animation: none; }
+  .share-fab, .share-fab.is-away { transition: none; }
+  .share-sheet[open] .share-grid li { animation: none; }
   .tabs a[aria-current], .bar-nav a[aria-current], .blog-menu a[aria-current], .chip[aria-pressed="true"] { animation: none; }
 }

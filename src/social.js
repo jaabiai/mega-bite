@@ -1,7 +1,10 @@
 /* Share / Like / Comments on a blog post.
  *
- *  - Share links (WhatsApp, Telegram, ...) are plain links in the page and work without this file.
- *    Here we add: the phone's own share sheet ("Share…"), "Copy link", and the small Share button at the top.
+ *  - The Share button floats in the corner while you read and opens a popup with WhatsApp, Telegram, Facebook, X, Email,
+ *    "Copy link" and the phone's own share sheet. The links themselves are plain links and work without this file;
+ *    without it the buttons simply jump to the share bar at the end of the article.
+ *  - The floating button hides itself while an ad, the share bar, the comments or the footer are on screen,
+ *    so it can never sit over an ad or a button.
  *  - Like and Comments need the comment storage (functions/api/social.js). The page asks it for the numbers;
  *    if it is not connected (or the site is opened from a plain file / other hosting) those parts stay hidden.
  *  - Everything a visitor wrote is put on the page as plain text, never as HTML.
@@ -19,37 +22,44 @@
   var T = {};
   try { T = JSON.parse(root.dataset.ui || '{}'); } catch (e) { /* defaults below */ }
   var $ = function (sel, scope) { return (scope || document).querySelector(sel); };
-  var msg = $('[data-social-msg]');
+  var msgs = document.querySelectorAll('[data-social-msg]');
 
   function say(text) {
-    if (!msg) return;
-    msg.textContent = text || '';
+    for (var i = 0; i < msgs.length; i++) msgs[i].textContent = text || '';
     clearTimeout(say.t);
-    if (text) say.t = setTimeout(function () { msg.textContent = ''; }, 3500);
+    if (text) say.t = setTimeout(function () { for (var j = 0; j < msgs.length; j++) msgs[j].textContent = ''; }, 3500);
   }
 
-  /* ---------- share ---------- */
+  /* ---------- share popup + floating button ---------- */
+  var sheet = document.getElementById('share-sheet');
+  var canDialog = !!(sheet && typeof sheet.showModal === 'function');
+
+  document.addEventListener('click', function (e) {
+    var opener = e.target.closest('[data-share-open]');
+    if (!opener || !canDialog) return; // no popup support: the link just jumps to the share bar
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (!sheet.open) sheet.showModal();
+  });
+  if (canDialog) {
+    sheet.addEventListener('click', function (e) {
+      // the dimmed backdrop is the dialog element itself; the close button and any share link also close it
+      if (e.target === sheet || e.target.closest('[data-close]')) { sheet.close(); return; }
+      var link = e.target.closest('a.share-item');
+      if (link) setTimeout(function () { if (sheet.open) sheet.close(); }, 250);
+    });
+  }
+
   var canShare = typeof navigator.share === 'function';
   function nativeShare() {
     return navigator.share({ title: title, text: title, url: url }).catch(function () { /* closed without sharing */ });
   }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-share-native]'), function (b) {
+    if (!canShare) return;
+    b.hidden = false;
+    b.addEventListener('click', function () { if (sheet && sheet.open) sheet.close(); nativeShare(); });
+  });
 
-  var nativeBtn = $('[data-share-native]');
-  if (nativeBtn && canShare) {
-    nativeBtn.hidden = false;
-    nativeBtn.addEventListener('click', nativeShare);
-  }
-
-  var topBtn = $('[data-share-top]');
-  if (topBtn) {
-    topBtn.addEventListener('click', function (e) {
-      e.preventDefault();
-      if (canShare) return nativeShare();
-      root.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
-  }
-
-  var copyBtn = $('[data-copy]');
   function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
     return new Promise(function (resolve, reject) {
@@ -63,11 +73,39 @@
       document.body.removeChild(ta);
     });
   }
-  if (copyBtn) {
-    copyBtn.hidden = false;
-    copyBtn.addEventListener('click', function () {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (b) {
+    b.hidden = false;
+    b.addEventListener('click', function () {
       copyText(url).then(function () { say(T.copied || 'Link copied'); }, function () { say(url); });
     });
+  });
+
+  /* the floating button: only while reading the article itself */
+  var fab = document.querySelector('.share-fab');
+  if (fab) {
+    var busy = new Set(); // things on screen that the button must stay away from
+    var pastTop = false;
+    var paintFab = function () { fab.classList.toggle('is-away', !pastTop || busy.size > 0); };
+    var scrollQueued = false;
+    window.addEventListener('scroll', function () {
+      if (scrollQueued) return;
+      scrollQueued = true;
+      requestAnimationFrame(function () {
+        scrollQueued = false;
+        var past = window.pageYOffset > 260;
+        if (past !== pastTop) { pastTop = past; paintFab(); }
+      });
+    }, { passive: true });
+    pastTop = window.pageYOffset > 260;
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { en.isIntersecting ? busy.add(en.target) : busy.delete(en.target); });
+        paintFab();
+      }, { rootMargin: '90px 0px 90px 0px' });
+      Array.prototype.forEach.call(document.querySelectorAll('.ad, .social, .comments, .foot'), function (el) { io.observe(el); });
+    } else {
+      paintFab();
+    }
   }
 
   /* ---------- like + comments (only when the storage answers) ---------- */

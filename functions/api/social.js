@@ -69,7 +69,7 @@ async function postExists(request, env, slug) {
   return res.ok;
 }
 
-export async function onRequestGet({ request, env }) {
+async function getHandler({ request, env }) {
   const kv = env.SOCIAL;
   if (!kv) return json({ ok: false, error: 'not-configured' }, 503);
   const slug = new URL(request.url).searchParams.get('slug') || '';
@@ -82,7 +82,7 @@ export async function onRequestGet({ request, env }) {
   });
 }
 
-export async function onRequestPost({ request, env }) {
+async function postHandler({ request, env }) {
   const kv = env.SOCIAL;
   if (!kv) return json({ ok: false, error: 'not-configured' }, 503);
   if (!sameSite(request)) return json({ ok: false, error: 'forbidden' }, 403);
@@ -125,4 +125,14 @@ export async function onRequestPost({ request, env }) {
   return json({ ok: false, error: 'bad-request' }, 400);
 }
 
+// if the storage itself fails (for example the free daily limit is used up), answer with a clean message instead of a crash
+const safe = (fn) => async (ctx) => {
+  try {
+    return await fn(ctx);
+  } catch {
+    return json({ ok: false, error: 'storage' }, 503);
+  }
+};
+export const onRequestGet = safe(getHandler);
+export const onRequestPost = safe(postHandler);
 export { MAX_KEPT };
