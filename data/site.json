@@ -51,6 +51,7 @@
     "inFeedEvery": 8
   },
   "ui": {
-    "blocksTitle": "Find your product 👇"
+    "blocksTitle": "Find your product 👇",
+    "blogIntro": "Tech tips, app and gadget reviews, songs and more, in Malayalam."
   }
 }
