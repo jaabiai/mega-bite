@@ -1,6 +1,6 @@
 {
   "_note": "Written automatically by scripts/update-prices.js and scripts/add-flipkart.js. Do not edit by hand.",
-  "updated": "2026-12-20T04:57:52.485Z",
+  "updated": "2026-12-20T06:33:27.228Z",
   "items": {
     "flipkart:CTBHNGFCHEBNNSVW": {
       "price": 298,
@@ -55,6 +55,51 @@
       "title": "K&F Concept 67mm Variable Neutral Density Filter Slim Fader ND2-400 Optical for DSLR Camera Variable ND Filter(67 mm)",
       "mrp": 5999,
       "special": 2832
+    },
+    "flipkart:ACCGHFPNVK2EWUCE": {
+      "price": 1861,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-20T06:33:27.228Z",
+      "title": "K&F Concept 52mm Variable Neutral Density Filter Slim Fader ND2-400 Optical for DSLR Camera Variable ND Filter(52 mm)",
+      "mrp": 5999,
+      "special": 1861
+    },
+    "flipkart:ACCGH9NJYZZXYQTA": {
+      "price": 2085,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-20T06:33:27.228Z",
+      "title": "K&F Concept 58mm Variable Neutral Density Filter Slim Fader ND2-400 Optical for DSLR Camera Variable ND Filter(58 mm)",
+      "mrp": 5999,
+      "special": 2085
+    },
+    "flipkart:ACCFP3MASZH2JJQZ": {
+      "price": 2390,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-20T06:33:27.228Z",
+      "title": "K&F Concept 62mm Slim Fader Variable ND Neutral Density Adjustable ND2 to ND400 Lens Filter Variable ND Filter(62 mm)",
+      "mrp": 5199,
+      "special": 2390
+    },
+    "flipkart:ACCGH7CPPYMDVPFW": {
+      "price": 2569,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-20T06:33:27.228Z",
+      "title": "K&F Concept 77mm Variable Neutral Density Filter Slim Fader ND2-400 Optical for DSLR Camera Variable ND Filter(77 mm)",
+      "mrp": 5999,
+      "special": 2569
+    },
+    "flipkart:ACCGH9J6FJEFC8RC": {
+      "price": 2853,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-20T06:33:27.228Z",
+      "title": "K&F Concept 82mm Variable Neutral Density Filter Slim Fader ND2-400 Optical for DSLR Camera Variable ND Filter(82 mm)",
+      "mrp": 5999,
+      "special": 2853
     }
   }
 }
