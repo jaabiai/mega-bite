@@ -22,7 +22,7 @@ Unless stated otherwise, the text, design and original images on this site belon
 
 # Comments
 
-If you write a comment, you agree that it is your own, that it is not unlawful, abusive, misleading or spam, and that it contains no links or personal details of other people. I read every comment before it appears and may refuse or delete any comment at any time without giving a reason.
+If you write a comment, you agree that it is your own, that it is not unlawful, abusive, misleading or spam, and that it contains no links or personal details of other people. Comments that look normal appear at once; those that look like spam wait until I have read them. I may refuse or delete any comment at any time without giving a reason.
 
 # Liability
 

@@ -29,7 +29,7 @@
 <body>
 <main>
   <h1>Comments</h1>
-  <p class="hint">Approve or delete the comments visitors wrote. Only you can open this list. · കമൻറുകൾ അംഗീകരിക്കുകയോ ഒഴിവാക്കുകയോ ചെയ്യാം.</p>
+  <p class="hint">Normal comments appear on the post at once; only suspicious ones wait here. You can delete any comment. Only you can open this list. · സാധാരണ കമൻറുകൾ ഉടൻ പോസ്റ്റിൽ വരും; സംശയാസ്പദമായവ മാത്രം ഇവിടെ കാത്തിരിക്കും. ഏത് കമൻറും ഇവിടെ നിന്ന് ഒഴിവാക്കാം.</p>
 
   <form id="login">
     <label for="token">Your admin password (the ADMIN_TOKEN you saved in Cloudflare)</label>
@@ -40,9 +40,9 @@
 
   <section id="app" hidden>
     <div class="row"><button class="ghost" id="reload" type="button">Refresh</button> <button class="ghost" id="logout" type="button">Close</button></div>
-    <h2>Waiting for approval (<span id="pcount">0</span>) · കാത്തിരിക്കുന്നവ</h2>
+    <h2>Held for your check (<span id="pcount">0</span>) · നിങ്ങൾ നോക്കാൻ കാത്തിരിക്കുന്നവ</h2>
     <div id="pending"></div>
-    <h2>Recently approved · അംഗീകരിച്ചവ</h2>
+    <h2>Recently published · പോസ്റ്റിൽ വന്ന പുതിയവ</h2>
     <div id="recent"></div>
   </section>
 </main>
@@ -98,7 +98,7 @@
     p.textContent = ''; r.textContent = '';
     if (!j.pending.length) { var e = document.createElement('p'); e.className = 'hint'; e.textContent = 'Nothing is waiting.'; p.appendChild(e); }
     j.pending.forEach(function (c) { p.appendChild(item(c, [action('Approve', '', 'approve', c.id), action('Delete', 'bad', 'delete', c.id)])); });
-    if (!j.recent.length) { var f = document.createElement('p'); f.className = 'hint'; f.textContent = 'No approved comments yet.'; r.appendChild(f); }
+    if (!j.recent.length) { var f = document.createElement('p'); f.className = 'hint'; f.textContent = 'No published comments yet.'; r.appendChild(f); }
     j.recent.forEach(function (c) { r.appendChild(item(c, [action('Delete', 'bad', 'delete', c.id)])); });
   }
 

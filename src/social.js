@@ -215,8 +215,14 @@
       ask('POST', { type: 'comment', slug: slug, name: name, text: text, hp: String(data.get('website') || '') }).then(function (r) {
         if (r.ok) {
           form.reset();
-          formMsg.textContent = T.thanks;
           formMsg.className = 'form-msg is-good';
+          if (r.pending === false) {
+            // published at once: show it in the list now
+            formMsg.textContent = T.live || T.thanks;
+            ask('GET').then(function (j) { if (j && j.ok) paintComments(j.comments || []); }).catch(function () {});
+          } else {
+            formMsg.textContent = T.thanks;
+          }
           return;
         }
         formMsg.textContent = r.status === 429 ? T.slow : T[r.error] || T.fail;

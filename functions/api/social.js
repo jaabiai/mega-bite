@@ -3,16 +3,20 @@
  *
  *   GET  /api/social?slug=48-mp            -> { ok, likes, comments: [{ n, t, d }] }   (approved comments only)
  *   POST /api/social  { type:"like", slug }
- *   POST /api/social  { type:"comment", slug, name, text, hp }   -> goes to the moderation list first
+ *   POST /api/social  { type:"comment", slug, name, text, hp }   -> shown at once if it looks clean, otherwise
+ *                                                                    held in the moderation list (/moderate/)
  *
  * Needs one Cloudflare "KV namespace" bound to this project with the variable name SOCIAL
  * (Cloudflare > Workers & Pages > vcshopy > Settings > Bindings > Add > KV namespace). Until that exists the
  * function answers 503 and the blog pages simply do not show the Like / Comment parts (Share always works).
- * Comments are approved by you at /moderate/ (see functions/api/social-admin.js).
+ * Comments that look clean are published straight away; anything suspicious (phone numbers, e-mail addresses,
+ * shouting, spam words, ...) waits for you at /moderate/ (see functions/api/social-admin.js), where you can also
+ * delete any comment later. To read EVERY comment before it appears, add a plain (non-secret) variable
+ * COMMENTS_MODE = manual in Cloudflare. To hold more words, add HOLD_WORDS = word1,word2 (comma separated).
  *
  * Safety:
  *  - only posts that exist on the site can get likes or comments;
- *  - a comment never appears before you approve it, links in comments are refused, text is shown as plain text;
+ *  - links in comments are refused, suspicious comments are held for you, text is shown as plain text;
  *  - limits per visitor (by a one-way hash of the IP address that is kept for at most an hour): 30 likes and
  *    5 comments per hour; a hidden form field catches most spam robots;
  *  - requests must come from this site itself (Origin check).
@@ -24,6 +28,34 @@ const MAX_TEXT = 600;
 const MAX_KEPT = 200; // approved comments kept per post
 const PENDING_DAYS = 30;
 const LINK_RE = /https?:|www\.|\.(com|net|org|in|xyz|ru|top|info|link|click)\b/i;
+
+// Looks like spam, a scam or shouting? Such comments are held for you instead of being published at once.
+const HOLD_RE = /\b(casino|betting|bet365|loan|loans|porn|sex|xxx|viagra|crypto|bitcoin|forex|investment|earn money|work from home|whatsapp me|dm me|telegram me|click here|free gift|lottery)\b/i;
+export function looksSuspicious(name, text, extraWords = '') {
+  const all = `${name}\n${text}`;
+  if (/@/.test(all)) return true; // e-mail addresses and handles
+  if (/(\d[\s.()-]?){7,}/.test(all)) return true; // phone numbers
+  if (/(.)\1{7,}/u.test(all)) return true; // "aaaaaaaa", "!!!!!!!!"
+  if (HOLD_RE.test(all)) return true;
+  const letters = text.replace(/[^A-Za-z]/g, '');
+  if (letters.length >= 20 && letters.replace(/[^A-Z]/g, '').length / letters.length > 0.7) return true; // SHOUTING
+  const lower = all.toLowerCase();
+  return String(extraWords)
+    .split(',')
+    .map((w) => w.trim().toLowerCase())
+    .filter((w) => w.length >= 2)
+    .some((w) => lower.includes(w));
+}
+
+// put a comment on the page (used for clean comments, and by /moderate/ when you approve one)
+export async function publish(kv, c) {
+  const list = (await kv.get(`ca:${c.slug}`, 'json')) || [];
+  list.push({ id: c.id, n: c.n, t: c.t, d: c.d });
+  await kv.put(`ca:${c.slug}`, JSON.stringify(list.slice(-MAX_KEPT)));
+  const recent = (await kv.get('recent', 'json')) || [];
+  recent.unshift({ id: c.id, slug: c.slug, n: c.n, t: c.t, d: c.d });
+  await kv.put('recent', JSON.stringify(recent.slice(0, 60)));
+}
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -116,9 +148,13 @@ async function postHandler({ request, env }) {
     if (await kv.get(dupKey)) return json({ ok: true, pending: true });
     await kv.put(dupKey, '1', { expirationTtl: 86400 });
     const id = `${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 6)}`;
-    await kv.put(`cp:${id}`, JSON.stringify({ slug, n: name, t: text, d: new Date().toISOString().slice(0, 10) }), {
-      expirationTtl: PENDING_DAYS * 86400,
-    });
+    const c = { slug, n: name, t: text, d: new Date().toISOString().slice(0, 10) };
+    const manual = String(env.COMMENTS_MODE || '').toLowerCase() === 'manual';
+    if (!manual && !looksSuspicious(name, text, env.HOLD_WORDS)) {
+      await publish(kv, { id, ...c });
+      return json({ ok: true, pending: false });
+    }
+    await kv.put(`cp:${id}`, JSON.stringify(c), { expirationTtl: PENDING_DAYS * 86400 });
     return json({ ok: true, pending: true });
   }
 

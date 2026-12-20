@@ -28,7 +28,7 @@ The shop has a wishlist, a cart (a shopping list) and a "recently viewed" list. 
 
 Blog posts have Like and Comment buttons. When you press Like, the like is added to that post's total. To limit abuse, a one-way scrambled code made from your IP address (it cannot be turned back into the address) is kept for up to one hour to count how many likes or comments came from the same place. Your browser also remembers on your own device which posts you liked, so the heart stays filled.
 
-If you write a comment, the name you type and your comment are saved so I can read it. A comment is shown on the post only after I approve it, and I can delete any comment. Please don't write personal details such as your phone number or address in a comment, because approved comments are public. Links are not allowed in comments. To have a comment removed, email {{email}}.
+If you write a comment, the name you type and your comment are saved so I can read it. A comment that looks normal is shown on the post right away; one that looks like spam waits until I have read it. I can delete any comment at any time. Please don't write personal details such as your phone number or address in a comment, because approved comments are public. Links are not allowed in comments. To have a comment removed, email {{email}}.
 
 The Share buttons (WhatsApp, Telegram, Facebook, X, Email and your phone's own share menu) simply open that service with the post's title and address. Nothing is sent to those services until you press a button, and this site loads none of their scripts.
 
