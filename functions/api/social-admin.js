@@ -39,7 +39,7 @@ async function guard(request, env) {
   return null;
 }
 
-export async function onRequestGet({ request, env }) {
+async function getHandler({ request, env }) {
   const denied = await guard(request, env);
   if (denied) return denied;
   const kv = env.SOCIAL;
@@ -56,7 +56,7 @@ export async function onRequestGet({ request, env }) {
   return json({ ok: true, pending, recent });
 }
 
-export async function onRequestPost({ request, env }) {
+async function postHandler({ request, env }) {
   if (!sameSite(request)) return json({ ok: false, error: 'forbidden' }, 403);
   const denied = await guard(request, env);
   if (denied) return denied;
@@ -99,3 +99,13 @@ export async function onRequestPost({ request, env }) {
 
   return json({ ok: false, error: 'bad-request' }, 400);
 }
+
+const safe = (fn) => async (ctx) => {
+  try {
+    return await fn(ctx);
+  } catch {
+    return json({ ok: false, error: 'storage' }, 503);
+  }
+};
+export const onRequestGet = safe(getHandler);
+export const onRequestPost = safe(postHandler);

@@ -29,7 +29,7 @@
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   /* ---------- 1. touch: ripple + jelly ---------- */
-  var SEL = '.tabs a,.bar-nav a,.blog-menu a,.chip,.btn,.tag,.size-chip,.pager a,.q-btn,.fav,.sheet-close,.chips-next';
+  var SEL = '.tabs a,.bar-nav a,.blog-menu a,.chip,.btn,.tag,.size-chip,.pager a,.q-btn,.fav,.sheet-close,.chips-next,.share-fab,.share-item';
   var down = null;
 
   function ripple(el, e) {
