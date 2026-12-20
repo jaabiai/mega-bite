@@ -75,7 +75,7 @@ input#yt { font: 500 15px var(--body); color: var(--ink); background: var(--fiel
 
   <section id="youtube"><h2>YouTube video<small>VCREATE_EQUAL_AI_16X9.MP4</small></h2><div id="f-youtube" class="grid"></div></section>
   <section id="short"><h2>YouTube Short<small>VCREATE_EQUAL_AI_9X16.MP4</small></h2><div id="f-short"></div></section>
-  <section id="reels"><h2>Instagram / Facebook Reel<small>SAME 9:16 FILE</small></h2><div id="f-reels"></div></section>
+  <section id="reels"><h2>Instagram / Facebook Reel<small>…_9X16_INSTAGRAM.MP4 · COMMENT "AI" → DM</small></h2><div id="f-reels"></div></section>
   <section id="blog"><h2>Blog post<small>BLOGGER · HTML VIEW</small></h2>
     <div class="field">
       <label class="in" for="yt">ബ്ലോഗിൽ ചേർക്കുന്ന YouTube വീഡിയോ (ഇതിനകം ചേർത്തിട്ടുണ്ട്). മറ്റൊരു വീഡിയോ വേണമെങ്കിൽ ലിങ്ക് മാറ്റിയാൽ മതി.
@@ -140,9 +140,19 @@ Equal AI ആപ്പ് നിങ്ങൾക്ക് പകരം കോൾ �
 ✅ വിളിക്കുന്നയാളുടെ ഭാഷയിൽ മറുപടി: മലയാളം, ഹിന്ദി, ഇംഗ്ലീഷ്...
 ✅ ലോൺ, ക്രെഡിറ്റ് കാർഡ് പ്രൊമോഷൻ കോളുകൾ സൈലന്റ്
 
-ഡൗൺലോഡ് ലിങ്ക് ബയോയിൽ. ഫുൾ വീഡിയോ V Create YouTube ചാനലിൽ.
+📩 ലിങ്ക് വേണോ? കമന്റിൽ AI എന്ന് ടൈപ്പ് ചെയ്യൂ, ഡൗൺലോഡ് ലിങ്കും ഫുൾ വീഡിയോയും DM-ൽ അയച്ചുതരാം.
 
 #equalai #spamcalls #aiassistant #techmalayalam #malayalamtech #vcreate`;
+
+const DM = `ഹായ് 👋 V Create-ന്റെ Equal AI വീഡിയോ കണ്ടതിന് നന്ദി!
+
+📲 Equal AI ഡൗൺലോഡ് ചെയ്യാം
+Android: ${PLAY}
+iPhone: ${APPSTORE}
+
+▶️ ഫുൾ സെറ്റപ്പ് വീഡിയോ: ${VIDEO}
+
+ഇതുപോലുള്ള ടിപ്പുകൾക്ക് V Create ഫോളോ ചെയ്യൂ 🙌`;
 
 const DATA = {
   youtube: [
@@ -161,9 +171,23 @@ const DATA = {
   short: [
     { label: "Title", text: "Spam Calls ഇനി AI എടുക്കും 🤖 Equal AI Call Assistant #shorts" },
     { label: "Description", text: SHORT_DESC },
-    { list: "After upload", items: [ "Related video: മെയിൻ വീഡിയോ (youtu.be/qCdEDVCiRQw) തിരഞ്ഞെടുക്കുക", "Short-ന്റെ അവസാനം \"പൂർണ്ണ വീഡിയോ കാണാൻ V Create YouTube ചാനൽ സന്ദർശിക്കൂ\" എന്ന് കാണിക്കുന്നുണ്ട്" ] },
+    { list: "After upload", items: [ "YouTube-ൽ _9x16_YouTube.mp4 ഫയൽ അപ്‌ലോഡ് ചെയ്യുക (ഇതിൽ \"കമന്റിൽ AI\" ഭാഗം ഇല്ല; YouTube-ൽ DM ഇല്ലാത്തതിനാൽ)", "Related video: മെയിൻ വീഡിയോ (youtu.be/qCdEDVCiRQw) തിരഞ്ഞെടുക്കുക", "Short-ന്റെ അവസാനം \"പൂർണ്ണ വീഡിയോ YouTube-ൽ കാണാം\" എന്ന കാർഡ് ഉണ്ട്" ] },
   ],
-  reels: [ { label: "Caption", text: REEL } ],
+  reels: [
+    { label: "Caption", text: REEL },
+    { label: "Automation keyword", text: "AI" },
+    { label: "Public reply (under their comment)", text: "ലിങ്ക് DM-ൽ അയച്ചിട്ടുണ്ട് 📩 ചെക്ക് ചെയ്യൂ!" },
+    { label: "DM message (sent automatically)", text: DM },
+    { list: "Set up comment → DM (ManyChat, free)", items: [
+      "Instagram അക്കൗണ്ട് Professional (Creator / Business) ആയിരിക്കണം",
+      "manychat.com-ൽ സൈൻ അപ്പ് ചെയ്ത് Instagram കണക്ട് ചെയ്യുക",
+      "Automation → New → \"Auto-DM links from comments\" ടെംപ്ലേറ്റ് (അല്ലെങ്കിൽ Trigger: Post or Reel comments)",
+      "\"Specific post or reel\" → ഈ Reel തിരഞ്ഞെടുക്കുക (Reel ആദ്യം പോസ്റ്റ് ചെയ്യണം)",
+      "Keyword: AI · Public reply ഓൺ ചെയ്ത് മുകളിലെ മറുപടി പേസ്റ്റ് ചെയ്യുക",
+      "DM-ൽ മുകളിലെ DM message പേസ്റ്റ് ചെയ്യുക → Set Live",
+      "മറ്റൊരു അക്കൗണ്ടിൽ നിന്ന് AI എന്ന് കമന്റ് ചെയ്ത് ടെസ്റ്റ് ചെയ്യുക",
+      "ഒരാൾ ആദ്യം ചെയ്യുന്ന കമന്റിന് മാത്രമേ DM പോകൂ; Facebook പേജിനും ManyChat-ൽ ഇതുപോലെ സെറ്റ് ചെയ്യാം" ] },
+  ],
   blog: [
     { label: "Post title", text: "Equal AI: സ്പാം കോളുകൾ ഇനി AI എടുക്കും – സെറ്റപ്പ് ചെയ്യുന്ന വിധം (iPhone, Android)" },
     { label: "Custom permalink", text: "equal-ai-call-assistant-malayalam" },
