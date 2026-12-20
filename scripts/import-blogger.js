@@ -69,8 +69,8 @@ async function get(url, tries = 3) {
     try {
       const res = await fetch(url, { headers: { 'user-agent': UA, accept: '*/*' }, signal: AbortSignal.timeout(40000), redirect: 'follow' });
       if (res.ok) return res;
-      last = new Error(`HTTP ${res.status}`);
-      if (res.status === 404 || res.status === 403) break;
+      last = Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
+      if (res.status === 404 || res.status === 403 || res.status === 410) break;
     } catch (e) {
       last = e;
     }
@@ -132,7 +132,7 @@ function normalizeSource(u) {
 }
 
 /* ---- pictures ---- */
-const EXT = { 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
+const EXT = { 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif', 'image/svg+xml': 'svg' };
 
 async function download(url, file) {
   const res = await get(url, 2);
@@ -225,6 +225,7 @@ function frontMatter(p) {
     const opts = { base: e.url, link: rewriteLink, warn: (m) => warns.push(m) };
     htmlToMarkdown(e.html, { ...opts, image: (u) => (urls.includes(u) || urls.push(u), u) });
     const local = new Map();
+    const dead = new Set(); // pictures that no longer exist (404/410): left out instead of leaving a broken picture
     let n = 0;
     for (const u of urls) {
       if (DRY) break;
@@ -234,10 +235,13 @@ function frontMatter(p) {
         pics++;
       } catch (err) {
         picFails++;
-        warns.push(`picture ${n} could not be saved (${err.message}); the post keeps the Blogger link for it: ${u}`);
+        if (err.status === 404 || err.status === 410) {
+          dead.add(u);
+          warns.push(`picture ${n} no longer exists (HTTP ${err.status}), left out: ${u}`);
+        } else warns.push(`picture ${n} could not be saved (${err.message}); the post keeps the original link for it: ${u}`);
       }
     }
-    const body = htmlToMarkdown(e.html, { ...opts, image: (u) => local.get(u) || u });
+    const body = htmlToMarkdown(e.html, { ...opts, image: (u) => (dead.has(u) ? null : local.get(u) || u) });
     const cover = urls.map((u) => local.get(u)).find(Boolean) || '';
     const title = oneLine(e.title) || plainText(body, 60) || 'Untitled post';
     const post = {

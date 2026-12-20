@@ -63,6 +63,18 @@ jobs:
           OVERWRITE: ${{ inputs.overwrite }}
         run: node scripts/import-blogger.js
 
+      # Makes the pictures small (WebP, at most 1200 px wide) so the pages load fast.
+      - uses: actions/setup-python@v5
+        if: ${{ !inputs.dry_run }}
+        with:
+          python-version: '3.12'
+
+      - name: Make the pictures small
+        if: ${{ !inputs.dry_run }}
+        run: |
+          pip install --quiet pillow
+          python3 scripts/optimize-images.py
+
       - name: Check that the site still builds
         if: ${{ !inputs.dry_run }}
         run: node build.js

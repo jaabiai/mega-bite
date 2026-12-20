@@ -1141,7 +1141,11 @@ function topicChips(activeSlug) {
     `<a class="tag" href="${href}"${on ? ' aria-current="page"' : ''}>${esc(label)}${count ? ` <span>${count}</span>` : ''}</a>`;
   return (
     `<nav class="tags" aria-label="${esc(ui.topics)}">${chip(u('/blog/'), ui.allTopics, posts.length, !activeSlug)}` +
-    topicList.slice(0, 40).map((t) => chip(u(`/blog/label/${t.slug}/`), t.label, t.posts.length, t.slug === activeSlug)).join('') +
+    // only the topics with 2 or more posts get a chip (every topic still has its own page), at most 10, plus the open one
+    topicList
+      .filter((t, i) => t.slug === activeSlug || (t.posts.length >= 2 && topicList.slice(0, i).filter((x) => x.posts.length >= 2).length < 10))
+      .map((t) => chip(u(`/blog/label/${t.slug}/`), t.label, t.posts.length, t.slug === activeSlug))
+      .join('') +
     '</nav>'
   );
 }
