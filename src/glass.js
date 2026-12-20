@@ -9,6 +9,23 @@
  */
 (function () {
   'use strict';
+
+  /* ---------- 0. the blog menu row: a soft veil appears behind it only while it is stuck at the top ---------- */
+  var menuRow = document.querySelector('.blog-menu');
+  if (menuRow) {
+    var stuckQueued = false;
+    var checkStuck = function () {
+      stuckQueued = false;
+      menuRow.classList.toggle('is-stuck', window.pageYOffset > 0 && menuRow.getBoundingClientRect().top <= 1);
+    };
+    window.addEventListener('scroll', function () {
+      if (stuckQueued) return;
+      stuckQueued = true;
+      requestAnimationFrame(checkStuck);
+    }, { passive: true });
+    checkStuck();
+  }
+
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   /* ---------- 1. touch: ripple + jelly ---------- */
