@@ -5,6 +5,11 @@ Files: `VCreate_Equal_AI_16x9.mp4` (main video, 5:18, the whole talk, no end car
 talks to the caller first, in the caller's language, promotional calls muted, try it - cut only at pauses, ending on a
 card "full video on YouTube").
 
+**Reel files (Dec 2026):** `VCreate_Equal_AI_Reel_Instagram.mp4` (Instagram / Facebook, 1:24: the 1:22 Short with a 6-s end
+card "പൂർണ്ണ വീഡിയോ YouTube-ൽ കാണാം" + "കമന്റിൽ AI എന്ന് ടൈപ്പ് ചെയ്യൂ, ലിങ്ക് DM-ൽ") and `VCreate_Equal_AI_Short_YouTube.mp4` (same
+card without the comment box). Made with `tools/reel_end_card.py --cut 78.38`; comment-to-DM texts and ManyChat steps are in
+the kit page.
+
 **Uploaded:** https://youtu.be/qCdEDVCiRQw (main video). The blog embed and the Short description use it.
 
 **Copy from the phone:** the "Equal AI Upload Kit" page (https://claude.ai/artifact/XnosUoYTsdjDp7JJjMWbGZ) has every

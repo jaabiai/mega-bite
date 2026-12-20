@@ -102,9 +102,12 @@ def soft_bg(live):
     return cv2.resize(cv2.GaussianBlur(small, (0, 0), 5), (W, H), interpolation=cv2.INTER_CUBIC) * 0.40
 
 
+UPSCALE = f"scale={W}:{H}:flags=lanczos,unsharp=5:5:0.35:5:5:0.0"     # a smaller copy (e.g. 720x1280) back to 1080x1920
+
+
 def frame_at(path, t):
-    p = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.3f}", "-i", path, "-frames:v", "1", "-f", "rawvideo",
-                        "-pix_fmt", "rgb24", "-"], capture_output=True, check=True)
+    p = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.3f}", "-i", path, "-frames:v", "1", "-vf", UPSCALE,
+                        "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True)
     return np.frombuffer(p.stdout, np.uint8).reshape(H, W, 3).astype(np.float32) / 255.0
 
 
@@ -162,7 +165,7 @@ def main():
         enc.stdin.write((card(live, bg, n / FPS, dur, a.keyword) * 255 + 0.5).astype(np.uint8).tobytes())
     enc.stdin.close(); enc.wait()
     n_cut = int(round(cut * FPS))
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a.inp, "-vf", f"select=lt(n\\,{n_cut}),setpts=N/{FPS}/TB",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a.inp, "-vf", f"select=lt(n\\,{n_cut}),setpts=N/{FPS}/TB,{UPSCALE}",
                     "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "14", "-pix_fmt", "yuv420p",
                     os.path.join(work, "head.mp4")], check=True)
     with open(os.path.join(work, "list.txt"), "w") as f:
