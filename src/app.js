@@ -228,8 +228,11 @@
       if (text !== undefined) e.textContent = text;
       return e;
     };
+    // words inside glass buttons get the little "lens" (class lt, see style.css)
+    const lt = (text) => el('span', 'lt', text);
     const btn = (cls, text, attrs = {}) => {
-      const b = el('button', cls, text);
+      const b = el('button', cls, /\bbtn\b/.test(cls) ? undefined : text);
+      if (/\bbtn\b/.test(cls) && text) b.append(lt(text));
       b.type = 'button';
       Object.entries(attrs).forEach(([k, v]) => b.setAttribute(k, v));
       return b;
@@ -313,7 +316,7 @@
         if (p.p !== null) main.append(el('p', 'l-price', (T.from || '{price}').replace('{price}', money(p.p))));
         const actions = el('div', 'l-actions');
         const add = btn('btn btn-solid btn-sm', '', { 'data-cart': p.s });
-        const addText = el('span', '', T.addCart);
+        const addText = el('span', 'lt', T.addCart);
         addText.setAttribute('data-cart-text', '');
         add.append(addText);
         actions.append(add, btn('btn btn-outline btn-sm', T.remove, { 'data-unwish': p.s }));
@@ -353,7 +356,8 @@
         const stores = p.o.slice().sort((a, b) => (a.p === null) - (b.p === null) || (a.p || 0) - (b.p || 0));
         const buy = el('div', 'l-actions l-buy');
         stores.forEach((o, i) => {
-          const a = el('a', `btn btn-sm ${i === 0 ? 'btn-solid' : 'btn-outline'}`, (T.buyOn || 'Buy on {store}').replace('{store}', o.n));
+          const a = el('a', `btn btn-sm ${i === 0 ? 'btn-solid' : 'btn-outline'}`);
+          a.append(lt((T.buyOn || 'Buy on {store}').replace('{store}', o.n)));
           a.href = o.l;
           a.target = '_blank';
           a.rel = 'sponsored nofollow noopener';
