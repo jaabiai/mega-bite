@@ -350,6 +350,22 @@ function prepareDist() {
   }
   fs.copyFileSync(path.join(ROOT, 'src/style.css'), path.join(DIST, 'style.css'));
   fs.copyFileSync(path.join(ROOT, 'src/app.js'), path.join(DIST, 'app.js'));
+  // The glass-bending filters for Chrome-based browsers (see "Liquid glass" in src/style.css). The little pictures
+  // inside say how far to push the background near the edge of a shape; made by scripts/make-lens-maps.py.
+  {
+    const lens = (id, file, scale) => {
+      const png = fs.readFileSync(path.join(ROOT, 'src', file)).toString('base64');
+      return (
+        `<filter id="${id}" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">` +
+        `<feImage color-interpolation-filters="sRGB" href="data:image/png;base64,${png}" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="m"/>` +
+        `<feDisplacementMap color-interpolation-filters="sRGB" in="SourceGraphic" in2="m" scale="${scale}" xChannelSelector="R" yChannelSelector="G"/></filter>`
+      );
+    };
+    fs.writeFileSync(
+      path.join(DIST, 'lg.svg'),
+      `<svg xmlns="http://www.w3.org/2000/svg"><defs>${lens('lg-pill', 'lens-pill.png', '.14')}${lens('lg-round', 'lens-round.png', '.26')}${lens('lg-card', 'lens-card.png', '.09')}</defs></svg>\n`,
+    );
+  }
   for (const [webPath, svg] of placeholders) write(webPath, svg);
 }
 
@@ -858,6 +874,8 @@ function head({ title, description, urlPath, type = 'website', noindex = false, 
     `<link rel="apple-touch-icon" href="${u('/apple-touch-icon.png')}">`,
     '<link rel="preconnect" href="https://fonts.googleapis.com">',
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
+    // Chrome-based browsers on a phone or computer that can take it get the glass-bending filters (class "lg-refract")
+    `<script>(function(d,n){if(/(Chrome|Edg|OPR)\\//.test(n.userAgent)&&(n.deviceMemory||8)>=4&&(n.hardwareConcurrency||8)>=4&&!matchMedia("(prefers-reduced-transparency: reduce)").matches)d.documentElement.classList.add("lg-refract")})(document,navigator)</script>`,
     `<link rel="stylesheet" href="${fonts}">`,
     `<link rel="stylesheet" href="${u('/style.css')}?v=${fileHash('src/style.css')}">`,
     jsonLd && `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`,
