@@ -106,8 +106,6 @@ const UI_DEFAULTS = {
   noPosts: 'No articles yet.',
   backToShop: '← Back to products',
   allArticles: '← All articles',
-  latestPosts: 'From the blog',
-  seeAllPosts: 'See all posts →',
   topics: 'Topics',
   allTopics: 'All',
   moreToRead: 'More to read',
@@ -802,10 +800,8 @@ function head({ title, description, urlPath, type = 'website', noindex = false, 
 }
 
 function footerHtml() {
-  const links = [
-    ['blog', ui.blog],
-    ...pages.map((p) => [p.slug, ui[p.slug] || p.title]),
-  ];
+  // The blog is reached only through the Shop | Blog switch at the top, not from the shop pages.
+  const links = pages.map((p) => [p.slug, ui[p.slug] || p.title]);
   return (
     '<footer class="foot">' +
     `<nav aria-label="Footer">${links.map(([s, l]) => `<a href="${u(`/${s}/`)}">${esc(l)}</a>`).join('')}</nav>` +
@@ -1076,7 +1072,6 @@ ${cards.join('\n')}
 <p class="empty" id="empty" hidden>${esc(ui.noResults)}</p>
 <p class="aff-note">${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>
 ${adUnit('bottom')}
-${homeBlogHtml()}
 ${sheets(products)}
 </main>
 <noscript><style>.js-only{display:none!important}</style></noscript>`;
@@ -1220,15 +1215,6 @@ function topicChips(activeSlug) {
       .map((t) => chip(u(`/blog/label/${t.slug}/`), t.label, t.posts.length, t.slug === activeSlug))
       .join('') +
     '</nav>'
-  );
-}
-
-function homeBlogHtml() {
-  if (!posts.length) return '';
-  return (
-    `<section class="home-blog"><div class="home-blog-head"><h2>${esc(ui.latestPosts)}</h2>` +
-    `<a href="${u('/blog/')}">${esc(ui.seeAllPosts)}</a></div>` +
-    `<ul class="post-list">${posts.slice(0, 3).map(postCard).join('')}</ul></section>`
   );
 }
 
