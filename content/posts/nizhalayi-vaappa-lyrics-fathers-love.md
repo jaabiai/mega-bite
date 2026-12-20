@@ -305,3 +305,5 @@ source: https://raabso.blogspot.com/2026/09/nizhalayi-vaappa-lyrics-fathers-love
 
 **ഈ ഗാനം ഏത് അവസരത്തിന് ചേരും?**  
 Father's Day, കുടുംബ സംഗമങ്ങൾ, പിതാവിനുള്ള സമർപ്പണ വീഡിയോകൾ എന്നിവയ്ക്ക് ഈ ഗാനം അനുയോജ്യമാണ്.
+
+🔔 കൂടുതൽ മലയാളം നശീദുകൾക്കായി [Miraya Studio](https://www.youtube.com/@Miraya-Studio) Subscribe ചെയ്യുക.

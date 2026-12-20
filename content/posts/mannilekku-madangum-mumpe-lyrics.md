@@ -210,3 +210,5 @@ source: https://raabso.blogspot.com/2026/12/mannilekku-madangum-mumpe-lyrics.htm
 
 ലിറിക്സ്: ജാബിർ വരിക്കോടൻ · ആലാപനം: മിറായ AI · എഡിറ്റിംഗ്: ജാബിർ വരിക്കോടൻ · അവതരണം: മിറായ സ്റ്റുഡിയോ — A Reflection for the Heart  
 ഈ പോസ്റ്റിലെ ചിത്രങ്ങൾ മിറായ സ്റ്റുഡിയോ സ്വന്തമായി തയ്യാറാക്കിയതാണ്.
+
+🔔 കൂടുതൽ മലയാളം നശീദുകൾക്കായി [Miraya Studio](https://www.youtube.com/@Miraya-Studio) Subscribe ചെയ്യുക.

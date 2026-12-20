@@ -183,3 +183,5 @@ source: https://raabso.blogspot.com/2026/08/malayalam-nasheed-song-lyrics.html
 
 **ഈ ഗാനം ഏത് പരിപാടികൾക്ക് ചേരും?**  
 മീലാദ് പരിപാടികൾ, മദ്റസ കലാമേളകൾ, കുട്ടികളുടെ നശീദ് അവതരണങ്ങൾ എന്നിവയ്ക്ക്.
+
+🔔 കൂടുതൽ മലയാളം നശീദുകൾക്കായി [Miraya Studio](https://www.youtube.com/@Miraya-Studio) Subscribe ചെയ്യുക.

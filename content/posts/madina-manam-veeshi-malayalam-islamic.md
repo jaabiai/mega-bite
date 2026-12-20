@@ -14,6 +14,10 @@ source: https://raabso.blogspot.com/2026/09/madina-manam-veeshi-malayalam-islami
 
 മദീനയുടെ ഓർമ്മകൾ മനസ്സിൽ നിറയുമ്പോൾ മിഴിനീർ പൊഴിയുന്നതും, ഹബീബിന്റെ നാമം ചൊല്ലുമ്പോൾ ഹൃദയം സന്തോഷത്താൽ നിറയുന്നതും ഈ ഗാനത്തിന്റെ വരികളിൽ മനോഹരമായി ആവിഷ്കരിക്കുന്നു.
 
+@[youtube](sKIhY4rf-S0)
+
+▶️ **Watch on YouTube:** [മദീനാ മണം വീശി… | Madina Manam Veeshi | Miraya Studio](https://www.youtube.com/watch?v=sKIhY4rf-S0)
+
 ---
 
 # 🎵 മദീനാ മണം വീശി…
@@ -301,3 +305,5 @@ source: https://raabso.blogspot.com/2026/09/madina-manam-veeshi-malayalam-islami
 
 **ഗാനത്തിലെ “Response” ഭാഗങ്ങൾ എന്താണ്?**  
 പ്രധാന ഗായകൻ പാടുന്ന വരികൾക്ക് കോറസ് സംഘം മറുപടിയായി ആവർത്തിക്കുന്ന ഭാഗങ്ങളാണ് ഇവ. മാപ്പിളപ്പാട്ടിന്റെയും ദഫ് മുട്ടിന്റെയും ശൈലിയിൽ സാധാരണമായ രീതിയാണിത്.
+
+🔔 കൂടുതൽ മലയാളം നശീദുകൾക്കായി [Miraya Studio](https://www.youtube.com/@Miraya-Studio) Subscribe ചെയ്യുക.
