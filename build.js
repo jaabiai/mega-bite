@@ -38,6 +38,8 @@ const UI_DEFAULTS = {
   blocksTitle: 'Find your product 👇',
   newArrival: 'New arrival',
   trending: 'Trending',
+  priceDrop: 'Price drop',
+  featured: 'Featured',
   slideN: 'Show item {n}',
   newItems: 'New arrivals',
   all: 'All',
@@ -128,6 +130,8 @@ const DEFAULT_SITE = {
   logo: '',
   banner: '',
   coverSlides: 5,
+  // The home-page slideshow picks its products by itself every time the site is built (see pickCoverItems).
+  cover: { auto: true, newDays: 14, dropDays: 14, minDrop: 3, perBrand: 2 },
   accent: '#141210',
   accent2: '#8a6b45',
   social: {},
@@ -558,6 +562,63 @@ function normOffer(o, label, defaultUpdated) {
 }
 
 const products = [];
+
+/* ---- what is "trending": chosen automatically at every build (prices are re-checked every 3 hours) ---- */
+
+const DAY_MS = 86400000;
+
+// How much the price fell in the last few days: today's price against the highest price seen in that window (whole %).
+function recentDrop(blocks) {
+  const from = Date.now() - Math.max(1, Number(site.cover.dropDays) || 14) * DAY_MS;
+  let best = 0;
+  for (const b of blocks || []) {
+    const pts = (b.points || [])
+      .map((pt) => [Date.parse(pt[0]), Number(pt[1])])
+      .filter((pt) => pt[0] >= from && pt[1] > 0)
+      .sort((a, z) => a[0] - z[0]);
+    if (pts.length < 2) continue;
+    const now = pts[pts.length - 1][1];
+    const before = Math.max(...pts.slice(0, -1).map((pt) => pt[1]));
+    if (before > now) best = Math.max(best, Math.round(((before - now) / before) * 100));
+  }
+  return best;
+}
+
+const dayHash = (text) => {
+  let h = 2166136261;
+  for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return h;
+};
+
+// Picks the products for the home-page slideshow. A product scores for: pinned by hand ("trending": true),
+// a recent price drop, being new, plus a small daily shuffle so equal products take turns.
+// At most "perBrand" slides come from the same brand, so one brand cannot fill the whole slideshow.
+function pickCoverItems(list, n) {
+  const cfg = site.cover;
+  if (!cfg.auto) return [...list.filter((p) => p.trending), ...list.filter((p) => !p.trending)].slice(0, n).map((p) => ({ p, why: p.trending ? 'trending' : 'new' }));
+  const today = new Date().toISOString().slice(0, 10);
+  const newDays = Math.max(1, Number(cfg.newDays) || 14);
+  const minDrop = Math.max(1, Number(cfg.minDrop) || 3);
+  const scored = list
+    .filter((p) => p.realPhoto && p.offers.some((o) => !o.out))
+    .map((p) => {
+      const age = p.added ? (Date.now() - Date.parse(`${p.added}T00:00:00Z`)) / DAY_MS : Infinity;
+      const isNew = age >= 0 && age <= newDays;
+      const isDrop = p.drop >= minDrop;
+      let score = (dayHash(`${p.slug}|${today}`) % 1000) / 1000 * 12;
+      if (isNew) score += 40 + (newDays - age) * 2;
+      if (isDrop) score += 30 + Math.min(p.drop, 40) * 2;
+      if (p.trending) score += 1000;
+      return { p, score, why: p.trending ? 'trending' : isDrop ? 'drop' : isNew ? 'new' : 'featured' };
+    })
+    .sort((a, z) => z.score - a.score || a.p.order - z.p.order);
+  const brandOf = (p) => (p.brand || p.title.split(/\s+/)[0]).toLowerCase();
+  const out = [];
+  const perBrand = Math.max(1, Number(cfg.perBrand) || 2);
+  for (const c of scored) if (out.length < n && out.filter((x) => brandOf(x.p) === brandOf(c.p)).length < perBrand) out.push(c);
+  for (const c of scored) if (out.length < n && !out.includes(c)) out.push(c);
+  return out;
+}
 const usedSlugs = new Set();
 const sampleTitles = [];
 const noDescription = [];
@@ -649,6 +710,8 @@ rawProducts.forEach((p, i) => {
     reel: /^https?:\/\//i.test(String(p.reel || '')) ? String(p.reel).trim() : '',
     images: images.length ? images : [placeholder(title, `p${i + 1}`)],
     trending: Boolean(p.trending),
+    added: /^\d{4}-\d{2}-\d{2}$/.test(String(p.added || '')) ? String(p.added) : '',
+    drop: recentDrop(historyBlocks),
     // cover: wide picture for the home-page slideshow. Without one we use the product photo
     // (shown whole on a blurred copy of itself) or, for sample products, a generated wide picture.
     cover: String(p.cover || '').trim() || (images.length ? '' : coverPlaceholder(title, `c${i + 1}`)),
@@ -918,12 +981,15 @@ const sheets = (list) => `<div class="sheets">${list.map(sheetHtml).join('')}</d
 /* ---- home ---- */
 
 function coverHtml() {
-  // Full-width slideshow of trending products first (trending: true in products.json),
-  // then the newest ones (top of the list), up to "coverSlides".
+  // Full-width slideshow, "coverSlides" long. The products are chosen automatically (pickCoverItems).
   const n = Math.max(0, Math.min(10, Math.floor(Number(site.coverSlides) || 0)));
-  const items = [...products.filter((p) => p.trending), ...products.filter((p) => !p.trending)].slice(0, n);
-  const slides = items
-    .map((p, i) => {
+  const picks = pickCoverItems(products, n);
+  const items = picks.map((c) => c.p);
+  const tagOf = ({ p, why }) =>
+    why === 'trending' ? ui.trending : why === 'drop' ? `${ui.priceDrop} −${p.drop}%` : why === 'new' ? ui.newArrival : ui.featured;
+  const slides = picks
+    .map((pick, i) => {
+      const p = pick.p;
       const wide = Boolean(p.cover);
       const src = u(wide ? p.cover : p.images[0]);
       const img = `<img src="${src}" alt="" width="${wide ? 1200 : 600}" height="${wide ? 800 : 600}" decoding="async"${i === 0 ? ' fetchpriority="high"' : ''}>`;
@@ -931,7 +997,7 @@ function coverHtml() {
         `<a class="slide${wide ? ' slide--wide' : ''}${i === 0 ? ' is-active' : ''}" href="${u(p.url)}" data-open="${p.id}" aria-haspopup="dialog" aria-label="${esc(p.title)}"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
         (wide ? '' : `<span class="slide-bg" aria-hidden="true">${img}</span>`) +
         `<span class="slide-fg">${img}</span>` +
-        `<span class="slide-tag${p.trending ? ' is-trending' : ''}">${esc(p.trending ? ui.trending : ui.newArrival)}</span></a>`
+        `<span class="slide-tag${pick.why === 'trending' || pick.why === 'drop' ? ' is-trending' : ''}">${esc(tagOf(pick))}</span></a>`
       );
     })
     .join('');
