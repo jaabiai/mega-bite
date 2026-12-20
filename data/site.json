@@ -71,8 +71,17 @@
   "adsense": {
     "publisherId": "",
     "slots": {
-      "article": ""
-    }
+      "article": "",
+      "slide": "",
+      "feed": ""
+    },
+    "placements": {
+      "blogSlides": true,
+      "shopSlides": true,
+      "shopFeed": true
+    },
+    "slideEvery": 2,
+    "slideMax": 1
   },
   "ui": {
     "blocksTitle": "Find your product 👇",

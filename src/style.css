@@ -1172,6 +1172,19 @@ body::before {
 .share-sheet[open] .share-grid li:nth-child(5) { animation-delay: .16s; }
 .share-sheet[open] .share-grid li:nth-child(6) { animation-delay: .2s; }
 .share-sheet[open] .share-grid li:nth-child(7) { animation-delay: .24s; }
+/* an ad as one slide of the cover slideshow. Only exists once AdSense is set up (build.js, adSlideHtml).
+   No fading or moving on the ad itself, nothing covers it (the dots are hidden while it is shown, the round logo and the
+   cart buttons are outside the area reserved for it), and it is labelled "Advertisement". */
+.slide--ad { display: none; opacity: 1; visibility: visible; transition: none; background: #f3ecdf; }
+.slide--ad.is-active { display: block; }
+.slide-ad { position: absolute; inset: 14px 12px 66px; display: flex; align-items: center; justify-content: center; }
+.cover:has(> .quick) .slide-ad { top: 64px; }
+.slide-ad .ad { width: 100%; max-height: 100%; margin: 0; }
+.cover-img.is-ad .slide-dots { visibility: hidden; }
+/* a wide ad between the product cards */
+.grid > .ad--feed { grid-column: 1 / -1; margin: 8px 0 18px; }
+.grid:has(> .ad--feed) { grid-auto-flow: dense; } /* with 3 or 4 columns, later cards fill the gap before the wide ad */
+
 /* keep the ad well away from buttons, so nobody taps it by accident */
 .ad { margin-block: 32px; }
 

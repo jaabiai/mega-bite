@@ -136,40 +136,85 @@
     });
   });
 
-  // ----- home page: new-arrivals slideshow in the cover -----
+  // ----- cover slideshow (shop home and blog) -----
+  // Slides change by themselves. On the blog, "trending" slides are swapped in from the view counts (see below).
+  // An ad slide (only when AdSense is set up) is shown a little longer, hides the dots while it is on screen, and
+  // asks AdSense for its ad only when it is shown for the first time; if no ad comes (ad blocker, no ad to show)
+  // the slide is simply removed.
   const box = $('#slides');
   if (box) {
-    const slides = $$('.slide', box);
+    let slides = $$('.slide', box);
     const dots = $$('.slide-dot');
+    const frame = box.parentElement;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     const DELAY = 4200;
+    const AD_DELAY = 7500;
+    const isAd = (slide) => slide.hasAttribute('data-ad-slide');
     let index = 0;
     let timer = null;
+
+    const paint = () => {
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('is-active', i === index);
+        slide.setAttribute('aria-hidden', String(i !== index));
+        if (!isAd(slide)) slide.tabIndex = i === index ? 0 : -1;
+      });
+      const content = slides.filter((slide) => !isAd(slide));
+      dots.forEach((d, k) => d.setAttribute('aria-current', String(content[k] === slides[index])));
+      frame.classList.toggle('is-ad', isAd(slides[index]));
+    };
+
+    const dropAd = (slide) => {
+      const at = slides.indexOf(slide);
+      if (at < 0) return;
+      slides = slides.filter((s) => s !== slide);
+      slide.remove();
+      if (at < index) index -= 1;
+      index = Math.max(0, Math.min(index, slides.length - 1));
+      paint();
+      play();
+    };
+
+    const askAd = (slide) => {
+      const ins = $('ins.adsbygoogle', slide);
+      if (!ins || ins.dataset.asked) return;
+      ins.dataset.asked = '1';
+      requestAnimationFrame(() => {
+        try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch { /* blocked */ }
+      });
+      new MutationObserver((_, watch) => {
+        if (ins.getAttribute('data-ad-status') === 'unfilled') { watch.disconnect(); dropAd(slide); }
+      }).observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
+      setTimeout(() => {
+        if (!ins.querySelector('iframe') && ins.getAttribute('data-ad-status') !== 'filled') dropAd(slide);
+      }, 5000);
+    };
 
     const show = (n) => {
       const next = (n + slides.length) % slides.length;
       if (next === index) return;
       index = next;
-      slides.forEach((slide, i) => {
-        slide.classList.toggle('is-active', i === index);
-        slide.setAttribute('aria-hidden', String(i !== index));
-        slide.tabIndex = i === index ? 0 : -1;
-      });
-      dots.forEach((d, i) => d.setAttribute('aria-current', String(i === index)));
+      paint();
+      if (isAd(slides[index])) askAd(slides[index]);
     };
-    const stop = () => { clearInterval(timer); timer = null; };
+    const stop = () => { clearTimeout(timer); timer = null; };
+    const tick = () => {
+      if (!document.hidden && !document.querySelector('dialog[open]')) show(index + 1);
+      play();
+    };
     const play = () => {
       stop();
       if (slides.length < 2 || still.matches) return;
-      timer = setInterval(() => {
-        if (document.hidden || document.querySelector('dialog[open]')) return;
-        show(index + 1);
-      }, DELAY);
+      timer = setTimeout(tick, isAd(slides[index]) ? AD_DELAY : DELAY);
     };
 
-    dots.forEach((d, i) => d.addEventListener('click', () => { show(i); play(); }));
-    box.parentElement.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') stop(); });
-    box.parentElement.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') play(); });
+    dots.forEach((d, k) => d.addEventListener('click', () => {
+      const target = slides.filter((slide) => !isAd(slide))[k];
+      if (target) show(slides.indexOf(target));
+      play();
+    }));
+    frame.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') stop(); });
+    frame.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') play(); });
     box.addEventListener('focusin', stop);
     box.addEventListener('focusout', play);
     // swipe left / right on touch screens
@@ -185,6 +230,36 @@
     }, { passive: true });
     still.addEventListener?.('change', play);
     play();
+
+    // blog: swap the stand-ins for the posts people are really reading right now
+    const trendApi = box.dataset.trendApi;
+    const trendIndex = box.dataset.trendIndex;
+    if (trendApi && trendIndex) {
+      const base = box.dataset.trendBase || '/blog/';
+      const label = box.dataset.trendLabel || 'Trending';
+      const swap = (slot, item, tries = 0) => {
+        if (slot.classList.contains('is-active') && tries < 8) { setTimeout(() => swap(slot, item, tries + 1), 1500); return; }
+        slot.href = base + item.s + '/';
+        slot.dataset.slug = item.s;
+        slot.dataset.kind = 'trend';
+        slot.setAttribute('aria-label', item.t);
+        $$('img', slot).forEach((img) => { img.src = item.i; });
+        const tag = $('.slide-tag', slot);
+        if (tag) {
+          tag.classList.add('is-trending');
+          const word = $('.lt', tag);
+          if (word) word.textContent = label;
+        }
+      };
+      const read = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      Promise.all([read(trendApi), read(trendIndex)]).then(([trend, list]) => {
+        if (!trend || !trend.ok || !Array.isArray(trend.top) || !Array.isArray(list)) return;
+        const byName = new Map(list.map((x) => [x.s, x]));
+        const latest = new Set(slides.filter((s) => s.dataset.kind === 'latest').map((s) => s.dataset.slug));
+        const picks = trend.top.map((x) => byName.get(x.slug)).filter((x) => x && !latest.has(x.s));
+        slides.filter((s) => s.hasAttribute('data-swap')).forEach((slot, i) => { if (picks[i]) swap(slot, picks[i]); });
+      });
+    }
   }
 
   // ----- wishlist, cart and recently viewed -----
@@ -461,6 +536,7 @@
   const next = $('#chips-next');
   const original = Array.from(grid.children); // cards and in-feed ads, in their built order
   const cards = $$('.card', grid);
+  const feedAds = $$('[data-feed-ad]', grid);
   let category = '';
 
   const priceOf = (card) => (card.dataset.price === '' ? Infinity : Number(card.dataset.price));
@@ -486,6 +562,10 @@
     const term = (input ? input.value : '').trim().toLowerCase();
     const store = storeSel ? storeSel.value : '';
     const sort = sortSel ? sortSel.value : 'new';
+
+    // ads between the products only make sense in the normal order
+    const plain = !term && !store && !category && !sorters[sort];
+    for (const ad of feedAds) ad.hidden = !plain;
 
     let shown = 0;
     for (const card of cards) {
