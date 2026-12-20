@@ -101,6 +101,6 @@ Take a look at this Back Cover for Apple iPhone 17 Pro 5G, Apple iPhone 18 Pro 5
 
 വീഡിയോ കാണാൻ: [https://youtu.be/W-PhjnONWvA](https://youtu.be/W-PhjnONWvA)
 
-ഇതുപോലുള്ള ഉപകാരപ്രദമായ വീഡിയോകൾക്ക് **V Create** YouTube ചാനൽ Subscribe ചെയ്യൂ.
+ഇതുപോലുള്ള ഉപകാരപ്രദമായ വീഡിയോകൾക്ക് [**V Create**](https://youtube.com/@vcreate1) YouTube ചാനൽ Subscribe ചെയ്യൂ.
 
 [**Flipkart-ൽ വാങ്ങാം**Back Cover · iPhone 17 Pro / 18 Pro](https://dl.flipkart.com/s/1MQHI5NNNN)
