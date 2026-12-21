@@ -17,6 +17,9 @@
  *   node scripts/add-flipkart.js --search "k&f concept 67mm nd filter"
  * (several searches can be given at once, separated by "|")
  *
+ * With NO links at all, every product in data/products.json that has "pending": true and a Flipkart link is finished
+ * in one go (photo and price are added, what was written stays): the usual way to publish many products written by hand.
+ *
  * The same options can come from environment variables (used by the GitHub Action):
  *   LINKS, SEARCH, CATEGORY, NAME, AMAZON_LINK, MEESHO_LINK, MEESHO_PRICE, REMOVE_SAMPLES (true/false)
  *
@@ -31,6 +34,7 @@ const history = require('../lib/history.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const MAX_PRODUCTS = 10;
+const MAX_PENDING_RUN = 60; // finishing the products written by hand ("pending") with an empty links box
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 
 /* ------------------------------------------------------------------ input */
@@ -352,12 +356,34 @@ async function runSearch(query, creds, apiOptions) {
     return;
   }
 
-  if (!input.links) fail('No Flipkart link was given. Paste at least one Flipkart product link (or product id) into the "links" box.');
-  const read = await readFlipkartInput(input.links);
+  // With nothing in the "links" box, every product that was written by hand with "pending": true and a Flipkart
+  // link is finished in one go (photo and price are added). The ids come from the product's own Flipkart link.
+  let read;
+  let finishPending = false;
+  if (!input.links) {
+    const waiting = [];
+    for (const p of products) {
+      if (!p.pending) continue;
+      for (const o of Array.isArray(p.offers) ? p.offers : []) {
+        const ref = prices.refFor(o);
+        if (ref && ref.store === 'flipkart') {
+          waiting.push(ref.id);
+          break;
+        }
+      }
+    }
+    if (!waiting.length) fail('No Flipkart link was given, and no product is waiting for its photo. Paste at least one Flipkart product link (or product id) into the "links" box.');
+    finishPending = true;
+    read = { items: [...new Set(waiting)].map((pid) => ({ pid, link: '' })), problems: [] };
+    console.log(`No links were given: finishing the ${read.items.length} product(s) that wait for their photo ("pending": true).`);
+  } else {
+    read = await readFlipkartInput(input.links);
+  }
   if (!read.items.length) {
     fail(`No Flipkart product could be recognised.\n${read.problems.length ? read.problems.map((p) => `- ${p}`).join('\n') : 'Paste the full link from the Flipkart website or app (Share > Copy link).'}`);
   }
-  if (read.items.length > MAX_PRODUCTS) fail(`That is ${read.items.length} products at once. Please add at most ${MAX_PRODUCTS} per run.`);
+  const limit = finishPending ? MAX_PENDING_RUN : MAX_PRODUCTS;
+  if (read.items.length > limit) fail(`That is ${read.items.length} products at once. Please add at most ${limit} per run.`);
   if ((input.amazon || input.meesho || input.meeshoPrice || input.name) && read.items.length !== 1) {
     fail('The extra boxes (name, Amazon link, Meesho link, Meesho price) can only be used when you add ONE Flipkart product. Add the products one by one, or leave those boxes empty.');
   }

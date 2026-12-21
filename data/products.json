@@ -1,5 +1,704 @@
 [
   {
+    "title": "Samsung 25W USB-C Fast Charger (GaN, no cable)",
+    "category": "Tech & Gadgets",
+    "summary": "A small 25W USB Type-C wall charger from Samsung. It is sold without a cable.",
+    "description": "This is Samsung's 25W USB Type-C wall adapter. According to the Amazon listing it uses GaN technology to keep the body compact, supports 25W fast charging over Type-C, uses very little power on standby, and protects against over-current, short circuits and high temperature.\n\nWho it is for: Samsung Galaxy owners who want the fast-charging speed their phone supports, and anyone with a USB-C phone or tablet who wants a small travel charger. A phone that cannot take 25W will simply charge at its own speed. The box has no cable, so you need a good USB-C cable as well. Fake chargers sell under well-known names, so buy from the brand's own store or a trusted seller. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "25W fast charging over USB Type-C",
+      "Compact GaN design, according to the listing",
+      "Protection against over-current, short circuit and high temperature",
+      "Low standby power use",
+      "Cable not included"
+    ],
+    "brand": "Samsung",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/samsung-25-w-gan-3-wall-charger-mobile/p/itm0341c57f94c47?pid=ACCHYG6CXZSZ5S7Z"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B0D2R2MXXJ"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "Xiaomi Power Bank 4i 20000mAh 33W",
+    "category": "Tech & Gadgets",
+    "summary": "A 20000mAh power bank with 33W fast charging, USB-C input and output and three output ports.",
+    "description": "A 20000mAh power bank from Xiaomi with 33W fast charging and Power Delivery 3.0, so it can fast-charge many Android phones, iPhones, tablets, earbuds and smartwatches. The USB Type-C port works both ways: it charges your devices and it is also how you recharge the power bank. It has three output ports, and Xiaomi lists 12 layers of circuit protection and a matte, anti-smudge shell.\n\nA 20000mAh bank gives roughly three to four full charges of a typical phone, because some energy is lost as heat while charging. It is a fairly large and heavy unit, which is the price of the big battery. If you fly, keep power banks in your hand baggage, never in checked luggage. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "20000mAh capacity",
+      "33W fast charging with Power Delivery 3.0",
+      "USB Type-C input and output, three output ports",
+      "12-layer circuit protection, according to Xiaomi",
+      "Works with phones, tablets, earbuds and watches"
+    ],
+    "brand": "Xiaomi",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/mi-20000-mah-33-w-power-bank/p/itme2dae8e64d942?pid=PWBH3VWYZDWTYBYS"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B0DCZ3WDTB"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "OnePlus Nord Buds 3r Wireless Earbuds",
+    "category": "Tech & Gadgets",
+    "summary": "True wireless earbuds with up to 54 hours of playback in total, two-mic call noise reduction and Bluetooth 5.4.",
+    "description": "The Nord Buds 3r are budget true wireless earbuds from OnePlus. The listing claims up to 54 hours of music playback with the charging case, and a 10-minute fast charge for about 8 hours of music. They have 12.4 mm titanium-coated drivers, a 2-mic AI noise reduction system for calls, Bluetooth 5.4 and a low-latency mode (about 47 ms) for games. They can connect to two devices at once and support Google Fast Pair.\n\nThe AI translation feature works through a OnePlus phone, so it will not do much with other brands. As with every earbud, the fit matters more than the spec sheet: try the different ear-tip sizes in the box. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "Up to 54 hours of playback with the case, according to the listing",
+      "10 minutes of charging for about 8 hours of music",
+      "12.4 mm titanium-coated drivers",
+      "2-mic AI call noise cancellation",
+      "Bluetooth 5.4, dual-device connection, low-latency mode"
+    ],
+    "brand": "OnePlus",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/oneplus-nord-buds-3r-tws-earbud-10min-charge-8hr-music-3d-audio-2-mic-call-bluetooth/p/itm87ffbf2a0bf08?pid=ACCHF3U4VUQCEGQ5"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B0FMDL81GS"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "boAt Rockerz 113 Bluetooth Neckband",
+    "category": "Tech & Gadgets",
+    "summary": "A wireless neckband earphone with up to 40 hours of battery, dual pairing and magnetic buds.",
+    "description": "The boAt Rockerz 113 is a neckband-style Bluetooth earphone, the type where the two buds hang from a band around the neck. boAt quotes up to 40 hours of playback, and 10 minutes of ASAP Charge for about 10 hours of listening. It can pair with two devices at once, has ENx technology for clearer calls, a low-latency BEAST mode (about 60 ms) for games, magnetic buds that clip together, and IPX5 sweat resistance.\n\nA neckband is a good choice if you lose small earbuds or want long battery life for a low price. Sweat resistance (IPX5) means splashes and sweat are fine, but it is not for swimming. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "Up to 40 hours of playback, according to boAt",
+      "ASAP Charge: 10 minutes for about 10 hours",
+      "Dual pairing with two devices",
+      "ENx noise reduction for calls",
+      "Magnetic buds and IPX5 sweat resistance"
+    ],
+    "brand": "boAt",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/boat-rockerz-110-113-40-hours-playback-enx-tech-beast-mode-asap-charge-bt-headset-bluetooth/p/itm1707c9f88f559?pid=ACCGS9ZMGQZH4FZF"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B0F7Y54PJX"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "Ambrane Unbreakable 3A Braided Type-C Cable (1.5 m)",
+    "category": "Tech & Gadgets",
+    "summary": "A 1.5 metre braided Type-C cable with 3A fast charging, made in India.",
+    "description": "A 1.5 metre braided cable for Type-C phones and tablets. The listing says it supports 3A fast charging and Quick Charge 2.0/3.0, and moves data at up to 480 Mbps. The braided outer layer is meant to survive daily bending, and the listing says it is made in India and has a 6-month warranty.\n\n480 Mbps is ordinary USB 2.0 data speed, which is fine for charging and for moving a few files, but it is not a cable for fast video transfers. Check on the listing which plug is on the other end (USB-A or USB-C), because it decides which charger you can use it with. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "1.5 m braided cable",
+      "3A fast charging, Quick Charge 2.0/3.0 support",
+      "Data transfer up to 480 Mbps",
+      "Works with Type-C phones and tablets",
+      "6-month warranty, according to the listing"
+    ],
+    "brand": "Ambrane",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/ambrane-usb-type-c-cable-3-1-5-m-rct-15/p/itm253213ba32e73?pid=ACCFPNKRHMEK6Z9P"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B098NS6PVG"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "boAt Lunar Discovery Neo Smartwatch (1.39\")",
+    "category": "Tech & Gadgets",
+    "summary": "A round-dial smartwatch with Bluetooth calling, a 1.39 inch HD screen and 100+ sports modes.",
+    "description": "A round smartwatch with a 1.39 inch HD screen (240 x 240 pixels, up to 500 nits) in a metallic finish. It supports Bluetooth calling, has more than 100 sports modes, tracks heart rate and blood oxygen, and has guided breathing exercises. The crown works as a scroll wheel, and the watch can start recording a walk or run by itself.\n\nSmartwatch health readings are for general wellness and not a medical diagnosis, so do not use them to decide anything about your health. Bluetooth calling means the watch uses your phone's connection: your phone still needs to be nearby. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "1.39 inch round HD display, up to 500 nits",
+      "Bluetooth calling",
+      "100+ sports modes, automatic walk and run detection",
+      "Heart rate, SpO2 and breathing exercises",
+      "Working crown for scrolling"
+    ],
+    "brand": "boAt",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/boat-lunar-discovery-neo-1-39-hd-display-metallic-finish-bt-calling-smart-watch-smartwatch/p/itm5aaa5b5edfaf8?pid=SMWHHRBGJGUCMZYH"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B0G1T2GZP9"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "Fire-Boltt Ninja Call Pro Plus Smartwatch (1.83\")",
+    "category": "Tech & Gadgets",
+    "summary": "A calling smartwatch with a large 1.83 inch screen, AI voice assistant and 120+ sports modes.",
+    "description": "A budget smartwatch with a large 1.83 inch HD screen, Bluetooth calling, an AI voice assistant, more than 120 sports modes, SpO2 and heart rate tracking, a built-in speaker and mic, and IP67 water and dust resistance. IP67 is good for splashes and rain, not for swimming or showers.\n\nIt is one of the most-bought smartwatches on Amazon India, with well over a hundred thousand ratings. The average rating was around 3.9 out of 5 at the time of writing, so it is worth reading recent reviews, especially about battery life and call quality, before you buy. Health readings are for general wellness only. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "1.83 inch HD display",
+      "Bluetooth calling with built-in mic and speaker",
+      "120+ sports modes",
+      "Heart rate and SpO2 tracking",
+      "IP67 water and dust resistance"
+    ],
+    "brand": "Fire-Boltt",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/fire-boltt-ninja-calling-pro-plus-46-5mm-1-83-display-bluetooth-calling-ai-voice-smartwatch/p/itm74873746db700?pid=SMWGGZ74ACG7CMZM"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B0BF57RN3K"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "realme narzo 100 Lite 5G (7000mAh)",
+    "category": "Tech & Gadgets",
+    "summary": "A budget 5G phone with a 7000mAh battery, a 6.8 inch 144Hz screen and a Dimensity 6300 chip.",
+    "description": "A budget 5G phone from realme, one of the new phones with a very large battery. The listing gives a 7000mAh battery, a 6.8 inch 144Hz display with up to 900 nits brightness, and the MediaTek Dimensity 6300 (6 nm) processor. realme also promises smooth performance for four years and extra virtual RAM that borrows from storage.\n\nVirtual RAM is not real RAM, so judge the phone by its actual RAM and storage. This page is for the 4GB RAM + 64GB storage version; other versions cost more, so check the variant and colour. Phone prices and bank offers change often, so look at the store page for today's price. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "7000mAh battery",
+      "6.8 inch 144Hz display, up to 900 nits",
+      "MediaTek Dimensity 6300 (6 nm) 5G chip",
+      "4GB RAM + 64GB storage version",
+      "Four years of smooth performance promised by realme"
+    ],
+    "brand": "realme",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/realme-narzo-100-lite-5g-frost-silver-64-gb/p/itm659398bfe469c?pid=MOBHMZ3SPJZGNYQR"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B0GTRXVQ8N"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "OnePlus N6 5G (8000mAh, 45W)",
+    "category": "Tech & Gadgets",
+    "summary": "A 5G phone with an 8000mAh battery, 45W charging, a 120Hz screen and a 50MP camera.",
+    "description": "A new mid-range OnePlus phone built around its battery: 8000mAh with 45W charging, which OnePlus describes as the biggest and fastest in its segment. The rest of the listing: a 120Hz display, the Dimensity 6360 Apex chip with a large cooling system, a 50MP dual camera, an 8MP front camera, Oxygen OS 16 and a five-year smoothness promise. It has an IP65 rating and MIL-STD-810 toughness testing.\n\nIP65 protects against dust and water jets, not against being dropped in water. The 'biggest' and 'fastest' claims are OnePlus's own, so compare it with other phones in the same price range. This page is for the 6GB + 128GB version in Midnight Green. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "8000mAh battery with 45W charging",
+      "120Hz display",
+      "50MP dual camera, 8MP front camera",
+      "Oxygen OS 16, five years of smoothness promised",
+      "IP65 and MIL-STD-810 testing, according to the listing"
+    ],
+    "brand": "OnePlus",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/oneplus-n6-5g-midnight-green-128-gb/p/itm73a3c7e824695?pid=MOBHZVFJXH4NR5V9"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B0H3LKPC2K"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "SYVO WT-3130 Lightweight Tripod with Phone Holder",
+    "category": "Tech & Gadgets",
+    "summary": "A light aluminium tripod with a phone holder, a bubble level and a carry bag. Works with phones, GoPros and cameras.",
+    "description": "A lightweight aluminium tripod that comes with a clamp for phones, a bubble level, a 3-way head for tilting and swivelling (portrait or landscape) and a carry bag. The legs have three sections with lever locks, so you can set up on uneven ground. The listing says it fits phones, GoPros, compact cameras and other small cameras.\n\nIt is a good first tripod for reels, video calls, product photos and time-lapses. The phone clamp opens only about 8.5 cm (3.4 inches), so a very large phone or a thick case may not fit. Because the tripod is light, do not mount a heavy camera and lens on it, and be careful on windy days. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "Aluminium, lightweight, with carry bag",
+      "Phone holder included",
+      "Bubble level and 3-way head",
+      "Lever-lock, 3-section legs",
+      "For phones, GoPro and small cameras"
+    ],
+    "brand": "Syvo",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/syvo-wt-3130-tripod-kit/p/itm08248c7c278a1?pid=ACCFG4NVUEZ7HYDP"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B07N42JB4S"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "SanDisk High Endurance 128GB microSD Card (Dash Cam)",
+    "category": "Tech & Gadgets",
+    "summary": "A 128GB microSD card made for dash cams and home security cameras that record all day.",
+    "description": "This SanDisk card is built for devices that record non-stop, like a dash cam or a home security camera. It is Class 10, U3 and V30 rated for Full HD and 4K video, and SanDisk says it can record for up to 20,000 hours. The card is advertised as temperature-proof, waterproof, shockproof and X-ray-proof, and it comes with an adapter and a 2-year warranty according to the listing.\n\nIt is built for endurance, not for the fastest speed, so it is not the best pick for a camera that shoots bursts of photos. Fake memory cards are common, so buy from an authorised seller, and see our guide on [how to choose a memory card](/blog/how-to-choose-best-sd-memory-card-malayalam/). The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "128GB, Class 10, U3, V30",
+      "Made for dash cams and security cameras",
+      "Up to 20,000 hours of recording, according to SanDisk",
+      "Waterproof, shockproof, temperature-proof",
+      "SD adapter included"
+    ],
+    "brand": "SanDisk",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/sandisk-sdsqqnr-128g-gn6ia-high-endurance-128-gb-microsd-card-class-10-100-mb-s-memory-compatible-camera-mobile/p/itmb71522dd1ecd0?pid=ACCGGUBG3UUQUAEC"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B07NY23WBG"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "STRIFF Foldable Laptop Stand with Phone Holder",
+    "category": "Tech & Gadgets",
+    "summary": "A foldable, ventilated laptop stand with seven height levels and a separate phone stand.",
+    "description": "A light, foldable stand that lifts a laptop or tablet to a comfortable height. The listing gives seven height levels from about 2.7 to 6.7 inches, a ventilated platform so air can pass under the laptop, non-slip legs, rounded edges and a free phone stand. It folds flat and is easy to carry in a bag.\n\nRaising the screen helps your neck and back, but for long work sessions it is still best to use a separate keyboard and mouse. The stand is plastic, so check that the maximum weight listed on the page (up to 25 kg) is comfortable for your laptop. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "7 height levels",
+      "Ventilated platform",
+      "Folds flat, easy to carry",
+      "Free phone stand included",
+      "Non-slip legs"
+    ],
+    "brand": "STRIFF",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/striff-adjustable-laptop-stand-ventilated-portable-foldable-phone-stand-plastic-rotatable-height-compatible-universal-laptops/p/itm7074b94eacfcd?pid=LASFK9KHVX7GW73P"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B07XCM6T4N"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "SanDisk Ultra Dual Drive Go 128GB (USB Type-C and USB-A)",
+    "category": "Tech & Gadgets",
+    "summary": "A 128GB pen drive with both a USB Type-C and a USB-A plug, for phones and computers.",
+    "description": "A 128GB pen drive with two plugs: a reversible USB Type-C one for phones, tablets and Macs, and a normal USB-A one for most computers. It uses USB 3.2 Gen 1 and SanDisk quotes read speeds up to 400MB/s. You can move photos and videos off your phone to free up space, or back them up with the SanDisk Memory Zone app. It has a 5-year limited warranty.\n\nThe 400MB/s figure is the read speed. Writing is slower, so copying a big file onto the drive takes longer than copying it off. Your phone also has to support USB storage (OTG), which most modern Android phones and iPhone 15 or newer do. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "USB Type-C and USB-A plugs in one drive",
+      "USB 3.2 Gen 1, up to 400MB/s read",
+      "Move photos and videos off your phone",
+      "Back-up app: SanDisk Memory Zone",
+      "5-year limited warranty"
+    ],
+    "brand": "SanDisk",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/sandisk-128gb-ultra-dual-drive-go-usb-type-c-flash-drive-black-128-gb-otg-compatible-mobile-laptop-desktop-computer-3-1-plastic-case/p/itme72ef094109d7?pid=ACCHSUCABXWNWYJH"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B0DNFSSF3F"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "Milton Rapid Electric Kettle (1.8 L, 1500 W)",
+    "category": "Kitchen",
+    "summary": "A stainless steel electric kettle with a 1500W heater, auto shut-off and a wide mouth.",
+    "description": "A stainless steel electric kettle for hot water for tea, coffee, instant noodles and oats. It has a 1500W heater, auto shut-off, dry-boil protection, a wide mouth that is easy to clean, a cool-touch handle and a 1-year warranty.\n\nThe title says 1.8 litres, but some of the bullet points on the Amazon page talk about 1 litre, so confirm the capacity on the page before you buy. A kettle is only for boiling water, so do not heat milk or soup in it. Do not overfill it, and keep it away from children while it is hot. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "1500W for quick boiling",
+      "Stainless steel body",
+      "Auto shut-off and dry-boil protection",
+      "Wide mouth for easy cleaning",
+      "1-year warranty"
+    ],
+    "brand": "Milton",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/milton-rapid-electric-kettle-1-8l-1500w-stainless-steel-hot-water-portable/p/itmf16389d2e5fa3?pid=EKTHDFVRZDX25HFZ"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B0F54GKQ38"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "AGARO Grand Egg Boiler and Poacher (500 W)",
+    "category": "Kitchen",
+    "summary": "An electric egg boiler that boils 8 eggs or poaches 4, with soft, medium and hard settings.",
+    "description": "An electric egg cooker with a 500W heater. It boils up to 8 eggs at once, poaches up to 4, and can steam vegetables. You choose soft, medium or hard boil by adding a measured amount of water (35 ml, 55 ml or 120 ml; 120 ml for poached eggs), and the cooker switches itself off when the water is used up. The body and heating plate are stainless steel, and it has a transparent lid, an egg tray, a poaching tray and a measuring cup with a piercing pin that stops the eggs cracking.\n\nIt is easy to use and saves watching a pot, which makes it useful for hostel rooms, small kitchens and families that eat a lot of eggs. Wash the heating plate after use to keep scale from building up. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "Boils 8 eggs or poaches 4",
+      "Soft, medium and hard boil settings",
+      "Steams vegetables too",
+      "Auto shut-off",
+      "Stainless steel body and plate, with measuring cup"
+    ],
+    "brand": "AGARO",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/agaro-3-boiling-modes-stainless-steel-body-transparent-lid-500-watts-grand-egg-boiler-poacher-2-in1-boils-8-eggs-poach-4-cooker/p/itm7c273d76a85a9?pid=EGGGFPGUCBHP4ZDP"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B0B257ZYVB"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "NutriPro Juicer Mixer Grinder (500 W, 2 Jars)",
+    "category": "Kitchen",
+    "summary": "A 500 watt juicer mixer grinder with two jars, a sipper jar and a 2-year warranty.",
+    "description": "A compact 500 watt mixer for smoothies, juices, chutneys and dips, with a stainless steel body, two jars with one blade and a sipper jar you can carry. NutriPro gives a 2-year warranty.\n\nA 500 watt motor is right for light everyday use such as juices, shakes and small batches of chutney. For heavy Indian cooking like idli batter or dry masala grinding in large amounts, many people prefer a mixer of 750 watts or more. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "500 watt motor",
+      "Two jars and one blade",
+      "Sipper jar included",
+      "For smoothies, juices, chutneys and dips",
+      "2-year warranty"
+    ],
+    "brand": "NutriPro",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/nutripro-blender-500-w-juicer-mixer-grinder/p/itmb195d2c0ac30f?pid=MIXGFZFKDE2FJHZV"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B09J2T124D"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "Aquaguard Delight Aquasaver RO+UV+UF Water Purifier",
+    "category": "Home & Cleaning",
+    "summary": "A 9-stage RO+UV+UF water purifier with a 2-year filter life and a free service plan for the first year.",
+    "description": "A wall-mounted RO+UV+UF purifier from Aquaguard (Eureka Forbes). According to the listing it has 9 stages of purification, a mega sediment filter for dust and mud, mineral enrichment with calcium and magnesium, and an Aquasaver technology that gives about 60% more purified water compared with older RO models. It works with municipal, borewell and tanker water up to a TDS of 2000 mg/L. The plan covers free installation, two free cleaning services and repair visits in the first year.\n\nBefore you buy an RO purifier, check the TDS of your water with a cheap TDS meter. If the water is already low in TDS, as it is in many places in Kerala, you may not need RO at all and a UV or UF purifier can be enough. A purifier also needs a service every year, so check that the company has a service centre near you. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "9-stage RO + UV + UF purification",
+      "2-year filter life, according to the listing",
+      "Works with municipal, borewell and tanker water",
+      "Free installation, 2 free cleaning services in the first year",
+      "Mineral enrichment (calcium and magnesium)"
+    ],
+    "brand": "Aquaguard",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/aquaguard-sure-delight-aquasaver-rouvuf2x-6-l-ro-uv-uf-water-purifier-2-year-filter-life-mega-sediment-2-free-cleaning-service-60-higher-recovery-9-stage-purification/p/itm21ee1c4c67bb8?pid=WAPHBZRQQUHE2ZXC"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B0F5PXXWM9"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "LifeKrafts Magnetic Mosquito Net for Doors (200 x 100 cm)",
+    "category": "Home & Cleaning",
+    "summary": "A magnetic, self-closing mosquito screen for doors, made of washable polyester.",
+    "description": "A door screen made of 80 GSM polyester with magnets sewn into the mesh, so the two halves close by themselves behind you. It keeps mosquitoes and flies out while letting air in. It fits doors up to 200 cm high and 100 cm wide, and comes with velcro, self-adhesive hook tape, the other hardware you need and straps to roll up the net.\n\nMeasure the height and width of your door frame before you order, because a gap at the top or bottom lets mosquitoes in. The adhesive tape holds best on a clean, dry, flat surface. In Kerala a door net is one of the simplest ways to cut mosquitoes at home all year. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "Fits doors up to 200 cm x 100 cm",
+      "Magnets close the net automatically",
+      "Washable polyester mesh",
+      "Velcro, adhesive hook tape and straps included",
+      "Lets air in, keeps mosquitoes and flies out"
+    ],
+    "brand": "LifeKrafts",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/lifekrafts-auto-closing-magnetic-door-polyester-washable-adults-mosquito-net/p/itm3de7db0556436?pid=MNTG6AJ6VSFZG2XC"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B07YWZMJFP"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "All Out Mosquito Kill Racquet (Rechargeable)",
+    "category": "Home & Cleaning",
+    "summary": "A rechargeable mosquito bat with faster charging and a 6-month warranty.",
+    "description": "A rechargeable mosquito racquet from the All Out brand. The listing claims faster charging than the older model, a long-lasting battery and a 6-month warranty. You swing it near mosquitoes and the electric grid kills them on contact.\n\nSafety: never touch the mesh while the button is pressed, keep it away from children and pets, and do not use it near fuel, gas or anything that can catch fire. Unplug it when it is charged. A racquet kills the mosquitoes you can see, but it does not stop new ones, so use it together with a door net and no standing water around the house. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "Rechargeable",
+      "Faster charging than the older model, according to the listing",
+      "Long-lasting battery",
+      "6-month warranty",
+      "Keep away from children"
+    ],
+    "brand": "All Out",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/all-out-mosquito-kill-racquet-2x-faster-charging-racket-mosquitoes-instantly-electric-insect-killer-outdoor-indoor/p/itm395345f7c6b40?pid=EIKHA2F7CP67YRZ5"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B0DZ2K8575"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "Orient Electric Areva Room Heater (2000 W)",
+    "category": "Home & Cleaning",
+    "summary": "A portable fan heater with 1000W and 2000W settings, overheat protection and two ways to place it.",
+    "description": "A portable fan heater for small and medium rooms of up to about 250 square feet. It has two heat settings (1000W and 2000W), a 2300 RPM motor, overheat protection, and you can stand it horizontally or vertically. The listing says it needs a 16A socket, and warns against using it with 5A or 6A sockets, plug converters or extension cords.\n\nThis is a winter product, so it sells well in North India and hardly at all in Kerala, apart from hill stations such as Munnar and Wayanad. A 2000W heater uses a lot of power, so use the low setting when it is enough, and never leave a heater running when you go to sleep or leave home. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "1000W and 2000W heat settings",
+      "For rooms up to about 250 sq ft",
+      "Horizontal or vertical placement",
+      "Overheat protection",
+      "Needs a 16A socket, no extension cords"
+    ],
+    "brand": "Orient",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/orient-electric-fhna20g-new-areva-fan-room-heater/p/itm55ad3e403e1b8?pid=ROHGKMARTSBKGYKG"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B083973WX4"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "Orpat OEH-1220 Fan Heater (2000 W)",
+    "category": "Home & Cleaning",
+    "summary": "A 2000W fan heater with two heat settings, a safety cut-off and a cool-touch body.",
+    "description": "A fan room heater for rooms up to about 250 sq ft with two settings (1000W and 2000W), a copper-wire motor, a safety mesh grill, a cool-touch body, a thermal cut-off and overheat protection. The seller says the fan makes some noise, and that the heater needs a 15A plug and should not be used on a normal 5A or 6A socket.\n\nLike every room heater this is a winter product and is not much use in warm Kerala. Keep it away from curtains, beds and other things that can burn, and switch it off when you leave the room. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "1000W and 2000W settings",
+      "For rooms up to about 250 sq ft",
+      "Thermal cut-off and overheat protection",
+      "Safety mesh grill, cool-touch body",
+      "15A plug needed"
+    ],
+    "brand": "Orpat",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/orpat-oeh-1220-2000-watt-white-fan-room-heater/p/itmfb3gs9jysmuuf?pid=ROHE26KYBTGJGXDB"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B00B7GHQQW"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "Galaxy Star Projector Night Light with Remote",
+    "category": "Lights & Decor",
+    "summary": "A nebula and star projector night light with a remote, a timer and a head that turns 360 degrees.",
+    "description": "A night light that projects a nebula and stars on the wall and ceiling. The head turns 360 degrees, and the remote lets you change brightness, colour and effects and set a 45 or 90 minute timer. It has several colour modes, and the box contains the projector, the remote and a manual.\n\nIt works best in a dark room, so it suits a child's bedroom, a gaming corner, a party or a quiet evening. It makes a cheap, easy gift. Check the listing for how it is powered (cable or adapter) and keep it out of reach of very small children. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "Nebula and star projection",
+      "360 degree adjustable head",
+      "Remote with brightness, effects and a 45/90 minute timer",
+      "Several colour modes",
+      "Good gift for kids and space fans"
+    ],
+    "brand": "One94Store",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/nts-space-projector-night-light-nebula-star-remote-control-bedroom-lamp/p/itmcf9cf8b6d54ae?pid=TLPHTU5C3AYKWCNE"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B0DN1RWNSQ"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "Havells HD3151 Foldable Hair Dryer (1200 W)",
+    "category": "Beauty & Hair",
+    "summary": "A 1200W foldable hair dryer with three heat settings and a cool shot button.",
+    "description": "A simple 1200W hair dryer with three heat settings (hot, warm and cool), a separate cool shot button to set a style, double protection against overheating and a foldable handle that makes it easy to pack. The air inlet is a honeycomb grill designed to keep hair from getting sucked in. Havells gives a 2-year guarantee according to the listing, and the dryer is not ionic.\n\nIt is a good everyday dryer for short and medium hair. If you have long, thick hair or dry it every day, look for a higher wattage. Keep the dryer away from water, and use the cool setting often to limit heat damage. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "1200W, three heat settings",
+      "Cool shot button",
+      "Double overheat protection",
+      "Foldable handle",
+      "2-year guarantee, according to the listing"
+    ],
+    "brand": "Havells",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/havells-hd3151-hair-dryer/p/itmeqtf29rfz8phu?pid=HDREQTF2NKKMPYTE"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B01N33BLDT"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "Omron HEM-7120 Automatic Blood Pressure Monitor",
+    "category": "Fitness & Sports",
+    "summary": "A fully automatic upper-arm blood pressure monitor for home use, for arm sizes 22 to 32 cm.",
+    "description": "An automatic upper-arm blood pressure monitor with IntelliSense inflation, a large display and a memory for earlier readings. It shows systolic and diastolic pressure and pulse rate. The cuff fits an arm circumference of 22 to 32 cm, so measure your arm first, because a cuff of the wrong size gives wrong readings.\n\nFor a good reading, sit quietly for five minutes with your back supported and your arm at heart level, and measure at the same time each day. A home monitor helps you keep track, but it does not replace a doctor, so talk to a doctor about any high or low reading. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "Fully automatic inflation",
+      "Cuff for arm size 22 to 32 cm",
+      "Large display and memory for earlier readings",
+      "Systolic, diastolic and pulse rate",
+      "For home use, not a replacement for a doctor"
+    ],
+    "brand": "Omron",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/omron-hem-7120-digital-blood-pressure-monitor-intellisense-technology-bp/p/itmdp9zepnkg5mpj?pid=BPMDP9ZDDFMGRMZ8"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B00F38B3NW"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "Dr Physio Dynamo Massage Gun (3000mAh)",
+    "category": "Fitness & Sports",
+    "summary": "A cordless percussion massage gun with 6 speeds, 4 heads and a 3000mAh battery.",
+    "description": "A rechargeable massage gun with six speed levels, four removable heads, a single-button control and an auto-off function. The listing gives a 7.4V 3000mAh battery that runs for 90 to 150 minutes per charge, and a copper-clad aluminium motor.\n\nA massage gun can ease sore muscles after exercise. Use it on muscle, never on bones, joints, the front of the neck or an injury, and keep each area to a minute or two. Ask a doctor first if you are pregnant, have a medical implant, a blood clotting problem or a health condition. It is a comfort device, not a treatment. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "6 speed levels",
+      "4 removable heads",
+      "3000mAh battery, 90 to 150 minutes of use per charge",
+      "Auto-off safety function",
+      "For muscle soreness, not for treating injuries"
+    ],
+    "brand": "Dr Physio",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/physio-usa-1049-touch-dynamo-3000mah-battery-electric-full-body-pain-relief-massage-machine-gun-massager/p/itmbb1d894b84da4?pid=MASHB4SMUGXHBMHS"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B0D6BHGMD9"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "Boldfit Digital Bathroom Weighing Scale (180 kg)",
+    "category": "Fitness & Sports",
+    "summary": "A digital body weighing scale with a large LCD, a tempered glass platform and a 180 kg limit.",
+    "description": "A simple digital bathroom scale with four sensors, a 5 mm tempered glass platform, an extra-large LCD, automatic on and off, and a low-battery alert. It takes up to 180 kg. Batteries are not included, so buy them with it.\n\nPut the scale on a hard, flat floor (tiles or wood, not a carpet), stand still in the middle and weigh yourself at the same time each day, ideally in the morning. A daily number can jump around, so watch the weekly trend instead of one reading. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "180 kg capacity",
+      "Tempered glass platform",
+      "Large LCD",
+      "Automatic on/off and low-battery alert",
+      "Batteries not included"
+    ],
+    "brand": "Boldfit",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/bo-old-fit-bold-weighing-scale/p/itm8a179971778c4?pid=WSLHKQ2NRAWNJD8U"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B0DKTKTVJ8"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "Casio Vintage A158WA-1 Digital Watch (Steel Strap)",
+    "category": "Fashion",
+    "summary": "Casio's classic retro digital watch with a stainless steel strap, a style that has come back in fashion.",
+    "description": "The A158WA is one of Casio's best-known retro digital watches, with a small square face and a steel bracelet. Casio lists the A158 series with a stopwatch, a daily alarm, an hourly time signal, an automatic calendar and an LED backlight. It is light and simple, and does not need an app or charging.\n\nIt looks best on slim wrists and works as a casual daily watch. The face is small compared with many modern watches, and the water resistance is only enough for splashes, so take it off for swimming. A genuine Casio comes with a serial number and warranty card, so buy from a trusted seller. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "Retro digital design with steel bracelet",
+      "Stopwatch, daily alarm, hourly signal and calendar, according to Casio",
+      "LED backlight",
+      "No app or charging needed",
+      "Splash-proof only, not for swimming"
+    ],
+    "brand": "Casio",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/casio-a-158wa-1df-vintage-a158wa-1df-black-dial-silver-stainless-steel-band-digital-watch-men-women/p/itmdbba45e5c4dba?pid=WATDJ5YXGFUP5RNG"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B000GAYQJ0"
+      }
+    ],
+    "pending": true
+  },
+  {
+    "title": "Campus Oxyfit (N) Men's Walking Shoes",
+    "category": "Fashion",
+    "summary": "Everyday walking shoes for men from Campus, one of the best-selling shoe models on Amazon India.",
+    "description": "The Oxyfit (N) is a lightweight walking and casual sports shoe from Campus, a very popular budget footwear brand in India. At the time of writing (December 2026) it was among the top-ranked shoes in Amazon India's shoe list, with many thousands of reviews.\n\nShoe fit differs between brands and even between models, so check the size chart on the store page and read the reviews about sizing before you order. Walk in them at home for a day to make sure they are comfortable, and use the store's return or exchange policy if they are not. Colours and sizes on Amazon and Flipkart can be different, so check the one you want is in stock. The exact model, colour and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "highlights": [
+      "Lightweight walking shoes for men",
+      "Popular budget brand",
+      "Check the size chart before ordering",
+      "Look at the exchange and return policy"
+    ],
+    "brand": "Campus",
+    "offers": [
+      {
+        "store": "Flipkart",
+        "link": "https://www.flipkart.com/campus-oxyfit-n-walking-shoes-men/p/itm9dc85a8e86327?pid=SHOGA49HRCYBTWXG"
+      },
+      {
+        "store": "Amazon",
+        "link": "https://www.amazon.in/dp/B09RPPS669"
+      }
+    ],
+    "pending": true
+  },
+  {
     "title": "K&F Concept 67mm ND Filter (Variable, ND2-400)",
     "category": "Tech & Gadgets",
     "summary": "A variable ND filter with a 67 mm thread. It cuts down the light so you can shoot smooth, cinematic video in bright sun, on a camera lens or on a phone with a step-up ring.",
