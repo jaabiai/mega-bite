@@ -1,4 +1,7 @@
-/* Share / Like / Comments on a blog post.
+/* Share / Like / Comments on a blog post, and the Share popup on a product page.
+ *
+ *  - On a product page only the Share popup is used (the round button on the photo and the Share button open it):
+ *    "Copy link" and the phone's own share sheet work the same way. There is no Like or Comments there.
  *
  *  - The Share button floats in the corner while you read and opens a popup with WhatsApp, Telegram, Facebook, X, Email,
  *    "Copy link" and the phone's own share sheet. The links themselves are plain links and work without this file;
@@ -11,16 +14,18 @@
  */
 (function () {
   'use strict';
-  var root = document.querySelector('[data-social]');
-  if (!root) return;
+  var root = document.querySelector('[data-social]'); // a blog post
+  var sheet = document.getElementById('share-sheet'); // a blog post or a product page
+  if (!root && !sheet) return;
+  var src = root || sheet;
 
-  var slug = root.dataset.slug;
-  var api = root.dataset.api;
-  var title = root.dataset.title || document.title;
+  var slug = root ? root.dataset.slug : '';
+  var api = root ? root.dataset.api : '';
+  var title = src.dataset.title || document.title;
   var canonical = document.querySelector('link[rel="canonical"]');
-  var url = root.dataset.url || (canonical && canonical.href) || location.href;
+  var url = src.dataset.url || (canonical && canonical.href) || location.href;
   var T = {};
-  try { T = JSON.parse(root.dataset.ui || '{}'); } catch (e) { /* defaults below */ }
+  try { T = JSON.parse(src.dataset.ui || '{}'); } catch (e) { /* defaults below */ }
   var $ = function (sel, scope) { return (scope || document).querySelector(sel); };
   var msgs = document.querySelectorAll('[data-social-msg]');
 
@@ -34,7 +39,7 @@
    * Once a day per post and visitor, and only after the page has been open for a few seconds. Nothing about the
    * visitor is sent: only the post's name. If the counting service is not connected, nothing happens. */
   (function () {
-    var viewsApi = root.dataset.views;
+    var viewsApi = root && root.dataset.views;
     if (!viewsApi) return;
     var KEY = 'vc-seen';
     var today = new Date().toISOString().slice(0, 10);
@@ -64,7 +69,6 @@
   })();
 
   /* ---------- share popup + floating button ---------- */
-  var sheet = document.getElementById('share-sheet');
   var canDialog = !!(sheet && typeof sheet.showModal === 'function');
 
   document.addEventListener('click', function (e) {
@@ -140,6 +144,8 @@
       paintFab();
     }
   }
+
+  if (!root) return; // a product page has the share popup only
 
   /* ---------- like + comments (only when the storage answers) ---------- */
   function ask(method, body) {
