@@ -90,6 +90,9 @@ const UI_DEFAULTS = {
   buyNow: 'Buy now',
   buyOn: 'Buy on {store}',
   viewDetails: 'View full details',
+  moreLikeThis: 'More like this',
+  moreLikeBar: 'More like this: {type}',
+  showAll: 'Show all',
   comparePrices: 'Compare prices',
   watchVideo: 'Watch video',
   watchReel: 'Watch reel',
@@ -864,6 +867,7 @@ rawProducts.forEach((p, i) => {
     images: images.length ? images : [placeholder(title, `p${i + 1}`)],
     trending: Boolean(p.trending),
     added: /^\d{4}-\d{2}-\d{2}$/.test(String(p.added || '')) ? String(p.added) : '',
+    type: String(p.type || '').trim(),
     family: String(p.family || '').trim(),
     variant: String(p.variant || '').trim(),
     familyLead: Boolean(p.familyLead),
@@ -898,6 +902,12 @@ for (const members of families.values()) {
 }
 const inShop = (p) => !p.family || p.isLead;
 const shopProducts = products.filter(inShop);
+// "More like this": products of the same kind ("type" in data/products.json, e.g. "Baby bottles"). A product gets the
+// button when at least one other product in the shop has the same type.
+const typeCount = new Map();
+for (const p of products) p.typeSlug = p.type ? slugify(p.type) : '';
+for (const p of shopProducts) if (p.typeSlug) typeCount.set(p.typeSlug, (typeCount.get(p.typeSlug) || 0) + 1);
+for (const p of products) p.hasMore = Boolean(p.typeSlug) && (typeCount.get(p.typeSlug) || 0) >= 2;
 if (pendingTitles.length) console.log(`  ℹ ${pendingTitles.length} product(s) are not shown yet, waiting for their photo ("pending": true): ${pendingTitles.join('; ')}`);
 if (sampleTitles.length) warn(`${sampleTitles.length} sample product(s) in data/products.json are still there — replace them with your own`);
 if (noDescription.length) warn(`${noDescription.length} product(s) have no real "description" (under 40 words): add your own text, it helps AdSense approval — e.g. ${uniq(noDescription).slice(0, 3).join(', ')}`);
@@ -1006,6 +1016,8 @@ const LENS_DEFS =
 
 const SHARE_ICON =
   '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v14"/></svg>';
+const GRID_ICON =
+  '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
 const COMMENT_ICON =
   '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
 
@@ -1351,6 +1363,12 @@ function sizesHtml(p) {
   return `<div class="sizes" id="sizes"><h2 class="compare-h">${esc(ui.size)}</h2><div class="size-row">${chips}</div></div>`;
 }
 
+// "More like this": opens the shop with only the products of the same type (the home page filters in place, other pages go there)
+function moreLikeHtml(p) {
+  if (!p.hasMore) return '';
+  return `<a class="btn btn-outline btn-block more-like" href="${u('/')}?type=${esc(p.typeSlug)}" data-more="${esc(p.typeSlug)}" data-label="${esc(p.type)}">${GRID_ICON}${lt(esc(ui.moreLikeThis))}</a>`;
+}
+
 function sheetHtml(p) {
   const rows = p.offers
     .map((o) => {
@@ -1383,18 +1401,19 @@ function sheetHtml(p) {
     `<div class="sheet-scroll">${listActions(p, 'sm')}<p class="sheet-live" data-live-note hidden></p>${save}<ul class="sheet-list">${rows}</ul>${histLine}${reel}` +
     `<p class="sheet-fine"><span data-asof>${esc(asOf)}</span>${priceCfg.show && p.priceCount ? `${esc(ui.priceNote)} ` : ''}${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>` +
     sizesLine(p) +
+    moreLikeHtml(p) +
     `<a class="btn btn-outline btn-block sheet-more" href="${u(p.url)}">${lt(esc(ui.viewDetails))} ${ARROW}</a></div></div></dialog>`
   );
 }
 
 function card(p, index) {
   const sizeText = p.family && p.isLead ? p.sizes.flatMap((q) => [q.title, q.variant]) : [];
-  const search = [p.title, p.category, p.brand, p.summary, ...p.tags, ...p.offers.map((o) => o.store), ...sizeText].join(' ').toLowerCase();
+  const search = [p.title, p.category, p.type, p.brand, p.summary, ...p.tags, ...p.offers.map((o) => o.store), ...sizeText].join(' ').toLowerCase();
   const badge = p.family && p.isLead && p.sizes.length > 1 ? `<span class="card-badge">${esc(fill2(ui.sizesCount, { n: p.sizes.length }))}</span>` : '';
   // Plain card: picture + name only. Prices, store buttons and the reel live in the popup.
   // It is a real link, so it still works (and can be opened in a new tab) without JavaScript.
   return (
-    `<article class="card" data-cat="${esc(p.category)}" data-search="${esc(search)}" data-price="${p.lowest ?? ''}" ` +
+    `<article class="card" data-cat="${esc(p.category)}" data-type="${esc(p.typeSlug)}" data-type-label="${esc(p.type)}" data-search="${esc(search)}" data-price="${p.lowest ?? ''}" ` +
     `data-stores="${esc(p.offers.map((o) => o.key).join(' '))}" data-order="${p.order}">` +
     `<a class="card-open" href="${u(p.url)}" data-open="${p.id}" data-slug="${esc(p.slug)}" aria-haspopup="dialog">` +
     `<span class="card-media"><img src="${u(p.images[0])}" alt="" width="600" height="600" decoding="async"${index > 3 ? ' loading="lazy"' : ''}>${badge}</span>` +
@@ -1489,6 +1508,7 @@ ${SEARCH_ICON}
 <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="${esc(ui.searchPlaceholder)}" aria-label="${esc(ui.searchPlaceholder)}">
 </div>
 ${chips}
+<div class="kindbar js-only" id="kindbar" data-tpl="${esc(ui.moreLikeBar)}" hidden><p class="kindbar-text" id="kindbar-text"></p><button type="button" class="btn btn-outline btn-sm" id="kindbar-clear">${lt(esc(ui.showAll))}</button></div>
 <div class="toolbar">
 <p class="count" id="count" data-one="${esc(ui.productCountOne)}" data-many="${esc(ui.productCount)}">${esc(shopProducts.length === 1 ? ui.productCountOne : fill2(ui.productCount, { n: shopProducts.length }))}</p>
 <div class="tools js-only">
@@ -1581,7 +1601,9 @@ function productBody(p) {
         '</section>'
       : '';
 
-  const related = products.filter((q) => q !== p && inShop(q) && (!p.family || q.family !== p.family) && p.category && q.category === p.category).slice(0, 3);
+  const related = products.filter((q) => q !== p && inShop(q) && (!p.family || q.family !== p.family) && p.category && q.category === p.category)
+    .sort((a, z) => Number(Boolean(p.typeSlug) && z.typeSlug === p.typeSlug) - Number(Boolean(p.typeSlug) && a.typeSlug === p.typeSlug))
+    .slice(0, 3);
   const relatedHtml = related.length
     ? `<section class="related"><h2>${esc(ui.related)}</h2><div class="grid">${related.map((q, i) => card(q, i + 4)).join('')}</div></section>`
     : '';
@@ -1604,6 +1626,7 @@ ${listActions(p, 'lg', true)}
 <p class="sheet-live" data-live-note hidden></p>
 <p class="fine"><span data-asof>${esc(asOf)}</span>${esc(ui.priceNote)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>
 ${reel}
+${moreLikeHtml(p)}
 </div>
 ${historyHtml(p)}
 </div>
