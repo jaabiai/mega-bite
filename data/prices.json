@@ -1,6 +1,6 @@
 {
-  "_note": "Written automatically by scripts/update-prices.js. Do not edit by hand.",
-  "updated": "2026-12-21T10:55:01.559Z",
+  "_note": "Written automatically by scripts/update-prices.js and scripts/add-flipkart.js. Do not edit by hand.",
+  "updated": "2026-12-21T17:30:00.859Z",
   "items": {
     "flipkart:DDHGPMAZ6HAH3XA3": {
       "price": 1794,
@@ -649,6 +649,15 @@
       "title": "NORVIUM 35cm x 31cm Heavy Stainless Steel Chopping Board For Kitchen Use Stainless Steel Cutting Board(Silver Pack of 1 ",
       "mrp": 1599,
       "special": 298
+    },
+    "flipkart:BBTH5VT9HTKRBPUX": {
+      "price": 399,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T17:30:00.859Z",
+      "title": "tutots Comfort Anti-Colic Wide Neck BPA Free Baby Feeding Bottle with Spiral Nipple - 250 ml(Peach)",
+      "mrp": 399,
+      "special": 399
     }
   }
 }
