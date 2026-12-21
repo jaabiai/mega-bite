@@ -145,6 +145,7 @@ const UI_DEFAULTS = {
   share: 'Share',
   shareThis: 'Enjoyed this post? Share it',
   sharePost: 'Share this post',
+  shareProduct: 'Share this product',
   shareOn: 'Share on',
   shareMore: 'Share…',
   copyLink: 'Copy link',
@@ -1058,10 +1059,10 @@ function shareFabHtml() {
 }
 
 // the share popup: every platform as a big icon
-function shareSheetHtml(post, url) {
+function shareSheetHtml(post, url, heading = ui.sharePost, extraAttrs = '') {
   return (
-    `<dialog class="sheet panel share-sheet" id="share-sheet" aria-labelledby="share-sheet-t"><div class="sheet-body">` +
-    `<div class="sheet-head"><div class="sheet-ttl"><h3 id="share-sheet-t">${esc(ui.sharePost)}</h3><p>${esc(post.title)}</p></div>` +
+    `<dialog class="sheet panel share-sheet" id="share-sheet" aria-labelledby="share-sheet-t"${extraAttrs}><div class="sheet-body">` +
+    `<div class="sheet-head"><div class="sheet-ttl"><h3 id="share-sheet-t">${esc(heading)}</h3><p>${esc(post.title)}</p></div>` +
     `<button type="button" class="sheet-close" data-close aria-label="${esc(ui.close)}">×</button></div>` +
     `<div class="sheet-scroll"><ul class="share-grid">` +
     shareTargets(post.title, url)
@@ -1106,6 +1107,17 @@ function socialHtml(post, urlPath) {
   );
 }
 
+// Share on a product page: the same popup as on blog posts, opened from a round button on the photo and from the button row.
+// The link that is shared is the product page itself (never a store link), so it is the one to paste into a video or a bio.
+function productShareSheetHtml(p) {
+  const url = absolute(p.url) || u(p.url);
+  const text = { copied: ui.linkCopied };
+  return shareSheetHtml(p, url, ui.shareProduct, ` data-title="${esc(p.title)}" data-url="${esc(url)}" data-ui="${esc(JSON.stringify(text))}"`);
+}
+function productSharePin() {
+  return `<button type="button" class="fav share-pin js-only" data-open="share-sheet" aria-haspopup="dialog" aria-label="${esc(ui.shareProduct)}" title="${esc(ui.shareProduct)}">${SHARE_ICON}</button>`;
+}
+
 // comments: hidden until the visitor's browser confirms that the comment storage is connected
 function commentsHtml() {
   return (
@@ -1139,7 +1151,7 @@ ${body}
 ${footerHtml()}
 </div>
 <script src="${u('/glass.js')}?v=${fileHash('src/glass.js')}" defer></script>
-${bodyClass === 'is-post' ? `<script src="${u('/social.js')}?v=${fileHash('src/social.js')}" defer></script>` : ''}
+${bodyClass === 'is-post' || bodyClass === 'is-product' ? `<script src="${u('/social.js')}?v=${fileHash('src/social.js')}" defer></script>` : ''}
 ${needsJs || bodyClass === 'is-blog' ? `<script src="${u('/app.js')}?v=${fileHash('src/app.js')}" defer></script>` : ''}
 </body>
 </html>
@@ -1264,12 +1276,13 @@ const listUi = {
 };
 
 // "Wishlist" and "Add to cart" buttons for one product (popup and product page)
-function listActions(p, size) {
+function listActions(p, size, withShare = false) {
   const cls = size === 'sm' ? 'btn btn-outline btn-sm' : 'btn btn-outline';
   return (
     `<div class="p-actions js-only">` +
     `<button type="button" class="${cls}" data-fav="${esc(p.slug)}" aria-pressed="false">${HEART_ICON}<span class="lt" data-fav-text>${esc(ui.addWish)}</span></button>` +
     `<button type="button" class="${cls}" data-cart="${esc(p.slug)}">${CART_ICON}<span class="lt" data-cart-text>${esc(ui.addCart)}</span></button>` +
+    (withShare ? `<button type="button" class="${cls}" data-open="share-sheet" aria-haspopup="dialog">${SHARE_ICON}<span class="lt">${esc(ui.share)}</span></button>` : '') +
     `</div>`
   );
 }
@@ -1518,7 +1531,7 @@ function productBody(p) {
   } <span>›</span> <span aria-current="page">${esc(p.title)}</span></nav>`;
 
   const gallery =
-    `<div class="gallery"><div class="gallery-main"><img id="main-img" src="${u(p.images[0])}" alt="${esc(p.title)}" width="800" height="800"></div>` +
+    `<div class="gallery"><div class="gallery-main"><img id="main-img" src="${u(p.images[0])}" alt="${esc(p.title)}" width="800" height="800">${productSharePin()}</div>` +
     (p.images.length > 1
       ? `<div class="thumbs">${p.images
           .map(
@@ -1576,7 +1589,7 @@ ${p.brand ? `<p class="brand-line">${esc(p.brand)}</p>` : ''}
 ${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ''}
 ${bestLine}
 ${sizesHtml(p)}
-${listActions(p, 'lg')}
+${listActions(p, 'lg', true)}
 <h2 class="compare-h">${esc(ui.comparePrices)}</h2>
 <ul class="compare">${rows}</ul>
 <p class="sheet-live" data-live-note hidden></p>
@@ -1592,6 +1605,7 @@ ${relatedHtml}
 ${stripsHtml()}
 ${related.length ? sheets(related) : ''}
 ${panelsHtml()}
+${productShareSheetHtml(p)}
 </main>`;
 }
 
