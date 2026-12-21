@@ -1,8 +1,17 @@
 {
   "_note": "Written automatically by scripts/update-prices.js and scripts/add-flipkart.js. Do not edit by hand.",
   "series": {
+    "flipkart:ACCFG4NVUEZ7HYDP": [
+      ["2026-12-21T02:55Z",899]
+    ],
     "flipkart:ACCFP3MASZH2JJQZ": [
       ["2026-12-20T06:33Z",2390]
+    ],
+    "flipkart:ACCFPNKRHMEK6Z9P": [
+      ["2026-12-21T02:55Z",179]
+    ],
+    "flipkart:ACCGGUBG3UUQUAEC": [
+      ["2026-12-21T02:55Z",3799]
     ],
     "flipkart:ACCGH7CPPYMDVPFW": [
       ["2026-12-20T06:33Z",2569]
@@ -22,22 +31,94 @@
     "flipkart:ACCGJJFGA8HXBABM": [
       ["2026-12-20T04:57Z",2832]
     ],
+    "flipkart:ACCGS9ZMGQZH4FZF": [
+      ["2026-12-21T02:55Z",799]
+    ],
     "flipkart:ACCH6ZHHDNC5YRXU": [
       ["2026-12-20T04:13Z",4293],
       ["2026-12-20T19:25Z",4254]
+    ],
+    "flipkart:ACCHF3U4VUQCEGQ5": [
+      ["2026-12-21T02:55Z",1999]
     ],
     "flipkart:ACCHNKT8AVSSTZHR": [
       ["2026-12-18T22:12Z",425],
       ["2026-12-19T05:29Z",421],
       ["2026-12-20T05:20Z",421]
     ],
+    "flipkart:ACCHSUCABXWNWYJH": [
+      ["2026-12-21T02:55Z",2285]
+    ],
+    "flipkart:ACCHYG6CXZSZ5S7Z": [
+      ["2026-12-21T02:55Z",793]
+    ],
     "flipkart:ACCHZW2E9KZZD3WA": [
       ["2026-12-20T04:13Z",703],
       ["2026-12-21T00:31Z",703]
     ],
+    "flipkart:BPMDP9ZDDFMGRMZ8": [
+      ["2026-12-21T02:55Z",1859]
+    ],
     "flipkart:CTBHNGFCHEBNNSVW": [
       ["2026-12-19T05:29Z",298],
       ["2026-12-20T05:20Z",298]
+    ],
+    "flipkart:EGGGFPGUCBHP4ZDP": [
+      ["2026-12-21T02:55Z",989]
+    ],
+    "flipkart:EIKHA2F7CP67YRZ5": [
+      ["2026-12-21T02:55Z",439]
+    ],
+    "flipkart:EKTHDFVRZDX25HFZ": [
+      ["2026-12-21T02:55Z",649]
+    ],
+    "flipkart:HDREQTF2NKKMPYTE": [
+      ["2026-12-21T02:55Z",1099]
+    ],
+    "flipkart:LASFK9KHVX7GW73P": [
+      ["2026-12-21T02:55Z",273]
+    ],
+    "flipkart:MASHB4SMUGXHBMHS": [
+      ["2026-12-21T02:55Z",1299]
+    ],
+    "flipkart:MIXGFZFKDE2FJHZV": [
+      ["2026-12-21T02:55Z",1599]
+    ],
+    "flipkart:MNTG6AJ6VSFZG2XC": [
+      ["2026-12-21T02:55Z",899]
+    ],
+    "flipkart:MOBHMZ3SPJZGNYQR": [
+      ["2026-12-21T02:55Z",15485]
+    ],
+    "flipkart:MOBHZVFJXH4NR5V9": [
+      ["2026-12-21T02:55Z",26772]
+    ],
+    "flipkart:PWBH3VWYZDWTYBYS": [
+      ["2026-12-21T02:55Z",2449]
+    ],
+    "flipkart:ROHE26KYBTGJGXDB": [
+      ["2026-12-21T02:55Z",1567]
+    ],
+    "flipkart:ROHGKMARTSBKGYKG": [
+      ["2026-12-21T02:55Z",1957]
+    ],
+    "flipkart:SHOGA49HRCYBTWXG": [
+      ["2026-12-21T02:55Z",799]
+    ],
+    "flipkart:SMWHHRBGJGUCMZYH": [
+      ["2026-12-21T02:55Z",1299]
+    ],
+    "flipkart:TLPHTU5C3AYKWCNE": [
+      ["2026-12-21T02:55Z",849]
+    ],
+    "flipkart:WAPHBZRQQUHE2ZXC": [
+      ["2026-12-21T02:55Z",11874]
+    ],
+    "flipkart:WATDJ5YXGFUP5RNG": [
+      ["2026-12-21T02:55Z",1893]
+    ],
+    "flipkart:WSLHKQ2NRAWNJD8U": [
+      ["2026-12-21T02:55Z",392]
     ]
   }
 }

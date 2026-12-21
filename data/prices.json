@@ -1,6 +1,6 @@
 {
-  "_note": "Written automatically by scripts/update-prices.js. Do not edit by hand.",
-  "updated": "2026-12-21T00:31:31.080Z",
+  "_note": "Written automatically by scripts/update-prices.js and scripts/add-flipkart.js. Do not edit by hand.",
+  "updated": "2026-12-21T02:55:29.801Z",
   "items": {
     "flipkart:ACCGJJFGA8HXBABM": {
       "price": 2832,
@@ -91,6 +91,258 @@
       "title": "NORVIUM 35cm x 31cm Heavy Stainless Steel Chopping Board For Kitchen Use Stainless Steel Cutting Board(Silver Pack of 1 ",
       "mrp": 1599,
       "special": 298
+    },
+    "flipkart:ACCHYG6CXZSZ5S7Z": {
+      "price": 793,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "Samsung 25 W GaN 3 A Wall Charger for Mobile(White)",
+      "mrp": 1699,
+      "special": 793
+    },
+    "flipkart:PWBH3VWYZDWTYBYS": {
+      "price": 2449,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "Mi 20000 mAh 33 W Power Bank(Black, Lithium Polymer, Power Delivery 3.0 for Mobile, Tablet, Earbuds, Smartwatch, Speaker",
+      "mrp": 3999,
+      "special": 2449
+    },
+    "flipkart:ACCHF3U4VUQCEGQ5": {
+      "price": 1999,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "OnePlus Nord Buds 3r TWS Earbud, 10min charge for 8hr Music, 3D Audio, 2-mic call Bluetooth(Ash Black, True Wireless)",
+      "mrp": 1999,
+      "special": 1999
+    },
+    "flipkart:ACCGS9ZMGQZH4FZF": {
+      "price": 799,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "boAt Rockerz 110/113 40 Hours Playback, ENx Tech, Beast Mode & ASAP Charge BT Headset Bluetooth(Active Black, In the Ear",
+      "mrp": 2490,
+      "special": 799
+    },
+    "flipkart:ACCFPNKRHMEK6Z9P": {
+      "price": 179,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "Ambrane USB Type C Cable 3 A 1.5 m RCT-15(Compatible with Smartphones, Tablets, Earphones, Laptops, Black, One Cable, US",
+      "mrp": 349,
+      "special": 179
+    },
+    "flipkart:SMWHHRBGJGUCMZYH": {
+      "price": 1299,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "boAt Lunar Discovery Neo 1.39\" HD Display, Metallic Finish, BT Calling, Smart Watch Smartwatch(Active Black Strap, Free ",
+      "mrp": 6999,
+      "special": 1299
+    },
+    "flipkart:SMWGGZ74ACG7CMZM": {
+      "price": 1199,
+      "currency": "INR",
+      "inStock": false,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "Fire-Boltt Ninja Calling Pro Plus 46.5mm (1.83) Display Bluetooth Calling, AI Voice Smartwatch(Green Strap, Free Size)",
+      "mrp": 9999,
+      "special": 1199
+    },
+    "flipkart:MOBHMZ3SPJZGNYQR": {
+      "price": 15485,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "realme Narzo 100 Lite 5G (Frost Silver, 64 GB)(4 GB RAM)",
+      "mrp": 24999,
+      "special": 15485
+    },
+    "flipkart:MOBHZVFJXH4NR5V9": {
+      "price": 26772,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "OnePlus N6 5G (Midnight Green, 128 GB)(6 GB RAM)",
+      "mrp": 33999,
+      "special": 26772
+    },
+    "flipkart:ACCFG4NVUEZ7HYDP": {
+      "price": 899,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "Syvo WT-3130 Tripod Kit(Brown/Black, Supports Up to 5000 g)",
+      "mrp": 3990,
+      "special": 899
+    },
+    "flipkart:ACCGGUBG3UUQUAEC": {
+      "price": 3799,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "SanDisk SDSQQNR-128G-GN6IA High Endurance 128 GB MicroSD Card Class 10 100 MB/s Memory Card Compatible with Camera, Mobi",
+      "mrp": 9300,
+      "special": 3799
+    },
+    "flipkart:LASFK9KHVX7GW73P": {
+      "price": 273,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "STRIFF Adjustable Laptop Stand, Ventilated, Portable, Foldable with Phone Stand Plastic Rotatable Laptop Stand with Adju",
+      "mrp": 999,
+      "special": 273
+    },
+    "flipkart:ACCHSUCABXWNWYJH": {
+      "price": 2285,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "SanDisk 128GB Ultra Dual Drive Go USB Type-C Flash Drive, Black 128 GB OTG Drive Compatible with Mobile, Laptop, Desktop",
+      "mrp": 3000,
+      "special": 2285
+    },
+    "flipkart:EKTHDFVRZDX25HFZ": {
+      "price": 649,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "MILTON Rapid Electric Kettle 1.8L 1500W Stainless Steel Hot Water portable Electric Kettle(1.8 L, Silver)",
+      "mrp": 1499,
+      "special": 649
+    },
+    "flipkart:EGGGFPGUCBHP4ZDP": {
+      "price": 989,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "AGARO 3 Boiling Modes, Stainless Steel Body, Transparent Lid, 500 Watts Grand Egg Boiler And Poacher,2-in1 Boils 8 Eggs,",
+      "mrp": 2199,
+      "special": 989
+    },
+    "flipkart:MIXGFZFKDE2FJHZV": {
+      "price": 1599,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "NutriPro Blender 500 W Juicer Mixer Grinder(Nutri | 2 Jars | Silver)",
+      "mrp": 5000,
+      "special": 1599
+    },
+    "flipkart:WAPHBZRQQUHE2ZXC": {
+      "price": 11874,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "Aquaguard Sure Delight Aquasaver ROUVUF2X 6 L RO + UV + UF Water Purifier 2-year filter life | With Mega Sediment filter",
+      "mrp": 26500,
+      "special": 11874
+    },
+    "flipkart:MNTG6AJ6VSFZG2XC": {
+      "price": 899,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "Lifekrafts Auto-Closing Magnetic Door Polyester Washable Adults Mosquito Net(Grey-220*100cms, Frame Hung)",
+      "mrp": 1499,
+      "special": 899
+    },
+    "flipkart:EIKHA2F7CP67YRZ5": {
+      "price": 439,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "All Out Mosquito Kill Racquet|2X Faster Charging|Racket to Kill Mosquitoes Instantly Electric Insect Killer Outdoor, Ind",
+      "mrp": 599,
+      "special": 439
+    },
+    "flipkart:ROHGKMARTSBKGYKG": {
+      "price": 1957,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "Orient Electric FHNA20G New Areva Fan Room Heater",
+      "mrp": 3490,
+      "special": 1957
+    },
+    "flipkart:ROHE26KYBTGJGXDB": {
+      "price": 1567,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "ORPAT OEH-1220 2000-Watt White Fan Room Heater",
+      "mrp": 1811,
+      "special": 1567
+    },
+    "flipkart:TLPHTU5C3AYKWCNE": {
+      "price": 849,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "nts Space Projector Night Light – Nebula Star Projector with Remote Control, Bedroom Night Lamp(22 cm, Multicolor)",
+      "mrp": 2699,
+      "special": 849
+    },
+    "flipkart:HDREQTF2NKKMPYTE": {
+      "price": 1099,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "HAVELLS HD3151 Hair Dryer(1200 W, Turquoise Blue, White)",
+      "mrp": 1695,
+      "special": 1099
+    },
+    "flipkart:BPMDP9ZDDFMGRMZ8": {
+      "price": 1859,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "OMRON HEM-7120 Digital Blood Pressure Monitor with Intellisense Technology Bp Monitor(White)",
+      "mrp": 2490,
+      "special": 1859
+    },
+    "flipkart:MASHB4SMUGXHBMHS": {
+      "price": 1299,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "DR PHYSIO USA 1049 Touch Dynamo 3000mAh Battery Electric Full Body Pain Relief Massage Machine Gun Massager(Black)",
+      "mrp": 3093,
+      "special": 1299
+    },
+    "flipkart:WSLHKQ2NRAWNJD8U": {
+      "price": 392,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "Bo OLD FIT Bold Weighing Scale(Black)",
+      "mrp": 1599,
+      "special": 392
+    },
+    "flipkart:WATDJ5YXGFUP5RNG": {
+      "price": 1893,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "CASIO A-158WA-1DF Vintage A158WA-1DF Black Dial Silver Stainless Steel Band Digital Watch - For Men & Women",
+      "mrp": 1895,
+      "special": 1893
+    },
+    "flipkart:SHOGA49HRCYBTWXG": {
+      "price": 799,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-21T02:55:29.801Z",
+      "title": "CAMPUS OXYFIT (N) Walking Shoes For Men(Grey , 7)",
+      "mrp": 999,
+      "special": 799
     }
   }
 }
