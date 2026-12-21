@@ -1067,8 +1067,8 @@ function shareSheetHtml(post, url, heading = ui.sharePost, extraAttrs = '') {
     `<div class="sheet-scroll"><ul class="share-grid">` +
     shareTargets(post.title, url)
       .map(
-        (t) =>
-          `<li><a class="share-item" href="${esc(t.href)}"${t.mail ? '' : ' target="_blank" rel="noopener noreferrer"'}>${t.badge}<span>${esc(t.label)}</span></a></li>`,
+        (t, i) =>
+          `<li><a class="share-item" href="${esc(t.href)}" data-tpl="${esc(shareTargets('{T}', '{U}')[i].href)}"${t.mail ? '' : ' target="_blank" rel="noopener noreferrer"'}>${t.badge}<span>${esc(t.label)}</span></a></li>`,
       )
       .join('') +
     `<li><button type="button" class="share-item" data-copy hidden>${BADGE.copy}<span>${esc(ui.copyLink)}</span></button></li>` +
@@ -1109,13 +1109,20 @@ function socialHtml(post, urlPath) {
 
 // Share on a product page: the same popup as on blog posts, opened from a round button on the photo and from the button row.
 // The link that is shared is the product page itself (never a store link), so it is the one to paste into a video or a bio.
+// One popup per page. Every Share button names the product it is for (data-share-*), and src/social.js points the popup at it.
+const productUrlAbs = (p) => absolute(p.url) || u(p.url);
+const shareAttrs = (p) => `data-share-product data-share-title="${esc(p.title)}" data-share-url="${esc(productUrlAbs(p))}" aria-haspopup="dialog"`;
 function productShareSheetHtml(p) {
-  const url = absolute(p.url) || u(p.url);
   const text = { copied: ui.linkCopied };
-  return shareSheetHtml(p, url, ui.shareProduct, ` data-title="${esc(p.title)}" data-url="${esc(url)}" data-ui="${esc(JSON.stringify(text))}"`);
+  return shareSheetHtml(p, productUrlAbs(p), ui.shareProduct, ` data-title="${esc(p.title)}" data-url="${esc(productUrlAbs(p))}" data-ui="${esc(JSON.stringify(text))}"`);
 }
-function productSharePin() {
-  return `<button type="button" class="fav share-pin js-only" data-open="share-sheet" aria-haspopup="dialog" aria-label="${esc(ui.shareProduct)}" title="${esc(ui.shareProduct)}">${SHARE_ICON}</button>`;
+// the same popup on the home page, where it is opened from the "Choose where to buy" popup of each product
+function homeShareSheetHtml() {
+  const url = absolute('/') || u('/');
+  return shareSheetHtml({ title: site.name }, url, ui.shareProduct, ` data-title="${esc(site.name)}" data-url="${esc(url)}" data-ui="${esc(JSON.stringify({ copied: ui.linkCopied }))}"`);
+}
+function productSharePin(p) {
+  return `<button type="button" class="fav share-pin js-only" ${shareAttrs(p)} aria-label="${esc(ui.shareProduct)}" title="${esc(ui.shareProduct)}">${SHARE_ICON}</button>`;
 }
 
 // comments: hidden until the visitor's browser confirms that the comment storage is connected
@@ -1151,7 +1158,7 @@ ${body}
 ${footerHtml()}
 </div>
 <script src="${u('/glass.js')}?v=${fileHash('src/glass.js')}" defer></script>
-${bodyClass === 'is-post' || bodyClass === 'is-product' ? `<script src="${u('/social.js')}?v=${fileHash('src/social.js')}" defer></script>` : ''}
+${bodyClass === 'is-post' || bodyClass === 'is-product' || bodyClass === 'is-home' ? `<script src="${u('/social.js')}?v=${fileHash('src/social.js')}" defer></script>` : ''}
 ${needsJs || bodyClass === 'is-blog' ? `<script src="${u('/app.js')}?v=${fileHash('src/app.js')}" defer></script>` : ''}
 </body>
 </html>
@@ -1282,7 +1289,7 @@ function listActions(p, size, withShare = false) {
     `<div class="p-actions js-only">` +
     `<button type="button" class="${cls}" data-fav="${esc(p.slug)}" aria-pressed="false">${HEART_ICON}<span class="lt" data-fav-text>${esc(ui.addWish)}</span></button>` +
     `<button type="button" class="${cls}" data-cart="${esc(p.slug)}">${CART_ICON}<span class="lt" data-cart-text>${esc(ui.addCart)}</span></button>` +
-    (withShare ? `<button type="button" class="${cls}" data-open="share-sheet" aria-haspopup="dialog">${SHARE_ICON}<span class="lt">${esc(ui.share)}</span></button>` : '') +
+    (withShare ? `<button type="button" class="${cls}" ${shareAttrs(p)}>${SHARE_ICON}<span class="lt">${esc(ui.share)}</span></button>` : '') +
     `</div>`
   );
 }
@@ -1371,6 +1378,7 @@ function sheetHtml(p) {
     `<dialog class="sheet" id="${p.id}" aria-labelledby="${p.id}-t"${hasLive(p) ? ' data-live' : ''}><div class="sheet-body">` +
     `<div class="sheet-head"><img class="sheet-thumb" src="${u(p.images[0])}" alt="" width="56" height="56">` +
     `<div class="sheet-ttl"><h3 id="${p.id}-t">${esc(p.title)}</h3><p>${esc(ui.chooseStore)}</p></div>` +
+    `<button type="button" class="sheet-close sheet-share js-only" ${shareAttrs(p)} aria-label="${esc(ui.shareProduct)}" title="${esc(ui.shareProduct)}">${SHARE_ICON}</button>` +
     `<button type="button" class="sheet-close" data-close aria-label="${esc(ui.close)}">×</button></div>` +
     `<div class="sheet-scroll">${listActions(p, 'sm')}<p class="sheet-live" data-live-note hidden></p>${save}<ul class="sheet-list">${rows}</ul>${histLine}${reel}` +
     `<p class="sheet-fine"><span data-asof>${esc(asOf)}</span>${priceCfg.show && p.priceCount ? `${esc(ui.priceNote)} ` : ''}${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>` +
@@ -1495,6 +1503,7 @@ ${cards.join('\n')}
 <p class="aff-note">${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>
 ${stripsHtml()}
 ${sheets(shopProducts)}
+${homeShareSheetHtml()}
 ${panelsHtml()}
 </main>
 <noscript><style>.js-only{display:none!important}</style></noscript>`;
@@ -1531,7 +1540,7 @@ function productBody(p) {
   } <span>›</span> <span aria-current="page">${esc(p.title)}</span></nav>`;
 
   const gallery =
-    `<div class="gallery"><div class="gallery-main"><img id="main-img" src="${u(p.images[0])}" alt="${esc(p.title)}" width="800" height="800">${productSharePin()}</div>` +
+    `<div class="gallery"><div class="gallery-main"><img id="main-img" src="${u(p.images[0])}" alt="${esc(p.title)}" width="800" height="800">${productSharePin(p)}</div>` +
     (p.images.length > 1
       ? `<div class="thumbs">${p.images
           .map(
