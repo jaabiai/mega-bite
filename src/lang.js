@@ -1,0 +1,86 @@
+/* Language picker: the page is translated automatically by Google Translate's website translator.
+ * Nothing from Google is loaded until a visitor picks a language (or picked one earlier on this device):
+ *   - the choice is kept in the browser's local storage ("vc-lang") and in the "googtrans" cookie, which the translator reads
+ *   - English (the original) removes both again
+ * No dependencies. */
+(function () {
+  'use strict';
+  var KEY = 'vc-lang';
+  var COOKIE = 'googtrans';
+  var sheet = document.getElementById('lang-sheet');
+  if (!sheet) return;
+
+  var items = Array.prototype.slice.call(sheet.querySelectorAll('[data-lang]'));
+  var codes = items.map(function (b) { return b.getAttribute('data-lang'); }).filter(function (c) { return c !== 'en'; });
+
+  var saved = '';
+  try { saved = localStorage.getItem(KEY) || ''; } catch (e) { /* storage blocked */ }
+  if (codes.indexOf(saved) < 0) saved = '';
+
+  function cookie(value, days) {
+    var base = COOKIE + '=' + value + '; path=/; max-age=' + (days ? days * 86400 : 0) + '; SameSite=Lax';
+    document.cookie = base;
+    // the translator also writes it for the whole domain; keep both in step
+    var host = location.hostname;
+    if (host && host.indexOf('.') > 0 && !/^\d+(\.\d+){3}$/.test(host)) document.cookie = base + '; domain=.' + host.replace(/^www\./, '');
+  }
+
+  function loadTranslator() {
+    if (window.__vcTranslate) return;
+    window.__vcTranslate = true;
+    var box = document.createElement('div');
+    box.id = 'gt-el';
+    box.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(box);
+    window.vcTranslateInit = function () {
+      new window.google.translate.TranslateElement({ pageLanguage: (document.documentElement.lang || 'en').split('-')[0], includedLanguages: codes.join(','), autoDisplay: false }, 'gt-el');
+    };
+    var s = document.createElement('script');
+    s.src = 'https://translate.google.com/translate_a/element.js?cb=vcTranslateInit';
+    s.async = true;
+    document.head.appendChild(s);
+  }
+
+  function mark() {
+    var now = saved || 'en';
+    items.forEach(function (b) {
+      var cur = b.getAttribute('data-lang') === now;
+      if (cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+      b.classList.toggle('btn-solid', cur);
+      b.classList.toggle('btn-outline', !cur);
+    });
+    var on = document.documentElement;
+    if (saved) on.setAttribute('data-translated', saved); else on.removeAttribute('data-translated');
+  }
+
+  function choose(code) {
+    try {
+      if (code === 'en') localStorage.removeItem(KEY); else localStorage.setItem(KEY, code);
+    } catch (e) { /* storage blocked: the cookie still works */ }
+    if (code === 'en') cookie('', 0); else cookie('/en/' + code, 365);
+    if (code === (saved || 'en')) { sheet.close(); return; }
+    // reload so the page is rebuilt from the original text and then translated (or not)
+    location.reload();
+  }
+
+  document.addEventListener('click', function (e) {
+    var open = e.target.closest('[data-lang-open]');
+    if (open) {
+      e.preventDefault();
+      if (typeof sheet.showModal === 'function') { if (!sheet.open) sheet.showModal(); } else sheet.setAttribute('open', '');
+      return;
+    }
+    var pick = e.target.closest('[data-lang]');
+    if (pick && sheet.contains(pick)) { choose(pick.getAttribute('data-lang')); return; }
+    if (e.target === sheet || (sheet.contains(e.target) && e.target.closest('[data-close]'))) sheet.close();
+  });
+
+  mark();
+  if (saved) {
+    cookie('/en/' + saved, 365); // in case the cookie was cleared but the choice was kept
+    loadTranslator();
+  } else {
+    // a leftover cookie from an earlier choice must not translate a page the visitor set back to English
+    if (document.cookie.indexOf(COOKIE + '=') >= 0) cookie('', 0);
+  }
+})();

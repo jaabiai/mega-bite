@@ -91,6 +91,9 @@ const UI_DEFAULTS = {
   buyOn: 'Buy on {store}',
   viewDetails: 'View full details',
   moreLikeThis: 'More like this',
+  language: 'Language',
+  languageNote: 'Pick a language and this page is translated automatically.',
+  languageFine: 'Translated by Google Translate, so some words may not be perfect. Prices and links do not change. Nothing is sent to Google until you pick a language.',
   moreLikeBar: 'More like this: {type}',
   showAll: 'Show all',
   comparePrices: 'Compare prices',
@@ -446,6 +449,7 @@ function prepareDist() {
   fs.copyFileSync(path.join(ROOT, 'src/app.js'), path.join(DIST, 'app.js'));
   fs.copyFileSync(path.join(ROOT, 'src/glass.js'), path.join(DIST, 'glass.js'));
   fs.copyFileSync(path.join(ROOT, 'src/social.js'), path.join(DIST, 'social.js'));
+  fs.copyFileSync(path.join(ROOT, 'src/lang.js'), path.join(DIST, 'lang.js'));
   // The glass-bending filters for Chrome-based browsers (see "Liquid glass" in src/style.css). The little pictures
   // inside say how far to push the background near the edge of a shape; made by scripts/make-lens-maps.py.
   {
@@ -1016,6 +1020,8 @@ const LENS_DEFS =
 
 const SHARE_ICON =
   '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v14"/></svg>';
+const GLOBE_ICON =
+  '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/></svg>';
 const GRID_ICON =
   '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
 const COMMENT_ICON =
@@ -1169,7 +1175,9 @@ ${LENS_DEFS}
 ${body}
 ${footerHtml()}
 </div>
+${languageSheetHtml()}
 <script src="${u('/glass.js')}?v=${fileHash('src/glass.js')}" defer></script>
+<script src="${u('/lang.js')}?v=${fileHash('src/lang.js')}" defer></script>
 ${bodyClass === 'is-post' || bodyClass === 'is-product' || bodyClass === 'is-home' ? `<script src="${u('/social.js')}?v=${fileHash('src/social.js')}" defer></script>` : ''}
 ${needsJs || bodyClass === 'is-blog' ? `<script src="${u('/app.js')}?v=${fileHash('src/app.js')}" defer></script>` : ''}
 </body>
@@ -1306,11 +1314,33 @@ function listActions(p, size, withShare = false) {
   );
 }
 
-// the two round buttons (wishlist, cart) with their counters; shown on shop pages only
-function quickHtml() {
+// Languages in the picker: the name in its own script, then Google's code. English is the original text.
+const LANGS = [
+  ['en', 'English'], ['ml', 'മലയാളം'], ['hi', 'हिन्दी'], ['ta', 'தமிழ்'], ['te', 'తెలుగు'], ['kn', 'ಕನ್ನಡ'], ['mr', 'मराठी'],
+  ['bn', 'বাংলা'], ['gu', 'ગુજરાતી'], ['pa', 'ਪੰਜਾਬੀ'], ['ur', 'اردو'], ['or', 'ଓଡ଼ିଆ'], ['ar', 'العربية'],
+];
+
+function languageSheetHtml() {
+  return (
+    `<dialog class="sheet panel lang-sheet js-only" id="lang-sheet" aria-labelledby="lang-sheet-t"><div class="sheet-body">` +
+    `<div class="sheet-head"><div class="sheet-ttl" tabindex="-1" autofocus><h3 id="lang-sheet-t">${esc(ui.language)}</h3><p>${esc(ui.languageNote)}</p></div>` +
+    `<button type="button" class="sheet-close" data-close aria-label="${esc(ui.close)}">×</button></div>` +
+    `<div class="sheet-scroll"><ul class="lang-grid" translate="no">` +
+    LANGS.map(([code, name]) => `<li><button type="button" class="btn btn-outline btn-sm" data-lang="${code}" lang="${code}">${lt(esc(name))}</button></li>`).join('') +
+    `</ul><p class="sheet-fine">${esc(ui.languageFine)}</p></div></div></dialog>`
+  );
+}
+
+// the round language button (every page)
+const langButton = () =>
+  `<button type="button" class="q-btn" data-lang-open aria-haspopup="dialog" aria-label="${esc(ui.language)}" title="${esc(ui.language)}">${GLOBE_ICON}</button>`;
+
+// the round buttons (language, wishlist, cart) with their counters; wishlist and cart are on shop pages only
+function quickHtml(shop = true) {
+  if (!shop) return `<div class="quick js-only">${langButton()}</div>`;
   const btn = (id, icon, label, kind) =>
     `<button type="button" class="q-btn" data-open="${id}" aria-haspopup="dialog" aria-label="${esc(label)}" title="${esc(label)}">${icon}<span class="q-count" data-count="${kind}" hidden>0</span></button>`;
-  return `<div class="quick js-only">${btn('panel-wish', HEART_ICON, ui.wishlist, 'wish')}${btn('panel-cart', CART_ICON, ui.cart, 'cart')}</div>`;
+  return `<div class="quick js-only">${langButton()}${btn('panel-wish', HEART_ICON, ui.wishlist, 'wish')}${btn('panel-cart', CART_ICON, ui.cart, 'cart')}</div>`;
 }
 
 function panelsHtml() {
@@ -1375,7 +1405,7 @@ function sheetHtml(p) {
       const aria = fill2(ui.buyOn, { store: o.store }) + (o.price !== null ? ` — ${money(o.price)}` : '');
       return (
         `<li class="sheet-row${o.best ? ' is-best' : ''}" data-price="${o.price ?? ''}"${LIVE && o.ref ? ` data-ref="${esc(o.ref)}"` : ''}>` +
-        `<div class="s-store">${dot(o)}<div class="s-txt"><span class="s-name">${esc(o.store)}</span>${
+        `<div class="s-store">${dot(o)}<div class="s-txt"><span class="s-name" translate="no">${esc(o.store)}</span>${
           o.best ? `<span class="tag-best">${esc(ui.bestPrice)}</span>` : ''
         }</div></div>` +
         `<div class="s-price">${o.price !== null ? esc(money(o.price)) : `<span class="muted">${esc(o.out ? ui.outOfStock : ui.checkPriceShort)}</span>`}</div>` +
@@ -1492,7 +1522,7 @@ function homeBody() {
 
   return `${coverHtml()}
 <section class="id">
-<h1>${esc(site.name)}</h1>
+<h1 translate="no">${esc(site.name)}</h1>
 ${site.tagline ? `<p class="bio">${esc(site.tagline)}</p>` : ''}
 ${posts.length ? tabsHtml('shop') : ''}
 <nav class="links" aria-label="Site">
@@ -1548,7 +1578,7 @@ function tabsHtml(active, cls = 'tabs') {
 
 function topBar(active = '', menuActive = '') {
   return (
-    `<div class="bar"><a class="bar-brand" href="${u(active === 'blog' ? '/blog/' : '/')}">${esc(active === 'blog' ? blogName : site.name)}</a>${tabsHtml(active, 'bar-nav')}${active === 'shop' ? quickHtml() : ''}</div>` +
+    `<div class="bar"><a class="bar-brand" translate="no" href="${u(active === 'blog' ? '/blog/' : '/')}">${esc(active === 'blog' ? blogName : site.name)}</a>${tabsHtml(active, 'bar-nav')}${quickHtml(active === 'shop')}</div>` +
     (active === 'blog' ? blogMenu(menuActive) : '')
   );
 }
@@ -1582,7 +1612,7 @@ function productBody(p) {
     .map(
       (o) =>
         `<li class="compare-row${o.best ? ' is-best' : ''}" data-price="${o.price ?? ''}"${LIVE && o.ref ? ` data-ref="${esc(o.ref)}"` : ''}>` +
-        `<div class="c-store">${dot(o)}<span>${esc(o.store)}</span>${o.best ? `<span class="tag-best">${esc(ui.bestPrice)}</span>` : ''}</div>` +
+        `<div class="c-store">${dot(o)}<span translate="no">${esc(o.store)}</span>${o.best ? `<span class="tag-best">${esc(ui.bestPrice)}</span>` : ''}</div>` +
         `<div class="c-price">${o.price !== null ? esc(money(o.price)) : `<span class="muted">${esc(o.out ? ui.outOfStock : ui.checkPriceLong)}</span>`}</div>` +
         `<a class="btn btn-solid" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}">${lt(esc(fill2(ui.buyOn, { store: o.store })))} ${ARROW}</a></li>`,
     )
@@ -1747,7 +1777,7 @@ function blogCoverHtml() {
   return (
     `<header class="cover cover--blog"><div class="cover-img banner">` +
     (picks.length ? `<div class="slides" id="slides" role="region" aria-roledescription="carousel" aria-label="${esc(ui.blogSlides)}"${trend}>${slides}</div>${dots}` : '') +
-    `</div>${photo}</header>`
+    `</div>${photo}${quickHtml(false)}</header>`
   );
 }
 
