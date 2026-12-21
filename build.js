@@ -83,7 +83,7 @@ const UI_DEFAULTS = {
   saveUpTo: 'Save up to {amount} by choosing the best price',
   close: 'Close',
   shop: 'Shop',
-  checkPriceShort: 'Check',
+  checkPriceShort: 'Check price',
   outOfStock: 'Out of stock',
   liveChecking: 'Checking the latest prices…',
   checkPriceLong: 'Check price on store',
@@ -1062,7 +1062,7 @@ function shareFabHtml() {
 function shareSheetHtml(post, url, heading = ui.sharePost, extraAttrs = '') {
   return (
     `<dialog class="sheet panel share-sheet" id="share-sheet" aria-labelledby="share-sheet-t"${extraAttrs}><div class="sheet-body">` +
-    `<div class="sheet-head"><div class="sheet-ttl"><h3 id="share-sheet-t">${esc(heading)}</h3><p>${esc(post.title)}</p></div>` +
+    `<div class="sheet-head"><div class="sheet-ttl" tabindex="-1" autofocus><h3 id="share-sheet-t">${esc(heading)}</h3><p>${esc(post.title)}</p></div>` +
     `<button type="button" class="sheet-close" data-close aria-label="${esc(ui.close)}">×</button></div>` +
     `<div class="sheet-scroll"><ul class="share-grid">` +
     shareTargets(post.title, url)
@@ -1304,7 +1304,7 @@ function quickHtml() {
 function panelsHtml() {
   const panel = (kind, title, extra = '') =>
     `<dialog class="sheet panel" id="panel-${kind}" aria-labelledby="panel-${kind}-t"><div class="sheet-body">` +
-    `<div class="sheet-head"><div class="sheet-ttl"><h3 id="panel-${kind}-t">${esc(title)}</h3></div>` +
+    `<div class="sheet-head"><div class="sheet-ttl" tabindex="-1" autofocus><h3 id="panel-${kind}-t">${esc(title)}</h3></div>` +
     `<button type="button" class="sheet-close" data-close aria-label="${esc(ui.close)}">×</button></div>` +
     `<div class="sheet-scroll" data-panel="${kind}">${extra}</div></div></dialog>`;
   return `<div class="panels js-only">${panel('wish', ui.wishlist)}${panel('cart', ui.cart)}</div>`;
@@ -1377,7 +1377,7 @@ function sheetHtml(p) {
   return (
     `<dialog class="sheet" id="${p.id}" aria-labelledby="${p.id}-t"${hasLive(p) ? ' data-live' : ''}><div class="sheet-body">` +
     `<div class="sheet-head"><img class="sheet-thumb" src="${u(p.images[0])}" alt="" width="56" height="56">` +
-    `<div class="sheet-ttl"><h3 id="${p.id}-t">${esc(p.title)}</h3><p>${esc(ui.chooseStore)}</p></div>` +
+    `<div class="sheet-ttl" tabindex="-1" autofocus><h3 id="${p.id}-t">${esc(p.title)}</h3><p>${esc(ui.chooseStore)}</p></div>` +
     `<button type="button" class="sheet-close sheet-share js-only" ${shareAttrs(p)} aria-label="${esc(ui.shareProduct)}" title="${esc(ui.shareProduct)}">${SHARE_ICON}</button>` +
     `<button type="button" class="sheet-close" data-close aria-label="${esc(ui.close)}">×</button></div>` +
     `<div class="sheet-scroll">${listActions(p, 'sm')}<p class="sheet-live" data-live-note hidden></p>${save}<ul class="sheet-list">${rows}</ul>${histLine}${reel}` +
