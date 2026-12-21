@@ -538,6 +538,9 @@
   const cards = $$('.card', grid);
   const feedAds = $$('[data-feed-ad]', grid);
   let category = '';
+  let kind = ''; // "More like this": only the products of this type (data-type on the cards)
+  const kindbar = $('#kindbar');
+  const kindText = $('#kindbar-text');
 
   const priceOf = (card) => (card.dataset.price === '' ? Infinity : Number(card.dataset.price));
   const byOrder = (a, b) => Number(a.dataset.order) - Number(b.dataset.order);
@@ -564,13 +567,14 @@
     const sort = sortSel ? sortSel.value : 'new';
 
     // ads between the products only make sense in the normal order
-    const plain = !term && !store && !category && !sorters[sort];
+    const plain = !term && !store && !category && !kind && !sorters[sort];
     for (const ad of feedAds) ad.hidden = !plain;
 
     let shown = 0;
     for (const card of cards) {
       const match =
         (!category || card.dataset.cat === category) &&
+        (!kind || card.dataset.type === kind) &&
         (!store || card.dataset.stores.split(' ').includes(store)) &&
         (!term || card.dataset.search.includes(term));
       card.hidden = !match;
@@ -587,6 +591,13 @@
     if (empty) empty.hidden = shown !== 0;
   }
 
+  function setKind(slug, label) {
+    kind = slug || '';
+    if (!kindbar) return;
+    kindbar.hidden = !kind;
+    if (kindText && kind) kindText.textContent = (kindbar.dataset.tpl || '{type}').replace('{type}', label || '');
+  }
+
   function selectChip(chip) {
     category = chip.dataset.cat || '';
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
@@ -597,11 +608,35 @@
   if (storeSel) storeSel.addEventListener('change', apply);
   chips.forEach((chip) => {
     chip.addEventListener('click', () => {
+      setKind('');
       selectChip(chip);
       apply();
       chip.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
     });
   });
+
+  // "More like this" (in the popup of a product): show only the same kind of products, right here.
+  // Other pages follow the link to /?type=... instead.
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-more]');
+    if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    $$('dialog[open]').forEach((d) => d.close());
+    if (input) input.value = '';
+    if (storeSel) storeSel.value = '';
+    if (chips[0]) selectChip(chips[0]);
+    setKind(link.dataset.more, link.dataset.label);
+    apply();
+    try { history.replaceState(null, '', `${location.pathname}?type=${encodeURIComponent(link.dataset.more)}`); } catch { /* not important */ }
+    (kindbar || grid).scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
+  if (kindbar) {
+    $('#kindbar-clear').addEventListener('click', () => {
+      setKind('');
+      apply();
+      try { history.replaceState(null, '', location.pathname); } catch { /* not important */ }
+    });
+  }
 
   if (rail && next) {
     const sync = () => { next.hidden = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4; };
@@ -619,5 +654,17 @@
     const chip = chips.find((c) => c.dataset.cat === wanted);
     if (chip) selectChip(chip);
   }
-  if (params.has('q') || wanted) apply();
+  const wantedKind = params.get('type');
+  if (wantedKind) {
+    const first = cards.find((c) => c.dataset.type === wantedKind);
+    if (first) {
+      setKind(wantedKind, first.dataset.typeLabel);
+      if (kindbar) {
+        const show = () => kindbar.scrollIntoView({ block: 'start' });
+        show();
+        window.addEventListener('load', show, { once: true });
+      }
+    }
+  }
+  if (params.has('q') || wanted || kind) apply();
 })();
