@@ -358,8 +358,7 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .sheet-live:not([hidden])::before { animation: none; } }
 .sheet-fine { margin: 12px 0 8px; font-size: 11px; line-height: 1.6; color: var(--muted); }
 .sheet-fine a { text-decoration: underline; text-underline-offset: 2px; }
-.sheet-more { display: inline-block; font-size: 13px; font-weight: 600; color: var(--accent); }
-.sheet-more:hover { text-decoration: underline; }
+.sheet-more { margin-top: 4px; }
 
 /* ---------- ads ---------- */
 /* AdSense rule: never put glass, blur, filters, opacity or transforms on .ad or anything around it. Google does not allow ads to be altered. */
