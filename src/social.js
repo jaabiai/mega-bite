@@ -1,4 +1,4 @@
-/* Share / Like / Comments on a blog post, and the Share popup on a product page.
+/* Share / Like / Comments on a blog post, and the Share popup for products (product page and the "Choose where to buy" popups).
  *
  *  - On a product page only the Share popup is used (the round button on the photo and the Share button open it):
  *    "Copy link" and the phone's own share sheet work the same way. There is no Like or Comments there.
@@ -70,6 +70,28 @@
 
   /* ---------- share popup + floating button ---------- */
   var canDialog = !!(sheet && typeof sheet.showModal === 'function');
+  var enc = encodeURIComponent;
+
+  // The Share buttons of a product (on the photo, in the button row, in the "Choose where to buy" popup) all open this one
+  // popup. Each says which product it is for; the popup's title and links are pointed at it first.
+  function aimShare(newTitle, newUrl) {
+    title = newTitle;
+    url = newUrl;
+    var sub = sheet.querySelector('.sheet-ttl p');
+    if (sub) sub.textContent = newTitle;
+    Array.prototype.forEach.call(sheet.querySelectorAll('a.share-item[data-tpl]'), function (a) {
+      a.href = a.dataset.tpl.split('%7BT%7D').join(enc(newTitle)).split('%7BU%7D').join(enc(newUrl));
+    });
+    say('');
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-share-product]');
+    if (!b || !sheet) return;
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    aimShare(b.dataset.shareTitle || title, b.dataset.shareUrl || url);
+    if (canDialog) { if (!sheet.open) sheet.showModal(); } else { sheet.setAttribute('open', ''); }
+  });
 
   document.addEventListener('click', function (e) {
     var opener = e.target.closest('[data-share-open]');

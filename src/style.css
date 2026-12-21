@@ -1142,6 +1142,9 @@ body::before {
 .gallery-main { position: relative; }
 .fav.share-pin { top: 12px; right: 12px; width: 42px; height: 42px; }
 .fav.share-pin svg { width: 20px; height: 20px; }
+/* the Share icon next to the close button of the "Choose where to buy" popup */
+.sheet-share { display: grid; place-items: center; }
+.sheet-share svg { width: 17px; height: 17px; }
 
 /* the share popup: one big glass tile per platform */
 .share-sheet .sheet-ttl h3 { margin: 0; font-size: 16px; line-height: 1.3; }
