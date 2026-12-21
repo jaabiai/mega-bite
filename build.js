@@ -1383,7 +1383,7 @@ function sheetHtml(p) {
     `<div class="sheet-scroll">${listActions(p, 'sm')}<p class="sheet-live" data-live-note hidden></p>${save}<ul class="sheet-list">${rows}</ul>${histLine}${reel}` +
     `<p class="sheet-fine"><span data-asof>${esc(asOf)}</span>${priceCfg.show && p.priceCount ? `${esc(ui.priceNote)} ` : ''}${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>` +
     sizesLine(p) +
-    `<a class="sheet-more" href="${u(p.url)}">${esc(ui.viewDetails)} →</a></div></div></dialog>`
+    `<a class="btn btn-outline btn-block sheet-more" href="${u(p.url)}">${lt(esc(ui.viewDetails))} ${ARROW}</a></div></div></dialog>`
   );
 }
 
