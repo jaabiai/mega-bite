@@ -570,7 +570,7 @@ function dlButton(a, inline) {
   const { kind, hint } = dlInfo(url);
   const plain = m[2].replace(/<[^>]+>/g, '').toLowerCase(); // no need to repeat "Google Play" under a label that already says it
   return (
-    `<a class="btn btn-solid dl-btn${inline ? ' dl-inline' : ''}" ${attrs}>` +
+    `<a class="btn btn-outline dl-btn${inline ? ' dl-inline' : ''}" ${attrs}>` +
     `<span class="dl-ico">${DL_ICONS[kind]}</span>` +
     `<span class="dl-txt"><span class="dl-main">${m[2]}</span>${plain.includes(hint.toLowerCase()) ? '' : `<small>${esc(hint)}</small>`}</span></a>`
   );
