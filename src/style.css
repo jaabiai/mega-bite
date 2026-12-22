@@ -1259,8 +1259,8 @@ body > .skiptranslate, .goog-te-banner-frame, iframe.VIpgJd-ZVi9od-ORHb-OEVmcd, 
 /* ---- download / website buttons in posts (see buttonizeLinks in build.js) ---- */
 .dl-row { display: grid; gap: 10px; margin: 20px 0 22px; }
 @media (min-width: 560px) { .dl-row { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); } }
-.prose a.dl-btn { justify-content: flex-start; gap: 12px; width: 100%; height: auto; min-height: 58px; padding: 10px 20px 10px 12px; font-size: 15px; line-height: 1.35; letter-spacing: 0; text-align: left; text-transform: none; text-decoration: none; white-space: normal; color: var(--accent-ink); }
-.dl-ico { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 255, 255, .18); }
+.prose a.dl-btn { justify-content: flex-start; gap: 12px; width: 100%; height: auto; min-height: 58px; padding: 10px 20px 10px 12px; font-size: 15px; line-height: 1.35; letter-spacing: 0; text-align: left; text-transform: none; text-decoration: none; white-space: normal; color: var(--ink); }
+.dl-ico { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--accent); background: rgba(20, 16, 12, .07); transition: background .2s, color .2s; }
 .dl-txt { display: flex; flex-direction: column; min-width: 0; }
 .dl-main { font-weight: 600; overflow-wrap: anywhere; }
 .dl-main strong { display: block; font-weight: 600; }
@@ -1270,3 +1270,13 @@ body > .skiptranslate, .goog-te-banner-frame, iframe.VIpgJd-ZVi9od-ORHb-OEVmcd, 
 .prose a.dl-inline .dl-ico svg { width: 18px; height: 18px; }
 .dl-item { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 4px; margin: 10px 0; list-style: none; }
 .dl-item::marker { content: none; }
+
+/* The post buttons are normal liquid glass; they turn dark (white text) while pressed / selected. */
+.prose a.dl-btn:is(:active, :focus-visible) { color: #fff; background: var(--lg-dark); border-color: transparent; box-shadow: var(--lg-dark-rim), 0 12px 22px -12px rgba(20, 16, 12, .7); }
+.prose a.dl-btn:is(:active, :focus-visible)::before { opacity: .5; }
+.prose a.dl-btn:is(:active, :focus-visible) .dl-ico { color: #fff; background: rgba(255, 255, 255, .18); }
+@media (hover: hover) {
+  .prose a.dl-btn:hover { color: #fff; background: var(--lg-dark); border-color: transparent; box-shadow: var(--lg-dark-rim), 0 12px 22px -12px rgba(20, 16, 12, .7); }
+  .prose a.dl-btn:hover::before { opacity: .5; }
+  .prose a.dl-btn:hover .dl-ico { color: #fff; background: rgba(255, 255, 255, .18); }
+}
