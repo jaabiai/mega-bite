@@ -587,7 +587,7 @@
     "category": "Fashion",
     "type": "Footwear",
     "summary": "A simple, low-priced pair of everyday flip flops for men from Sparx, with over 50,000 ratings on Amazon India.",
-    "description": "The SFG-14 is a basic men's flip flop from Sparx, a popular Indian footwear brand. It is a very simple design for the house, the bathroom, the beach and short trips. It has over 50,000 ratings on Amazon India, which makes it one of the most-bought slippers.\n\nFlip flops are for short walks and relaxing; for long walks, work or exercise, a closed shoe supports the foot much better. The sizes are in UK sizes, so check the chart, and note that colours differ between pages. The exact model, colour, size and pack can differ between the Amazon and Flipkart pages, so check the details on the page you buy from.",
+    "description": "The SFG-14 is a basic men's flip flop from Sparx, a popular Indian footwear brand. It is a very simple design for the house, the bathroom, the beach and short trips. It has over 50,000 ratings on Amazon India, which makes it one of the most-bought slippers.\n\nFlip flops are for short walks and relaxing; for long walks, work or exercise, a closed shoe supports the foot much better. The sizes are in UK sizes, so check the chart, and note that colours differ between pages. The exact model, colour, size and pack can differ between the Amazon, Flipkart and Meesho pages (the Meesho page shows a black Sparx flip flop with a grey strap), so check the details on the page you buy from.",
     "highlights": [
       "Simple everyday flip flops",
       "Popular budget brand",
@@ -604,6 +604,10 @@
       {
         "store": "Amazon",
         "link": "https://www.amazon.in/dp/B00IZ932WG"
+      },
+      {
+        "store": "Meesho",
+        "link": "https://www.meesho.com/mcc_invite/3697201:facebook:19072393?p_id=549707555&ext_id=93a52b&utm_source=facebook"
       }
     ],
     "images": [
