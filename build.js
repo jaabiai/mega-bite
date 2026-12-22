@@ -141,6 +141,11 @@ const UI_DEFAULTS = {
   allTopics: 'All',
   allPosts: 'All Posts',
   latestPosts: 'Latest posts',
+  searchPosts: 'Search posts',
+  postsFound: '{n} posts found',
+  postFoundOne: '1 post found',
+  noPostsFound: 'No posts found. Try another word.',
+  searchFail: 'The search could not be loaded. Please try again.',
   blogMenu: 'Blog menu',
   blogSlides: 'Featured posts',
   articleCountOne: '1 article',
@@ -450,6 +455,7 @@ function prepareDist() {
   fs.copyFileSync(path.join(ROOT, 'src/glass.js'), path.join(DIST, 'glass.js'));
   fs.copyFileSync(path.join(ROOT, 'src/social.js'), path.join(DIST, 'social.js'));
   fs.copyFileSync(path.join(ROOT, 'src/lang.js'), path.join(DIST, 'lang.js'));
+  fs.copyFileSync(path.join(ROOT, 'src/blogsearch.js'), path.join(DIST, 'blogsearch.js'));
   // The glass-bending filters for Chrome-based browsers (see "Liquid glass" in src/style.css). The little pictures
   // inside say how far to push the background near the edge of a shape; made by scripts/make-lens-maps.py.
   {
@@ -536,6 +542,58 @@ const mdOpts = {
         ? ' target="_blank" rel="noopener"'
         : '',
 };
+
+// Links to apps and websites in a post (a link on its own line, or an app-store link in a list) are shown as buttons.
+// The button always says where it goes (Google Play, App Store, Amazon ... or the site's own address), so nobody is
+// misled; shop links keep rel="sponsored". Video links and pictures stay as they were.
+const DL_SVG = (d) =>
+  `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const DL_ICONS = {
+  app: DL_SVG('<path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/>'),
+  shop: DL_SVG('<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20.5 8H6.2"/>'),
+  web: DL_SVG('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/>'),
+};
+function dlInfo(url) {
+  const host = hostOf(url).replace(/^www\./, '');
+  if (/(^|\.)play\.google\.com$/i.test(host)) return { kind: 'app', hint: 'Google Play' };
+  if (/(^|\.)apps\.apple\.com$/i.test(host)) return { kind: 'app', hint: 'App Store' };
+  const store = storeOf(url);
+  if (store) return { kind: 'shop', hint: store };
+  return { kind: 'web', hint: host };
+}
+const isVideoLink = (url) => /(^|\.)(youtube\.com|youtu\.be)$/i.test(hostOf(url));
+function dlButton(a, inline) {
+  const m = /^<a ([^>]*)>([\s\S]*?)<\/a>$/.exec(a);
+  const attrs = m[1];
+  const href = (/href="([^"]*)"/.exec(attrs) || [])[1] || '';
+  const url = href.replace(/&amp;/g, '&');
+  const { kind, hint } = dlInfo(url);
+  const plain = m[2].replace(/<[^>]+>/g, '').toLowerCase(); // no need to repeat "Google Play" under a label that already says it
+  return (
+    `<a class="btn btn-solid dl-btn${inline ? ' dl-inline' : ''}" ${attrs}>` +
+    `<span class="dl-ico">${DL_ICONS[kind]}</span>` +
+    `<span class="dl-txt"><span class="dl-main">${m[2]}</span>${plain.includes(hint.toLowerCase()) ? '' : `<small>${esc(hint)}</small>`}</span></a>`
+  );
+}
+function buttonizeLinks(html) {
+  const A = /<a\b[^>]*>[\s\S]*?<\/a>/g;
+  const external = (a) => /href="https?:/i.test(a) && !/<img\b/i.test(a) && !isVideoLink((/href="([^"]*)"/.exec(a) || [])[1].replace(/&amp;/g, '&'));
+  // 1) a paragraph that holds nothing but links: a row of buttons
+  html = html.replace(/<p>([\s\S]*?)<\/p>/g, (whole, inner) => {
+    const links = inner.match(A);
+    if (!links || !links.every(external)) return whole;
+    const rest = inner.replace(A, '').replace(/<\/?(strong|em)>|<br\s*\/?>|&nbsp;|[\s·|•,–—-]/g, '');
+    if (rest) return whole;
+    return `<div class="dl-row">${links.map((a) => dlButton(a, false)).join('')}</div>`;
+  });
+  // 2) an app-store link at the start of a list item ("- [**App**](store link) · what it does")
+  html = html.replace(/<li>(\s*(?:<strong>)?)(<a\b[^>]*>[\s\S]*?<\/a>)/g, (whole, pre, a) => {
+    const url = ((/href="([^"]*)"/.exec(a) || [])[1] || '').replace(/&amp;/g, '&');
+    if (!external(a) || dlInfo(url).kind !== 'app') return whole;
+    return `<li class="dl-item">${pre}${dlButton(a, true)}`;
+  });
+  return html;
+}
 
 const PAGE_ORDER = ['about', 'contact', 'privacy', 'disclosure', 'terms'];
 const pages = loadMdDir('content/pages').sort((a, b) => PAGE_ORDER.indexOf(a.slug) - PAGE_ORDER.indexOf(b.slug));
@@ -1179,6 +1237,7 @@ ${languageSheetHtml()}
 <script src="${u('/glass.js')}?v=${fileHash('src/glass.js')}" defer></script>
 <script src="${u('/lang.js')}?v=${fileHash('src/lang.js')}" defer></script>
 ${bodyClass === 'is-post' || bodyClass === 'is-product' || bodyClass === 'is-home' ? `<script src="${u('/social.js')}?v=${fileHash('src/social.js')}" defer></script>` : ''}
+${bodyClass === 'is-blog' ? `<script src="${u('/blogsearch.js')}?v=${fileHash('src/blogsearch.js')}" defer></script>` : ''}
 ${needsJs || bodyClass === 'is-blog' ? `<script src="${u('/app.js')}?v=${fileHash('src/app.js')}" defer></script>` : ''}
 </body>
 </html>
@@ -1474,7 +1533,7 @@ function coverHtml() {
         `<a class="slide${wide ? ' slide--wide' : ''}${i === 0 ? ' is-active' : ''}" href="${u(p.url)}" data-open="${p.id}" data-slug="${esc(p.slug)}" aria-haspopup="dialog" aria-label="${esc(p.title)}"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
         (wide ? '' : `<span class="slide-bg" aria-hidden="true">${img}</span>`) +
         `<span class="slide-fg">${img}</span>` +
-        `<span class="slide-tag${pick.why === 'trending' || pick.why === 'drop' ? ' is-trending' : ''}">${lt(esc(tagOf(pick)))}</span></a>`
+        `<span class="slide-tag${pick.why === 'drop' ? ' is-drop' : pick.why === 'trending' ? ' is-trending' : ''}">${lt(esc(tagOf(pick)))}</span></a>`
       );
     });
   const slides = withAdSlides(slideList, adSlideHtml('shopSlides')).join('');
@@ -1751,6 +1810,21 @@ function blogIndexJson() {
   return JSON.stringify(posts.filter((x) => x.image).map((x) => ({ s: x.slug, t: x.title, i: imgSrc(x.image) })));
 }
 
+// every post, short, for the search box on the blog pages: /blog-search.json (only loaded when someone starts typing)
+function blogSearchJson() {
+  return JSON.stringify(
+    posts.map((x) => ({
+      s: x.slug,
+      t: x.title,
+      d: x.description || '',
+      l: x.labels[0] && topicOf(x.labels[0]) ? topicOf(x.labels[0]).label : '',
+      dt: x.date && fmtDate(x.date) ? fmtDate(x.date) : '',
+      i: x.image ? imgSrc(x.image) : '',
+      x: plainText(x.body, 300),
+    })),
+  );
+}
+
 // Cover of the blog pages: same look as the shop home (slideshow + round logo in the middle).
 function blogCoverHtml() {
   const picks = pickBlogSlides();
@@ -1833,8 +1907,12 @@ function emitPostList({ list, base, heading, intro, titleBase, activeTopic }) {
           bodyClass: 'is-blog',
           body: `${blogHeader({ home: !activeTopic, active: activeTopic || 'all' })}
 <main id="main" class="blog-main">
+<div class="blog-search js-only" role="search"><div class="search">${SEARCH_ICON}<input id="bq" type="search" enterkeyhint="search" autocomplete="off" placeholder="${esc(ui.searchPosts)}" aria-label="${esc(ui.searchPosts)}" data-src="${esc(u('/blog-search.json'))}" data-one="${esc(ui.postFoundOne)}" data-many="${esc(ui.postsFound)}" data-none="${esc(ui.noPostsFound)}" data-fail="${esc(ui.searchFail)}"></div></div>
+<div id="bresults" hidden><p class="meta" id="bcount" role="status" aria-live="polite"></p><ul class="post-grid" id="bgrid"></ul></div>
+<div id="blist">
 <div class="blog-head">${head}<p class="meta">${esc(count)}</p></div>
 ${grid}
+</div>
 </main>`,
         });
       },
@@ -1956,7 +2034,7 @@ function build() {
           menuActive: (blogMenuTopics.find((t) => post.labels.some((l) => l.toLowerCase() === t.label.toLowerCase())) || {}).slug || '',
           title: post.title,
           meta: postMeta(post, true) + topShareHtml(),
-          html: markdown(post.body, mdOpts),
+          html: buttonizeLinks(markdown(post.body, mdOpts)),
           after: socialHtml(post, urlPath) + adUnit('article') + commentsHtml() + moreToReadHtml(post),
           back: `<p class="back"><a href="${u('/blog/')}">${esc(ui.allArticles)}</a> · <a href="${u('/')}">${esc(ui.backToShop)}</a></p>`,
         }),
@@ -1990,6 +2068,7 @@ function build() {
   );
   write('catalog.json', catalogJson());
   if (posts.length) write('blog-index.json', blogIndexJson());
+  if (posts.length) write('blog-search.json', blogSearchJson());
   write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /moderate/\nDisallow: /api/\n\nSitemap: ${base}/sitemap.xml\n`);
   if (LIVE) write('prices-ids.json', `${JSON.stringify({ amazonTag: String(site.affiliate.amazonTag || '').trim(), ids: liveIds })}\n`);
   if (adsOn) write('ads.txt', `google.com, ${adsId.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`);
