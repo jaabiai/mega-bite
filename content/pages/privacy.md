@@ -2,7 +2,7 @@
 title: Privacy Policy
 description: How {{name}} handles visitor data, cookies, advertising and affiliate links.
 ---
-Last updated: 2026-12-21
+Last updated 2026-12-23
 
 This policy explains what happens to information when you visit {{url}} ("the site"), run by {{name}}. If you have questions, email {{email}}.
 
@@ -40,7 +40,7 @@ Product links on this site are affiliate links to third-party stores (such as Am
 
 # Language translation
 
-The language button lets you read this site in another language. Nothing is loaded from Google until you pick a language. When you do, your browser loads Google's website translator (Google Translate), which translates the page text in your browser and may collect information as described in [Google's privacy policy](https://policies.google.com/privacy). Your choice is saved on your device (in local storage and in a cookie called "googtrans") so the next page opens in the same language. Choose English in the language list to remove both and go back to the original text.
+The language button lets you read this site in another language. Nothing is loaded from Google until you pick a language. When you do, your browser loads Google's website translator (Google Translate), which translates the page text in your browser and may collect information as described in [Google's privacy policy](https://policies.google.com/privacy). Your choice is saved on your device (in local storage and in a cookie called "googtrans") so the next page opens in the same language. Choosing English also uses the translator on pages that have Malayalam text (it turns that text into English); on English-only pages nothing is loaded from Google. Press "Show original text" in the language list to remove the saved choice and the cookie and go back to the original text.
 
 # Fonts
 

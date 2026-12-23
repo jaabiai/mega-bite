@@ -93,6 +93,7 @@ const UI_DEFAULTS = {
   moreLikeThis: 'More like this',
   language: 'Language',
   languageNote: 'Pick a language and this page is translated automatically.',
+  showOriginal: 'Show original text (no translation)',
   languageFine: 'Translated by Google Translate, so some words may not be perfect. Prices and links do not change. Nothing is sent to Google until you pick a language.',
   moreLikeBar: 'More like this: {type}',
   showAll: 'Show all',
@@ -1386,7 +1387,7 @@ function languageSheetHtml() {
     `<button type="button" class="sheet-close" data-close aria-label="${esc(ui.close)}">×</button></div>` +
     `<div class="sheet-scroll"><ul class="lang-grid" translate="no">` +
     LANGS.map(([code, name]) => `<li><button type="button" class="btn btn-outline btn-sm" data-lang="${code}" lang="${code}">${lt(esc(name))}</button></li>`).join('') +
-    `</ul><p class="sheet-fine">${esc(ui.languageFine)}</p></div></div></dialog>`
+    `</ul><button type="button" class="btn btn-outline btn-sm lang-orig" data-lang-orig hidden>${esc(ui.showOriginal)}</button><p class="sheet-fine">${esc(ui.languageFine)}</p></div></div></dialog>`
   );
 }
 

@@ -1280,3 +1280,6 @@ body > .skiptranslate, .goog-te-banner-frame, iframe.VIpgJd-ZVi9od-ORHb-OEVmcd, 
   .prose a.dl-btn:hover::before { opacity: .5; }
   .prose a.dl-btn:hover .dl-ico { color: #fff; background: rgba(255, 255, 255, .18); }
 }
+
+.lang-orig { display: flex; margin: 14px auto 0; height: 40px; font-size: 13px; letter-spacing: 0; text-transform: none; }
+.lang-orig[hidden] { display: none; }

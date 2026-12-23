@@ -1,7 +1,8 @@
 /* Language picker: the page is translated automatically by Google Translate's website translator.
  * Nothing from Google is loaded until a visitor picks a language (or picked one earlier on this device):
  *   - the choice is kept in the browser's local storage ("vc-lang") and in the "googtrans" cookie, which the translator reads
- *   - English (the original) removes both again
+ *   - English also translates: the posts are mostly Malayalam, so "English" turns their Malayalam text into English.
+ *     "Show original text" removes the choice, the cookie and the translator again
  * No dependencies. */
 (function () {
   'use strict';
@@ -18,7 +19,11 @@
 
   var saved = '';
   try { saved = localStorage.getItem(KEY) || ''; } catch (e) { /* storage blocked */ }
-  if (codes.indexOf(saved) < 0) saved = '';
+  if (codes.indexOf(saved) < 0 && saved !== 'en') saved = '';
+  // does this page have Malayalam text (posts, post lists)? Then "English" has something to translate.
+  var main = document.getElementById('main');
+  var hasMl = !!main && /[\u0D00-\u0D7F]/.test(main.textContent || '');
+  var orig = sheet.querySelector('[data-lang-orig]');
 
   function cookie(value, days) {
     var base = COOKIE + '=' + value + '; path=/; max-age=' + (days ? days * 86400 : 0) + '; SameSite=Lax';
@@ -36,7 +41,7 @@
     box.setAttribute('aria-hidden', 'true');
     document.body.appendChild(box);
     window.vcTranslateInit = function () {
-      new window.google.translate.TranslateElement({ pageLanguage: SRC, includedLanguages: codes.join(','), autoDisplay: false }, 'gt-el');
+      new window.google.translate.TranslateElement({ pageLanguage: SRC, includedLanguages: codes.concat('en').join(','), autoDisplay: false }, 'gt-el');
     };
     var s = document.createElement('script');
     s.src = 'https://translate.google.com/translate_a/element.js?cb=vcTranslateInit';
@@ -54,16 +59,30 @@
     });
     var on = document.documentElement;
     if (saved) on.setAttribute('data-translated', saved); else on.removeAttribute('data-translated');
+    if (orig) orig.hidden = !saved;
+  }
+
+  function store(code) {
+    try {
+      if (code) localStorage.setItem(KEY, code); else localStorage.removeItem(KEY);
+    } catch (e) { /* storage blocked: the cookie still works */ }
+    if (code) cookie('/' + SRC + '/' + code, 365); else cookie('', 0);
   }
 
   function choose(code) {
-    try {
-      if (code === 'en') localStorage.removeItem(KEY); else localStorage.setItem(KEY, code);
-    } catch (e) { /* storage blocked: the cookie still works */ }
-    if (code === 'en') cookie('', 0); else cookie('/' + SRC + '/' + code, 365);
-    if (code === (saved || 'en')) { sheet.close(); return; }
-    // reload so the page is rebuilt from the original text and then translated (or not)
+    if (code === saved) { sheet.close(); return; }
+    // nothing on this page needs English: just remember the choice (it applies on the pages that have Malayalam text)
+    if (code === 'en' && !saved && !hasMl) { store('en'); saved = 'en'; mark(); sheet.close(); return; }
+    store(code);
+    // reload so the page is rebuilt from the original text and then translated
     location.reload();
+  }
+
+  function showOriginal() {
+    var was = saved;
+    store('');
+    saved = '';
+    if (was && !(was === 'en' && !hasMl)) location.reload(); else { mark(); sheet.close(); }
   }
 
   document.addEventListener('click', function (e) {
@@ -73,17 +92,21 @@
       if (typeof sheet.showModal === 'function') { if (!sheet.open) sheet.showModal(); } else sheet.setAttribute('open', '');
       return;
     }
+    if (e.target.closest('[data-lang-orig]')) { showOriginal(); return; }
     var pick = e.target.closest('[data-lang]');
     if (pick && sheet.contains(pick)) { choose(pick.getAttribute('data-lang')); return; }
     if (e.target === sheet || (sheet.contains(e.target) && e.target.closest('[data-close]'))) sheet.close();
   });
 
   mark();
-  if (saved) {
+  if (saved === 'en') {
+    // English: only the pages with Malayalam text need the translator
+    if (hasMl) { cookie('/' + SRC + '/en', 365); loadTranslator(); } else cookie('', 0);
+  } else if (saved) {
     cookie('/' + SRC + '/' + saved, 365); // in case the cookie was cleared but the choice was kept
     loadTranslator();
   } else {
-    // a leftover cookie from an earlier choice must not translate a page the visitor set back to English
+    // a leftover cookie from an earlier choice must not translate a page the visitor set back to the original
     if (document.cookie.indexOf(COOKIE + '=') >= 0) cookie('', 0);
   }
 })();
