@@ -7,6 +7,9 @@
   'use strict';
   var KEY = 'vc-lang';
   var COOKIE = 'googtrans';
+  // The source language is "auto": the posts are mostly Malayalam but the pages say "en", and with a fixed "en" the translator
+  // left the Malayalam text alone for some languages (Hindi) while English text was translated.
+  var SRC = 'auto';
   var sheet = document.getElementById('lang-sheet');
   if (!sheet) return;
 
@@ -33,7 +36,7 @@
     box.setAttribute('aria-hidden', 'true');
     document.body.appendChild(box);
     window.vcTranslateInit = function () {
-      new window.google.translate.TranslateElement({ pageLanguage: (document.documentElement.lang || 'en').split('-')[0], includedLanguages: codes.join(','), autoDisplay: false }, 'gt-el');
+      new window.google.translate.TranslateElement({ pageLanguage: SRC, includedLanguages: codes.join(','), autoDisplay: false }, 'gt-el');
     };
     var s = document.createElement('script');
     s.src = 'https://translate.google.com/translate_a/element.js?cb=vcTranslateInit';
@@ -57,7 +60,7 @@
     try {
       if (code === 'en') localStorage.removeItem(KEY); else localStorage.setItem(KEY, code);
     } catch (e) { /* storage blocked: the cookie still works */ }
-    if (code === 'en') cookie('', 0); else cookie('/en/' + code, 365);
+    if (code === 'en') cookie('', 0); else cookie('/' + SRC + '/' + code, 365);
     if (code === (saved || 'en')) { sheet.close(); return; }
     // reload so the page is rebuilt from the original text and then translated (or not)
     location.reload();
@@ -77,7 +80,7 @@
 
   mark();
   if (saved) {
-    cookie('/en/' + saved, 365); // in case the cookie was cleared but the choice was kept
+    cookie('/' + SRC + '/' + saved, 365); // in case the cookie was cleared but the choice was kept
     loadTranslator();
   } else {
     // a leftover cookie from an earlier choice must not translate a page the visitor set back to English
