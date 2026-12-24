@@ -126,6 +126,18 @@ const UI_DEFAULTS = {
   learnMore: 'Learn more',
   noResults: 'No products found. Try a different search or filter.',
   blog: 'Blog',
+  lyrics: 'Lyrics',
+  lyricsIntro: 'Song lyrics to read and sing along.',
+  allSongs: '← All songs',
+  moreSongs: 'More songs',
+  searchSongs: 'Search songs',
+  songsFound: '{n} songs found',
+  songFoundOne: '1 song found',
+  noSongsFound: 'No songs found. Try another word.',
+  latestSongs: 'Latest songs',
+  songCount: '{n} songs',
+  songCountOne: '1 song',
+  noSongs: 'No songs yet.',
   about: 'About',
   contact: 'Contact',
   privacy: 'Privacy Policy',
@@ -202,6 +214,8 @@ const DEFAULT_SITE = {
   cover: { auto: true, newDays: 14, dropDays: 14, minDrop: 3, perBrand: 2 },
   // The blog (V Create): its own name and tagline, the posts shown in its cover slideshow (by slug) and the menu (by topic).
   blog: { name: '', tagline: '', slides: 6, featured: [], menu: [] },
+  // The Lyrics section (third tab next to Shop and Blog): the posts with one of these labels are shown there and not in the blog.
+  lyrics: { name: '', tagline: '', slides: 6, labels: ['SONG LYRICS', 'ISLAMIC SONG LYRICS'] },
   accent: '#141210',
   accent2: '#8a6b45',
   social: {},
@@ -628,12 +642,19 @@ const topicOf = (label) => topics.get(label.toLowerCase());
 const POSTS_PER_PAGE = 12;
 
 // The blog menu: the topics named in data/site.json (blog.menu); without that, the biggest topics.
+// Lyrics are their own section (/lyrics/): a post with one of the labels in site.lyrics.labels belongs there, not to the blog.
+const lyricLabelSet = new Set((site.lyrics.labels || []).map((l) => String(l).trim().toLowerCase()).filter(Boolean));
+const isLyric = (post) => post.labels.some((l) => lyricLabelSet.has(l.toLowerCase()));
+const lyricPosts = posts.filter(isLyric);
+const blogPosts = posts.filter((x) => !isLyric(x));
+const lyricsName = site.lyrics.name || ui.lyrics;
+const lyricsTagline = site.lyrics.tagline || ui.lyricsIntro;
 const blogName = site.blog.name || ui.blog;
 const blogTagline = site.blog.tagline || ui.blogIntro;
 const blogMenuTopics = [];
 for (const name of site.blog.menu && site.blog.menu.length ? site.blog.menu : topicList.filter((t) => t.posts.length >= 4).slice(0, 6).map((t) => t.label)) {
   const t = topicOf(String(name));
-  if (t && !blogMenuTopics.includes(t)) blogMenuTopics.push(t);
+  if (t && !blogMenuTopics.includes(t) && !lyricLabelSet.has(t.label.toLowerCase())) blogMenuTopics.push(t);
 }
 
 /* --------------------------------------------------------------- products */
@@ -1626,7 +1647,7 @@ function homeBody() {
 <section class="id">
 <h1 translate="no">${esc(site.name)}</h1>
 ${site.tagline ? `<p class="bio">${esc(site.tagline)}</p>` : ''}
-${posts.length ? tabsHtml('shop') : ''}
+${blogPosts.length || lyricPosts.length ? tabsHtml('shop') : ''}
 <nav class="links" aria-label="Site">
 <a href="${u('/about/')}">${esc(ui.about)}</a>${socials
     .map(([n, url]) => `<a href="${esc(url)}" target="_blank" rel="me noopener">${n}</a>`)
@@ -1675,12 +1696,13 @@ function plainText(md, max) {
 // "Shop | Blog": the two halves of the site
 function tabsHtml(active, cls = 'tabs') {
   const tab = (id, href, label) => `<a href="${href}"${active === id ? ' aria-current="page"' : ''}>${lt(esc(label))}</a>`;
-  return `<nav class="${cls}" aria-label="${esc(ui.sections)}">${tab('shop', u('/'), ui.shop)}${posts.length ? tab('blog', u('/blog/'), ui.blog) : ''}</nav>`;
+  return `<nav class="${cls}" aria-label="${esc(ui.sections)}">${tab('shop', u('/'), ui.shop)}${blogPosts.length ? tab('blog', u('/blog/'), ui.blog) : ''}${lyricPosts.length ? tab('lyrics', u('/lyrics/'), ui.lyrics) : ''}</nav>`;
 }
 
 function topBar(active = '', menuActive = '') {
+  const brand = active === 'blog' ? [blogName, '/blog/'] : active === 'lyrics' ? [lyricsName, '/lyrics/'] : [site.name, '/'];
   return (
-    `<div class="bar"><a class="bar-brand" translate="no" href="${u(active === 'blog' ? '/blog/' : '/')}">${esc(active === 'blog' ? blogName : site.name)}</a>${tabsHtml(active, 'bar-nav')}${quickHtml(active === 'shop')}</div>` +
+    `<div class="bar"><a class="bar-brand" translate="no" href="${u(brand[1])}">${esc(brand[0])}</a>${tabsHtml(active, 'bar-nav')}${quickHtml(active === 'shop')}</div>` +
     (active === 'blog' ? blogMenu(menuActive) : '')
   );
 }
@@ -1783,7 +1805,7 @@ function postMeta(post, withTopics) {
   if (withTopics) {
     for (const l of post.labels) {
       const t = topicOf(l);
-      if (t) bits.push(`<a href="${u(`/blog/label/${t.slug}/`)}">${esc(t.label)}</a>`);
+      if (t) bits.push(`<a href="${u(lyricLabelSet.has(l.toLowerCase()) ? '/lyrics/' : `/blog/label/${t.slug}/`)}">${esc(t.label)}</a>`);
     }
   } else if (post.labels[0]) bits.push(esc((topicOf(post.labels[0]) || { label: post.labels[0] }).label));
   return bits.length ? `<p class="meta">${bits.join(' · ')}</p>` : '';
@@ -1832,13 +1854,13 @@ function postTile(post, i) {
 // Slides go: latest, trending, latest, trending ... and an ad slide after the first two (only once AdSense is set up).
 function pickBlogSlides() {
   const n = Math.max(0, Math.min(10, Math.floor(Number(site.blog.slides) || 0)));
-  const withPic = posts.filter((x) => x.image);
+  const withPic = blogPosts.filter((x) => x.image);
   const nTrend = Math.floor(n / 2);
   const latest = withPic.slice(0, n - nTrend).map((post) => ({ post, kind: 'latest', tag: ui.latest }));
   const used = new Set(latest.map((k) => k.post));
   const stand = [];
   const take = (post, tag) => post && post.image && stand.length < nTrend && !used.has(post) && !stand.some((k) => k.post === post) && stand.push({ post, kind: 'trend', tag });
-  for (const slug of site.blog.featured || []) take(posts.find((x) => x.slug === slug), ui.featured);
+  for (const slug of site.blog.featured || []) take(blogPosts.find((x) => x.slug === slug), ui.featured);
   for (const post of withPic) take(post, ui.latest);
   const picks = [];
   for (let i = 0; i < Math.max(latest.length, stand.length); i++) {
@@ -1849,14 +1871,20 @@ function pickBlogSlides() {
 }
 
 // the list the browser uses to turn "trending slugs" into slides: /blog-index.json
+// the slides of the Lyrics cover: simply the newest songs that have a picture (no trending swap there)
+function pickLyricSlides() {
+  const n = Math.max(0, Math.min(10, Math.floor(Number(site.lyrics.slides) || 0)));
+  return lyricPosts.filter((x) => x.image).slice(0, n).map((post) => ({ post, kind: 'latest', tag: ui.latest }));
+}
+
 function blogIndexJson() {
-  return JSON.stringify(posts.filter((x) => x.image).map((x) => ({ s: x.slug, t: x.title, i: imgSrc(x.image) })));
+  return JSON.stringify(blogPosts.filter((x) => x.image).map((x) => ({ s: x.slug, t: x.title, i: imgSrc(x.image) })));
 }
 
 // every post, short, for the search box on the blog pages: /blog-search.json (only loaded when someone starts typing)
-function blogSearchJson() {
+function searchJson(list) {
   return JSON.stringify(
-    posts.map((x) => ({
+    list.map((x) => ({
       s: x.slug,
       t: x.title,
       d: x.description || '',
@@ -1869,8 +1897,9 @@ function blogSearchJson() {
 }
 
 // Cover of the blog pages: same look as the shop home (slideshow + round logo in the middle).
-function blogCoverHtml() {
-  const picks = pickBlogSlides();
+function blogCoverHtml({ lyrics = false } = {}) {
+  const picks = lyrics ? pickLyricSlides() : pickBlogSlides();
+  const coverName = lyrics ? lyricsName : blogName;
   const slideList = picks.map(({ post, kind, tag }, i) => {
     const src = esc(imgSrc(post.image));
     const img = `<img src="${src}" alt="" width="1200" height="675" decoding="async"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
@@ -1883,17 +1912,17 @@ function blogCoverHtml() {
   const slides = withAdSlides(slideList, adSlideHtml('blogSlides')).join('');
   const dots =
     picks.length > 1
-      ? `<div class="slide-dots js-only" role="group" aria-label="${esc(ui.blogSlides)}">${picks
+      ? `<div class="slide-dots js-only" role="group" aria-label="${esc(lyrics ? ui.latestSongs : ui.blogSlides)}">${picks
           .map((_, i) => `<button type="button" class="slide-dot" aria-label="${esc(fill2(ui.slideN, { n: i + 1 }))}" aria-current="${i === 0}"></button>`)
           .join('')}</div>`
       : '';
   const photo = site.logo
-    ? `<div class="photo"><img src="${u(site.logo)}" alt="${esc(blogName)}" width="104" height="104"></div>`
-    : `<div class="photo"><span class="photo-mark" aria-hidden="true">${esc([...blogName][0].toUpperCase())}</span></div>`;
-  const trend = ` data-trend-api="${esc(u('/api/views'))}" data-trend-index="${esc(u('/blog-index.json'))}" data-trend-label="${esc(ui.trending)}" data-trend-base="${esc(u('/blog/'))}"`;
+    ? `<div class="photo"><img src="${u(site.logo)}" alt="${esc(coverName)}" width="104" height="104"></div>`
+    : `<div class="photo"><span class="photo-mark" aria-hidden="true">${esc([...coverName][0].toUpperCase())}</span></div>`;
+  const trend = lyrics ? '' : ` data-trend-api="${esc(u('/api/views'))}" data-trend-index="${esc(u('/blog-index.json'))}" data-trend-label="${esc(ui.trending)}" data-trend-base="${esc(u('/blog/'))}"`;
   return (
     `<header class="cover cover--blog"><div class="cover-img banner">` +
-    (picks.length ? `<div class="slides" id="slides" role="region" aria-roledescription="carousel" aria-label="${esc(ui.blogSlides)}"${trend}>${slides}</div>${dots}` : '') +
+    (picks.length ? `<div class="slides" id="slides" role="region" aria-roledescription="carousel" aria-label="${esc(lyrics ? ui.latestSongs : ui.blogSlides)}"${trend}>${slides}</div>${dots}` : '') +
     `</div>${photo}${quickHtml(false)}</header>`
   );
 }
@@ -1912,11 +1941,13 @@ ${blogMenu(active)}`;
 // "More to read": other posts on the same topic first, then the newest ones
 function moreToReadHtml(post) {
   const picks = [];
-  const add = (q) => q !== post && !picks.includes(q) && picks.length < 3 && picks.push(q);
+  const lyric = isLyric(post);
+  const pool = lyric ? lyricPosts : blogPosts;
+  const add = (q) => q !== post && pool.includes(q) && !picks.includes(q) && picks.length < 3 && picks.push(q);
   for (const l of post.labels) (topicOf(l) ? topicOf(l).posts : []).forEach(add);
-  posts.forEach(add);
+  pool.forEach(add);
   if (!picks.length) return '';
-  return `<section class="more-posts"><h2>${esc(ui.moreToRead)}</h2><ul class="post-list">${picks.map(postCard).join('')}</ul></section>`;
+  return `<section class="more-posts"><h2>${esc(lyric ? ui.moreSongs : ui.moreToRead)}</h2><ul class="post-list">${picks.map(postCard).join('')}</ul></section>`;
 }
 
 function emitPostList({ list, base, heading, intro, titleBase, activeTopic }) {
@@ -1960,6 +1991,52 @@ ${grid}
         });
       },
       { listed: (!activeTopic || inMenu) && n === 1 },
+    );
+  }
+}
+
+// /lyrics/ (and /lyrics/page/2/ ...): the songs, newest first, with a search box. The song pages stay at /blog/<name>/.
+function emitLyricsList() {
+  if (!lyricPosts.length) return;
+  const base = '/lyrics/';
+  const total = Math.max(1, Math.ceil(lyricPosts.length / POSTS_PER_PAGE));
+  for (let n = 1; n <= total; n++) {
+    const urlPath = n === 1 ? base : `${base}page/${n}/`;
+    const href = (k) => u(k === 1 ? base : `${base}page/${k}/`);
+    emit(
+      urlPath,
+      () => {
+        const slice = lyricPosts.slice((n - 1) * POSTS_PER_PAGE, n * POSTS_PER_PAGE);
+        const pager =
+          total > 1
+            ? `<nav class="pager" aria-label="Pages">${n > 1 ? `<a rel="prev" href="${href(n - 1)}">${lt(esc(ui.newerPosts))}</a>` : '<span></span>'}` +
+              `<span>${esc(fill2(ui.pageOf, { n, total }))}</span>` +
+              `${n < total ? `<a rel="next" href="${href(n + 1)}">${lt(esc(ui.olderPosts))}</a>` : '<span></span>'}</nav>`
+            : '';
+        const count = lyricPosts.length === 1 ? ui.songCountOne : fill2(ui.songCount, { n: lyricPosts.length });
+        return shell({
+          title: `${lyricsName}${n > 1 ? ` (${fill2(ui.pageOf, { n, total })})` : ''} — ${n === 1 ? lyricsTagline : site.name}`,
+          description: lyricsTagline,
+          urlPath,
+          noindex: n > 1,
+          bodyClass: 'is-blog',
+          body: `${blogCoverHtml({ lyrics: true })}
+<section class="id id--blog">
+${n === 1 ? `<h1>${esc(lyricsName)}</h1>` : `<p class="id-name"><a href="${u(base)}">${esc(lyricsName)}</a></p>`}
+<p class="bio">${esc(lyricsTagline)}</p>
+${tabsHtml('lyrics')}
+</section>
+<main id="main" class="blog-main">
+<div class="blog-search js-only" role="search"><div class="search">${SEARCH_ICON}<input id="bq" type="search" enterkeyhint="search" autocomplete="off" placeholder="${esc(ui.searchSongs)}" aria-label="${esc(ui.searchSongs)}" data-src="${esc(u('/lyrics-search.json'))}" data-one="${esc(ui.songFoundOne)}" data-many="${esc(ui.songsFound)}" data-none="${esc(ui.noSongsFound)}" data-fail="${esc(ui.searchFail)}"></div></div>
+<div id="bresults" hidden><p class="meta" id="bcount" role="status" aria-live="polite"></p><ul class="post-grid" id="bgrid"></ul></div>
+<div id="blist">
+<div class="blog-head"><h2>${esc(ui.latestSongs)}</h2><p class="meta">${esc(count)}</p></div>
+<ul class="post-grid">${slice.map(postTile).join('')}</ul>${pager}
+</div>
+</main>`,
+        });
+      },
+      { listed: n === 1 },
     );
   }
 }
@@ -2037,7 +2114,7 @@ function build() {
   }
 
   // /blog/ (with pages) and one list per topic
-  emitPostList({ list: posts, base: '/blog/', heading: ui.allPosts, intro: ui.blogIntro, titleBase: ui.allPosts, activeTopic: '' });
+  emitPostList({ list: blogPosts, base: '/blog/', heading: ui.allPosts, intro: ui.blogIntro, titleBase: ui.allPosts, activeTopic: '' });
   for (const t of topicList) {
     emitPostList({
       list: t.posts,
@@ -2048,6 +2125,8 @@ function build() {
       activeTopic: t.slug,
     });
   }
+
+  emitLyricsList();
 
   for (const post of posts) {
     const urlPath = `/blog/${post.slug}/`;
@@ -2073,13 +2152,15 @@ function build() {
             }
           : null,
         body: innerBody({
-          section: 'blog',
-          menuActive: (blogMenuTopics.find((t) => post.labels.some((l) => l.toLowerCase() === t.label.toLowerCase())) || {}).slug || '',
+          section: isLyric(post) ? 'lyrics' : 'blog',
+          menuActive: isLyric(post) ? '' : (blogMenuTopics.find((t) => post.labels.some((l) => l.toLowerCase() === t.label.toLowerCase())) || {}).slug || '',
           title: post.title,
           meta: postMeta(post, true) + topShareHtml(),
           html: buttonizeLinks(markdown(post.body, mdOpts)),
           after: socialHtml(post, urlPath) + adUnit('article') + commentsHtml() + moreToReadHtml(post),
-          back: `<p class="back"><a href="${u('/blog/')}">${esc(ui.allArticles)}</a> · <a href="${u('/')}">${esc(ui.backToShop)}</a></p>`,
+          back: isLyric(post)
+            ? `<p class="back"><a href="${u('/lyrics/')}">${esc(ui.allSongs)}</a> · <a href="${u('/')}">${esc(ui.backToShop)}</a></p>`
+            : `<p class="back"><a href="${u('/blog/')}">${esc(ui.allArticles)}</a> · <a href="${u('/')}">${esc(ui.backToShop)}</a></p>`,
         }),
       }),
     );
@@ -2110,8 +2191,9 @@ function build() {
       '\n</urlset>\n',
   );
   write('catalog.json', catalogJson());
-  if (posts.length) write('blog-index.json', blogIndexJson());
-  if (posts.length) write('blog-search.json', blogSearchJson());
+  if (blogPosts.length) write('blog-index.json', blogIndexJson());
+  if (blogPosts.length) write('blog-search.json', searchJson(blogPosts));
+  if (lyricPosts.length) write('lyrics-search.json', searchJson(lyricPosts));
   write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /moderate/\nDisallow: /api/\n\nSitemap: ${base}/sitemap.xml\n`);
   if (LIVE) write('prices-ids.json', `${JSON.stringify({ amazonTag: String(site.affiliate.amazonTag || '').trim(), ids: liveIds })}\n`);
   if (adsOn) write('ads.txt', `google.com, ${adsId.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`);

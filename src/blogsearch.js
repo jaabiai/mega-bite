@@ -34,7 +34,7 @@
     li.className = 'tile';
     var a = document.createElement('a');
     a.className = 'tile-link';
-    a.href = (input.getAttribute('data-src') || '').replace(/blog-search\.json.*$/, '') + 'blog/' + p.s + '/';
+    a.href = (input.getAttribute('data-src') || '').replace(/(blog|lyrics)-search\.json.*$/, '') + 'blog/' + p.s + '/';
     var img = document.createElement('span');
     img.className = 'tile-img';
     if (p.i) {
