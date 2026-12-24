@@ -1411,3 +1411,7 @@ body > .skiptranslate, .goog-te-banner-frame, iframe.VIpgJd-ZVi9od-ORHb-OEVmcd, 
 .s-off s { opacity: .85; }
 .s-off b { margin-left: 3px; font-weight: 700; color: var(--good); }
 .compare-row .c-price .s-off { font-size: 12px; }
+
+/* a slide that has the offer seal (top left) and a tag such as "Trending": the tag moves to the bottom right */
+.slide.has-seal .slide-tag:not(.is-drop) { left: auto; top: auto; right: 14px; bottom: 14px; }
+@media (min-width: 720px) { .slide.has-seal .slide-tag:not(.is-drop) { right: 28px; bottom: 22px; } }

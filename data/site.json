@@ -13,6 +13,7 @@
     "newDays": 14,
     "dropDays": 14,
     "minDrop": 3,
+    "minOffer": 20,
     "perBrand": 2
   },
   "blog": {

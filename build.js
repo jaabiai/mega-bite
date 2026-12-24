@@ -39,6 +39,7 @@ const UI_DEFAULTS = {
   newArrival: 'New arrival',
   trending: 'Trending',
   priceDrop: 'Price drop',
+  offer: 'Offer',
   off: 'OFF',
   offMrp: '{n}% off',
   featured: 'Featured',
@@ -214,7 +215,7 @@ const DEFAULT_SITE = {
   banner: '',
   coverSlides: 5,
   // The home-page slideshow picks its products by itself every time the site is built (see pickCoverItems).
-  cover: { auto: true, newDays: 14, dropDays: 14, minDrop: 3, perBrand: 2 },
+  cover: { auto: true, newDays: 14, dropDays: 14, minDrop: 3, minOffer: 20, perBrand: 2 },
   // The blog (V Create): its own name and tagline, the posts shown in its cover slideshow (by slug) and the menu (by topic).
   blog: { name: '', tagline: '', logo: '', slides: 6, featured: [], menu: [] },
   // The Lyrics section (third tab next to Shop and Blog): the posts with one of these labels are shown there and not in the blog.
@@ -968,6 +969,8 @@ rawProducts.forEach((p, i) => {
     variant: String(p.variant || '').trim(),
     familyLead: Boolean(p.familyLead),
     drop: recentDrop(historyBlocks),
+    // the biggest "% below the store's MRP" among the offers (Flipkart); shown as an "Offer" seal on the cover
+    offPct: Math.max(0, ...sorted.map((o) => offPercent(o.mrp, o.price))),
     // cover: wide picture for the home-page slideshow. Without one we use the product photo
     // (shown whole on a blurred copy of itself) or, for sample products, a generated wide picture.
     cover: String(p.cover || '').trim() || (images.length ? '' : coverPlaceholder(title, `c${i + 1}`)),
@@ -1596,6 +1599,9 @@ const BURST_SVG = (() => {
 })();
 const dropBadge = (p) =>
   `<span class="slide-tag is-drop">${BURST_SVG}<span class="burst-txt"><small>${lt(esc(ui.priceDrop))}</small><b>${p.drop}<sup>%</sup></b><i>${lt(esc(ui.off))}</i></span></span>`;
+// the same seal for "x% below the store's MRP" (a real price drop wins when a product has both)
+const offerBadge = (p) =>
+  `<span class="slide-tag is-drop is-offer">${BURST_SVG}<span class="burst-txt"><small>${lt(esc(ui.offer))}</small><b>${p.offPct}<sup>%</sup></b><i>${lt(esc(ui.off))}</i></span></span>`;
 
 // Round glass "previous / next" buttons on the cover slideshow (the slides also change by themselves and by swiping).
 const chevron = (d) =>
@@ -1611,6 +1617,7 @@ function coverHtml() {
   const n = Math.max(0, Math.min(10, Math.floor(Number(site.coverSlides) || 0)));
   const picks = pickCoverItems(products, n);
   const items = picks.map((c) => c.p);
+  const minOffer = Math.max(5, Number(site.cover.minOffer) || 20);
   const tagOf = ({ p, why }) =>
     why === 'trending' ? ui.trending : why === 'drop' ? `${ui.priceDrop} −${p.drop}%` : why === 'new' ? ui.newArrival : ui.featured;
   const slideList = picks
@@ -1619,9 +1626,11 @@ function coverHtml() {
       const wide = Boolean(p.cover);
       const src = u(wide ? p.cover : p.images[0]);
       const img = `<img src="${src}" alt="" width="${wide ? 1200 : 600}" height="${wide ? 800 : 600}" decoding="async"${i === 0 ? ' fetchpriority="high"' : ''}>`;
+      const offerSeal = pick.why !== 'drop' && p.offPct >= minOffer;
       return (
-        `<a class="slide${wide ? ' slide--wide' : ''}${i === 0 ? ' is-active' : ''}" href="${u(p.url)}" data-open="${p.id}" data-slug="${esc(p.slug)}" aria-haspopup="dialog" aria-label="${esc(p.title)}"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
+        `<a class="slide${wide ? ' slide--wide' : ''}${offerSeal ? ' has-seal' : ''}${i === 0 ? ' is-active' : ''}" href="${u(p.url)}" data-open="${p.id}" data-slug="${esc(p.slug)}" aria-haspopup="dialog" aria-label="${esc(p.title)}"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
         `<span class="slide-fg">${img}</span>` +
+        (offerSeal ? offerBadge(p) : '') +
         (pick.why === 'drop' ? dropBadge(p) : `<span class="slide-tag${pick.why === 'trending' ? ' is-trending' : ''}">${lt(esc(tagOf(pick)))}</span>`) +
         `</a>`
       );
