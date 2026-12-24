@@ -40,6 +40,7 @@ const UI_DEFAULTS = {
   trending: 'Trending',
   priceDrop: 'Price drop',
   off: 'OFF',
+  offMrp: '{n}% off',
   featured: 'Featured',
   wishlist: 'Wishlist',
   addWish: 'Save to wishlist',
@@ -766,6 +767,9 @@ function coverPlaceholder(title, key) {
   return webPath;
 }
 
+// How far below the store's "maximum retail price" the price is: whole %, rounded DOWN (the stores themselves round down).
+const offPercent = (mrp, price) => (mrp && price > 0 && mrp > price ? Math.floor(((mrp - price) / mrp) * 100) : 0);
+
 function normOffer(o, label, defaultUpdated) {
   const link = String((o && o.link) || '').trim();
   if (!/^https?:\/\//i.test(link)) {
@@ -782,6 +786,7 @@ function normOffer(o, label, defaultUpdated) {
   // An automatic price (from the store's own API) wins over a typed one.
   let auto = false;
   let out = false;
+  let mrp = null; // the store's own "maximum retail price", kept only to show how far the price is below it
   const ref = refFor({ ...o, link });
   if (ref && !hidden) {
     autoStats.eligible++;
@@ -793,7 +798,10 @@ function normOffer(o, label, defaultUpdated) {
         if (hit.inStock === false || !(Number(hit.price) > 0)) {
           price = null;
           out = hit.inStock === false;
-        } else price = Number(hit.price);
+        } else {
+          price = Number(hit.price);
+          if (Number(hit.mrp) > price) mrp = Number(hit.mrp);
+        }
         autoStats.used++;
       } else autoStats.stale++;
     }
@@ -801,7 +809,8 @@ function normOffer(o, label, defaultUpdated) {
   // Some programs (Amazon) only allow prices that come from their API: typed prices are not shown.
   if (!auto && autoOnly.has(store.toLowerCase())) price = null;
   if (hidden) price = null;
-  return { store, key: slugify(store) || 'store', link: withFlipkartId(withAmazonTag(link)), price, updated, auto, out, ref: ref && !hidden ? ref.key : '' };
+  if (price === null || offPercent(mrp, price) < 5) mrp = null; // under 5% is not worth a label
+  return { store, key: slugify(store) || 'store', link: withFlipkartId(withAmazonTag(link)), price, mrp, updated, auto, out, ref: ref && !hidden ? ref.key : '' };
 }
 
 const products = [];
@@ -1013,6 +1022,7 @@ const liveUi = {
   out: ui.outOfStock,
   checking: ui.liveChecking,
   asof: ui.priceAsOf,
+  off: ui.offMrp,
 };
 const hasLive = (p) => LIVE && p.offers.some((o) => o.ref);
 
@@ -1484,16 +1494,20 @@ function moreLikeHtml(p) {
   return `<a class="btn btn-outline btn-block more-like" href="${u('/')}?type=${esc(p.typeSlug)}" data-more="${esc(p.typeSlug)}" data-label="${esc(p.type)}">${GRID_ICON}${lt(esc(ui.moreLikeThis))}</a>`;
 }
 
+// "₹2,799  85% off": the store's MRP struck through and the percentage below it (kept in step with live prices by app.js)
+const offHtml = (o) =>
+  o.price !== null && o.mrp ? `<span class="s-off"><s>${esc(money(o.mrp))}</s> <b>${esc(fill2(ui.offMrp, { n: offPercent(o.mrp, o.price) }))}</b></span>` : '';
+
 function sheetHtml(p) {
   const rows = p.offers
     .map((o) => {
       const aria = fill2(ui.buyOn, { store: o.store }) + (o.price !== null ? ` — ${money(o.price)}` : '');
       return (
-        `<li class="sheet-row${o.best ? ' is-best' : ''}" data-price="${o.price ?? ''}"${LIVE && o.ref ? ` data-ref="${esc(o.ref)}"` : ''}>` +
+        `<li class="sheet-row${o.best ? ' is-best' : ''}" data-price="${o.price ?? ''}"${o.mrp ? ` data-mrp="${o.mrp}"` : ''}${LIVE && o.ref ? ` data-ref="${esc(o.ref)}"` : ''}>` +
         `<div class="s-store">${dot(o)}<div class="s-txt"><span class="s-name" translate="no">${esc(o.store)}</span>${
           o.best ? `<span class="tag-best">${esc(ui.bestPrice)}</span>` : ''
         }</div></div>` +
-        `<div class="s-price">${o.price !== null ? esc(money(o.price)) : `<span class="muted">${esc(o.out ? ui.outOfStock : ui.checkPriceShort)}</span>`}</div>` +
+        `<div class="s-price">${o.price !== null ? esc(money(o.price)) + offHtml(o) : `<span class="muted">${esc(o.out ? ui.outOfStock : ui.checkPriceShort)}</span>`}</div>` +
         `<a class="btn btn-solid btn-sm" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}" aria-label="${esc(aria)}">${lt(esc(ui.buyNow))} ${ARROW}</a></li>`
       );
     })
@@ -1747,9 +1761,9 @@ function productBody(p) {
   const rows = p.offers
     .map(
       (o) =>
-        `<li class="compare-row${o.best ? ' is-best' : ''}" data-price="${o.price ?? ''}"${LIVE && o.ref ? ` data-ref="${esc(o.ref)}"` : ''}>` +
+        `<li class="compare-row${o.best ? ' is-best' : ''}" data-price="${o.price ?? ''}"${o.mrp ? ` data-mrp="${o.mrp}"` : ''}${LIVE && o.ref ? ` data-ref="${esc(o.ref)}"` : ''}>` +
         `<div class="c-store">${dot(o)}<span translate="no">${esc(o.store)}</span>${o.best ? `<span class="tag-best">${esc(ui.bestPrice)}</span>` : ''}</div>` +
-        `<div class="c-price">${o.price !== null ? esc(money(o.price)) : `<span class="muted">${esc(o.out ? ui.outOfStock : ui.checkPriceLong)}</span>`}</div>` +
+        `<div class="c-price">${o.price !== null ? esc(money(o.price)) + offHtml(o) : `<span class="muted">${esc(o.out ? ui.outOfStock : ui.checkPriceLong)}</span>`}</div>` +
         `<a class="btn btn-solid" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}">${lt(esc(fill2(ui.buyOn, { store: o.store })))} ${ARROW}</a></li>`,
     )
     .join('');

@@ -64,8 +64,22 @@
       const ok = Number(hit.price) > 0 && hit.inStock !== false;
       row.dataset.price = ok ? String(hit.price) : '';
       cell.textContent = '';
-      if (ok) cell.textContent = rupees(hit.price);
-      else {
+      if (ok) {
+        cell.textContent = rupees(hit.price);
+        // the store's MRP (struck through) and how far the live price is below it
+        const mrp = Number(row.dataset.mrp);
+        const pct = mrp > hit.price ? Math.floor(((mrp - hit.price) / mrp) * 100) : 0;
+        if (pct >= 5) {
+          const off = document.createElement('span');
+          off.className = 's-off';
+          const was = document.createElement('s');
+          was.textContent = rupees(mrp);
+          const word = document.createElement('b');
+          word.textContent = (liveUi.off || '{n}% off').replace('{n}', String(pct));
+          off.append(was, ' ', word);
+          cell.append(off);
+        }
+      } else {
         const span = document.createElement('span');
         span.className = 'muted';
         span.textContent = liveUi.out || 'Out of stock';
