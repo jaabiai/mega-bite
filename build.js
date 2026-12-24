@@ -39,6 +39,7 @@ const UI_DEFAULTS = {
   newArrival: 'New arrival',
   trending: 'Trending',
   priceDrop: 'Price drop',
+  off: 'OFF',
   featured: 'Featured',
   wishlist: 'Wishlist',
   addWish: 'Save to wishlist',
@@ -1517,6 +1518,19 @@ const sheets = (list) => `<div class="sheets">${list.map(sheetHtml).join('')}</d
 
 /* ---- home ---- */
 
+// The price drop badge on the shop cover: a big scalloped seal ("28% OFF"), like the stickers on a shop brochure.
+const BURST_SVG = (() => {
+  const pts = [];
+  for (let i = 0; i < 44; i++) {
+    const a = (Math.PI * i) / 22 - Math.PI / 2;
+    const r = i % 2 ? 44.5 : 50;
+    pts.push(`${(50 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)}`);
+  }
+  return `<svg class="burst-bg" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><polygon points="${pts.join(' ')}"/><circle cx="50" cy="50" r="38"/></svg>`;
+})();
+const dropBadge = (p) =>
+  `<span class="slide-tag is-drop">${BURST_SVG}<span class="burst-txt"><small>${lt(esc(ui.priceDrop))}</small><b>${p.drop}<sup>%</sup></b><i>${lt(esc(ui.off))}</i></span></span>`;
+
 function coverHtml() {
   // Full-width slideshow, "coverSlides" long. The products are chosen automatically (pickCoverItems).
   const n = Math.max(0, Math.min(10, Math.floor(Number(site.coverSlides) || 0)));
@@ -1532,9 +1546,9 @@ function coverHtml() {
       const img = `<img src="${src}" alt="" width="${wide ? 1200 : 600}" height="${wide ? 800 : 600}" decoding="async"${i === 0 ? ' fetchpriority="high"' : ''}>`;
       return (
         `<a class="slide${wide ? ' slide--wide' : ''}${i === 0 ? ' is-active' : ''}" href="${u(p.url)}" data-open="${p.id}" data-slug="${esc(p.slug)}" aria-haspopup="dialog" aria-label="${esc(p.title)}"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
-        (wide ? '' : `<span class="slide-bg" aria-hidden="true">${img}</span>`) +
         `<span class="slide-fg">${img}</span>` +
-        `<span class="slide-tag${pick.why === 'drop' ? ' is-drop' : pick.why === 'trending' ? ' is-trending' : ''}">${lt(esc(tagOf(pick)))}</span></a>`
+        (pick.why === 'drop' ? dropBadge(p) : `<span class="slide-tag${pick.why === 'trending' ? ' is-trending' : ''}">${lt(esc(tagOf(pick)))}</span>`) +
+        `</a>`
       );
     });
   const slides = withAdSlides(slideList, adSlideHtml('shopSlides')).join('');
@@ -1834,7 +1848,7 @@ function blogCoverHtml() {
     const img = `<img src="${src}" alt="" width="1200" height="675" decoding="async"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
     return (
       `<a class="slide${i === 0 ? ' is-active' : ''}" href="${u(`/blog/${post.slug}/`)}" data-slug="${esc(post.slug)}" data-kind="${kind}"${kind === 'trend' ? ' data-swap' : ''} aria-label="${esc(post.title)}"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
-      `<span class="slide-bg" aria-hidden="true">${img}</span><span class="slide-fg">${img}</span>` +
+      `<span class="slide-fg">${img}</span>` +
       `<span class="slide-tag${kind === 'trend' && tag === ui.featured ? ' is-trending' : ''}">${lt(esc(tag))}</span></a>`
     );
   });
