@@ -1356,3 +1356,52 @@ body > .skiptranslate, .goog-te-banner-frame, iframe.VIpgJd-ZVi9od-ORHb-OEVmcd, 
 @media (max-width: 369px) {
   .bar:has(.quick .q-btn:nth-child(3)) .bar-brand { display: none; }
 }
+
+/* ---- cover slideshow: previous / next glass buttons (the slides also change by themselves and by swiping) ---- */
+.slides { touch-action: pan-y; }
+.slide-nav {
+  position: absolute;
+  top: 52%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-top: -18px;
+  padding: 0;
+  color: #fff;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .02) 55%), rgba(20, 16, 12, .3);
+  border: 0;
+  border-radius: 50%;
+  isolation: isolate;
+  box-shadow: var(--lg-small-contact), var(--lg-edge), var(--lg-fringe);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  transition: transform .35s var(--lg-spring), opacity .2s;
+}
+.slide-nav::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 36% 22% at 36% 21%, rgba(255, 255, 255, .8), rgba(255, 255, 255, .3) 58%, rgba(255, 255, 255, 0)),
+    radial-gradient(ellipse 20% 16% at 70% 80%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0));
+}
+.slide-nav::after { content: ""; position: absolute; inset: -8px; } /* bigger tap area */
+.slide-nav--prev { left: 10px; }
+.slide-nav--next { right: 10px; }
+.slide-nav:active { transform: scale(.9); }
+.is-ad .slide-nav { display: none; } /* nothing is laid over an ad slide */
+@media (min-width: 720px) {
+  .slide-nav { width: 44px; height: 44px; margin-top: -22px; }
+  .slide-nav--prev { left: 18px; }
+  .slide-nav--next { right: 18px; }
+}
+.lg-refract .slide-nav {
+  -webkit-backdrop-filter: blur(1px) url(lg.svg#lg-round) saturate(1.9);
+  backdrop-filter: blur(1px) url(lg.svg#lg-round) saturate(1.9);
+}
+@media (prefers-reduced-motion: reduce) { .slide-nav { transition: none; } }
