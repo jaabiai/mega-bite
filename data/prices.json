@@ -1,6 +1,6 @@
 {
-  "_note": "Written automatically by scripts/update-prices.js. Do not edit by hand.",
-  "updated": "2026-12-24T01:35:18.715Z",
+  "_note": "Written automatically by scripts/update-prices.js and scripts/add-flipkart.js. Do not edit by hand.",
+  "updated": "2026-12-24T05:41:00.516Z",
   "items": {
     "flipkart:BBTH5VT9HTKRBPUX": {
       "price": 399,
@@ -658,6 +658,15 @@
       "title": "NORVIUM 35cm x 31cm Heavy Stainless Steel Chopping Board For Kitchen Use Stainless Steel Cutting Board(Silver Pack of 1 ",
       "mrp": 1599,
       "special": 298
+    },
+    "flipkart:ACCHZPBNVYXDGGAW": {
+      "price": 421,
+      "currency": "INR",
+      "inStock": true,
+      "updated": "2026-12-24T05:41:00.516Z",
+      "title": "RV Enterprises 4 Amp Qualcomm Certified Turbo Car Charger(Black, With USB Cable)",
+      "mrp": 2799,
+      "special": 421
     }
   }
 }
