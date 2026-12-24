@@ -35,6 +35,7 @@
   },
   "lyrics": {
     "name": "Miraya Studio",
+    "logo": "/images/miraya-studio-logo.webp",
     "tagline": "Malayalam song lyrics to read and sing along",
     "slides": 6,
     "labels": [

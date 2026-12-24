@@ -215,7 +215,7 @@ const DEFAULT_SITE = {
   // The blog (V Create): its own name and tagline, the posts shown in its cover slideshow (by slug) and the menu (by topic).
   blog: { name: '', tagline: '', slides: 6, featured: [], menu: [] },
   // The Lyrics section (third tab next to Shop and Blog): the posts with one of these labels are shown there and not in the blog.
-  lyrics: { name: '', tagline: '', slides: 6, labels: ['SONG LYRICS', 'ISLAMIC SONG LYRICS'] },
+  lyrics: { name: '', tagline: '', logo: '', slides: 6, labels: ['SONG LYRICS', 'ISLAMIC SONG LYRICS'] },
   accent: '#141210',
   accent2: '#8a6b45',
   social: {},
@@ -1916,8 +1916,9 @@ function blogCoverHtml({ lyrics = false } = {}) {
           .map((_, i) => `<button type="button" class="slide-dot" aria-label="${esc(fill2(ui.slideN, { n: i + 1 }))}" aria-current="${i === 0}"></button>`)
           .join('')}</div>`
       : '';
-  const photo = site.logo
-    ? `<div class="photo"><img src="${u(site.logo)}" alt="${esc(coverName)}" width="104" height="104"></div>`
+  const logo = (lyrics && site.lyrics.logo) || site.logo;
+  const photo = logo
+    ? `<div class="photo"><img src="${u(logo)}" alt="${esc(coverName)}" width="104" height="104"></div>`
     : `<div class="photo"><span class="photo-mark" aria-hidden="true">${esc([...coverName][0].toUpperCase())}</span></div>`;
   const trend = lyrics ? '' : ` data-trend-api="${esc(u('/api/views'))}" data-trend-index="${esc(u('/blog-index.json'))}" data-trend-label="${esc(ui.trending)}" data-trend-base="${esc(u('/blog/'))}"`;
   return (
