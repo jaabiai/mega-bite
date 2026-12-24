@@ -1483,17 +1483,45 @@ function sheetHtml(p) {
   const histLine = hb
     ? `<p class="sheet-hist">${esc(fill2(ui.histPopup, { low: money(hb.stats.lowest.price), high: money(hb.stats.highest.price) }))} <a href="${u(`${p.url}#price-history`)}">${esc(ui.histSee)} →</a></p>`
     : '';
+  // The popup is the whole product: pictures and details first, then where to buy (as before), then the long text.
+  const gal =
+    `<div class="sheet-gal"><div class="sheet-main"><img src="${u(p.images[0])}" alt="${esc(p.title)}" width="800" height="800" loading="lazy" decoding="async"></div>` +
+    (p.images.length > 1
+      ? `<div class="sheet-thumbs js-only">${p.images
+          .map(
+            (src, i) =>
+              `<button type="button" class="sg-thumb" data-src="${esc(u(src))}" aria-label="Image ${i + 1}" aria-current="${i === 0}"><img src="${u(src)}" alt="" width="56" height="56" loading="lazy" decoding="async"></button>`,
+          )
+          .join('')}</div>`
+      : '') +
+    '</div>';
+  const info =
+    p.summary || p.highlights.length
+      ? `<div class="sheet-info">${p.summary ? `<p class="sheet-summary">${esc(p.summary)}</p>` : ''}${
+          p.highlights.length ? `<ul class="sheet-points">${p.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : ''
+        }</div>`
+      : '';
+  const about = p.description ? `<div class="sheet-about prose"><h4 class="sheet-h">${esc(ui.aboutProduct)}</h4>${markdown(p.description, mdOpts)}</div>` : '';
   return (
-    `<dialog class="sheet" id="${p.id}" aria-labelledby="${p.id}-t"${hasLive(p) ? ' data-live' : ''}><div class="sheet-body">` +
-    `<div class="sheet-head"><img class="sheet-thumb" src="${u(p.images[0])}" alt="" width="56" height="56">` +
-    `<div class="sheet-ttl" tabindex="-1" autofocus><h3 id="${p.id}-t">${esc(p.title)}</h3><p>${esc(ui.chooseStore)}</p></div>` +
+    `<dialog class="sheet sheet--pdp" id="${p.id}" aria-labelledby="${p.id}-t"${hasLive(p) ? ' data-live' : ''}><div class="sheet-body">` +
+    `<div class="sheet-head">` +
+    `<div class="sheet-ttl" tabindex="-1" autofocus><h3 id="${p.id}-t">${esc(p.title)}</h3>${p.brand ? `<p>${esc(p.brand)}</p>` : ''}</div>` +
     `<button type="button" class="sheet-close sheet-share js-only" ${shareAttrs(p)} aria-label="${esc(ui.shareProduct)}" title="${esc(ui.shareProduct)}">${SHARE_ICON}</button>` +
     `<button type="button" class="sheet-close" data-close aria-label="${esc(ui.close)}">×</button></div>` +
-    `<div class="sheet-scroll">${listActions(p, 'sm')}<p class="sheet-live" data-live-note hidden></p>${save}<ul class="sheet-list">${rows}</ul>${histLine}${reel}` +
+    `<div class="sheet-scroll">${gal}${info}<h4 class="sheet-h sheet-h--buy">${esc(ui.chooseStore)}</h4>` +
+    `${listActions(p, 'sm')}<p class="sheet-live" data-live-note hidden></p>${save}<ul class="sheet-list">${rows}</ul>${histLine}${reel}` +
     `<p class="sheet-fine"><span data-asof>${esc(asOf)}</span>${priceCfg.show && p.priceCount ? `${esc(ui.priceNote)} ` : ''}${esc(ui.affiliateLine)} <a href="${u('/disclosure/')}">${esc(ui.learnMore)}</a></p>` +
     sizesLine(p) +
+    about +
     moreLikeHtml(p) +
-    `<a class="btn btn-outline btn-block sheet-more" href="${u(p.url)}">${lt(esc(ui.viewDetails))} ${ARROW}</a></div></div></dialog>`
+    `<a class="btn btn-outline btn-block sheet-more" href="${u(p.url)}">${lt(esc(ui.viewDetails))} ${ARROW}</a></div>` +
+    // always in view while the details scroll: one tap to a store
+    `<div class="sheet-bar" role="group" aria-label="${esc(ui.chooseStore)}">${p.offers
+      .map(
+        (o) =>
+          `<a class="btn btn-solid sheet-buy" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}" aria-label="${esc(fill2(ui.buyOn, { store: o.store }))}"><span class="sb-store" translate="no">${esc(o.store)}</span><small>${lt(esc(ui.buyNow))} ${ARROW}</small></a>`,
+      )
+      .join('')}</div></div></dialog>`
   );
 }
 
