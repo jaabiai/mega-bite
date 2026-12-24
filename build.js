@@ -67,6 +67,8 @@ const UI_DEFAULTS = {
   moreSizes: 'Available in {sizes}.',
   chooseSize: 'Choose size',
   slideN: 'Show item {n}',
+  prevSlide: 'Previous',
+  nextSlide: 'Next',
   newItems: 'New arrivals',
   all: 'All',
   categories: 'Categories',
@@ -1581,6 +1583,15 @@ const BURST_SVG = (() => {
 const dropBadge = (p) =>
   `<span class="slide-tag is-drop">${BURST_SVG}<span class="burst-txt"><small>${lt(esc(ui.priceDrop))}</small><b>${p.drop}<sup>%</sup></b><i>${lt(esc(ui.off))}</i></span></span>`;
 
+// Round glass "previous / next" buttons on the cover slideshow (the slides also change by themselves and by swiping).
+const chevron = (d) =>
+  `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const slideNavHtml = (count) =>
+  count > 1
+    ? `<button type="button" class="slide-nav slide-nav--prev js-only" aria-label="${esc(ui.prevSlide)}">${chevron('M15 5l-7 7 7 7')}</button>` +
+      `<button type="button" class="slide-nav slide-nav--next js-only" aria-label="${esc(ui.nextSlide)}">${chevron('M9 5l7 7-7 7')}</button>`
+    : '';
+
 function coverHtml() {
   // Full-width slideshow, "coverSlides" long. The products are chosen automatically (pickCoverItems).
   const n = Math.max(0, Math.min(10, Math.floor(Number(site.coverSlides) || 0)));
@@ -1614,7 +1625,7 @@ function coverHtml() {
     : `<div class="photo"><span class="photo-mark" aria-hidden="true">${esc([...site.name][0].toUpperCase())}</span></div>`;
   return (
     `<header class="cover"><div class="cover-img banner${bg}">` +
-    (items.length ? `<div class="slides" id="slides" role="region" aria-roledescription="carousel" aria-label="${esc(ui.newItems)}">${slides}</div>${dots}` : '') +
+    (items.length ? `<div class="slides" id="slides" role="region" aria-roledescription="carousel" aria-label="${esc(ui.newItems)}">${slides}</div>${dots}${slideNavHtml(items.length)}` : '') +
     `</div>${photo}${quickHtml()}</header>`
   );
 }
@@ -1924,7 +1935,7 @@ function blogCoverHtml({ lyrics = false } = {}) {
   const trend = lyrics ? '' : ` data-trend-api="${esc(u('/api/views'))}" data-trend-index="${esc(u('/blog-index.json'))}" data-trend-label="${esc(ui.trending)}" data-trend-base="${esc(u('/blog/'))}"`;
   return (
     `<header class="cover cover--blog"><div class="cover-img banner">` +
-    (picks.length ? `<div class="slides" id="slides" role="region" aria-roledescription="carousel" aria-label="${esc(lyrics ? ui.latestSongs : ui.blogSlides)}"${trend}>${slides}</div>${dots}` : '') +
+    (picks.length ? `<div class="slides" id="slides" role="region" aria-roledescription="carousel" aria-label="${esc(lyrics ? ui.latestSongs : ui.blogSlides)}"${trend}>${slides}</div>${dots}${slideNavHtml(picks.length)}` : '') +
     `</div>${photo}${quickHtml(false)}</header>`
   );
 }

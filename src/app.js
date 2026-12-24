@@ -222,23 +222,38 @@
     dots.forEach((d, k) => d.addEventListener('click', () => {
       const target = slides.filter((slide) => !isAd(slide))[k];
       if (target) show(slides.indexOf(target));
-      play();
+      resume();
     }));
-    frame.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') stop(); });
-    frame.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') play(); });
+    // a mouse resting on the cover pauses it (touch screens never "hover", so they keep playing)
+    let mouseIn = false;
+    const resume = () => { if (mouseIn) stop(); else play(); };
+    frame.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { mouseIn = true; stop(); } });
+    frame.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { mouseIn = false; play(); } });
+    // previous / next buttons and the arrow keys
+    const go = (step) => { show(index + step); resume(); };
+    $('.slide-nav--prev', frame)?.addEventListener('click', () => go(-1));
+    $('.slide-nav--next', frame)?.addEventListener('click', () => go(1));
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); }
+      else if (e.key === 'ArrowRight') { go(1); e.preventDefault(); }
+    });
     box.addEventListener('focusin', stop);
     box.addEventListener('focusout', play);
     // swipe left / right on touch screens
     let startX = null;
-    box.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; stop(); }, { passive: true });
+    let startY = null;
+    box.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; stop(); }, { passive: true });
     box.addEventListener('touchend', (e) => {
       if (startX !== null) {
         const dx = e.changedTouches[0].clientX - startX;
-        if (Math.abs(dx) > 40) show(index + (dx < 0 ? 1 : -1));
+        const dy = e.changedTouches[0].clientY - startY;
+        // a mostly sideways move of a thumb's width counts as a swipe (up / down is the page scrolling)
+        if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.2) show(index + (dx < 0 ? 1 : -1));
       }
       startX = null;
-      play();
+      resume();
     }, { passive: true });
+    box.addEventListener('touchcancel', () => { startX = null; resume(); }, { passive: true });
     still.addEventListener?.('change', play);
     play();
 
