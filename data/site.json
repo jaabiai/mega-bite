@@ -17,7 +17,7 @@
   },
   "blog": {
     "name": "V Create",
-    "tagline": "Malayalam tech tips, reviews and song lyrics",
+    "tagline": "Malayalam tech tips, reviews and news",
     "slides": 6,
     "featured": [
       "iphone-17-pro-case-review-malayalam",
@@ -30,9 +30,16 @@
     "menu": [
       "TIPS & TRICKS",
       "GADGETS & REVIEWS",
-      "ISLAMIC SONG LYRICS",
-      "SONG LYRICS",
       "News & Alerts"
+    ]
+  },
+  "lyrics": {
+    "name": "Lyrics",
+    "tagline": "Malayalam song lyrics to read and sing along",
+    "slides": 6,
+    "labels": [
+      "SONG LYRICS",
+      "ISLAMIC SONG LYRICS"
     ]
   },
   "accent": "#141210",
