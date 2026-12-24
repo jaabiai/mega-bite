@@ -213,7 +213,7 @@ const DEFAULT_SITE = {
   // The home-page slideshow picks its products by itself every time the site is built (see pickCoverItems).
   cover: { auto: true, newDays: 14, dropDays: 14, minDrop: 3, perBrand: 2 },
   // The blog (V Create): its own name and tagline, the posts shown in its cover slideshow (by slug) and the menu (by topic).
-  blog: { name: '', tagline: '', slides: 6, featured: [], menu: [] },
+  blog: { name: '', tagline: '', logo: '', slides: 6, featured: [], menu: [] },
   // The Lyrics section (third tab next to Shop and Blog): the posts with one of these labels are shown there and not in the blog.
   lyrics: { name: '', tagline: '', logo: '', slides: 6, labels: ['SONG LYRICS', 'ISLAMIC SONG LYRICS'] },
   accent: '#141210',
@@ -1241,11 +1241,12 @@ function commentsHtml() {
   );
 }
 
-function shell({ title, description, urlPath, body, type, noindex, image, jsonLd, bodyClass = '', slug = '' }) {
+// section = 'shop' | 'blog' | 'lyrics': each has its own light shade of colour behind the glass (data-sec, see style.css)
+function shell({ title, description, urlPath, body, type, noindex, image, jsonLd, bodyClass = '', slug = '', section = 'shop' }) {
   const needsJs = bodyClass === 'is-home' || bodyClass === 'is-product';
   const wide = bodyClass !== 'is-home'; // home keeps the narrow app-style column; every other page is a bit wider
   return `<!DOCTYPE html>
-<html lang="${esc(site.lang)}" style="--accent:${accent};--accent2:${accent2};--accent-ink:${inkFor(accent)}">
+<html lang="${esc(site.lang)}" data-sec="${section}" style="--accent:${accent};--accent2:${accent2};--accent-ink:${inkFor(accent)}">
 <head>
 ${head({ title, description, urlPath, type, noindex, image, jsonLd })}
 </head>
@@ -1837,7 +1838,7 @@ function postTile(post, i) {
   const t = post.labels[0] ? topicOf(post.labels[0]) : null;
   const pic = post.image
     ? `<img src="${esc(imgSrc(post.image))}" alt="" width="1200" height="675"${i < 3 ? '' : ' loading="lazy"'} decoding="async">`
-    : `<span class="tile-ph" aria-hidden="true">${site.logo ? `<img src="${u(site.logo)}" alt="" width="72" height="72">` : ''}</span>`;
+    : `<span class="tile-ph" aria-hidden="true">${site.blog.logo || site.logo ? `<img src="${u(site.blog.logo || site.logo)}" alt="" width="72" height="72">` : ''}</span>`;
   return (
     `<li class="tile"><a class="tile-link" href="${u(`/blog/${post.slug}/`)}"><span class="tile-img">${pic}</span>` +
     `<span class="tile-body">${t ? `<span class="tile-tag">${esc(t.label)}</span>` : ''}` +
@@ -1916,7 +1917,7 @@ function blogCoverHtml({ lyrics = false } = {}) {
           .map((_, i) => `<button type="button" class="slide-dot" aria-label="${esc(fill2(ui.slideN, { n: i + 1 }))}" aria-current="${i === 0}"></button>`)
           .join('')}</div>`
       : '';
-  const logo = (lyrics && site.lyrics.logo) || site.logo;
+  const logo = (lyrics ? site.lyrics.logo : site.blog.logo) || site.logo;
   const photo = logo
     ? `<div class="photo"><img src="${u(logo)}" alt="${esc(coverName)}" width="104" height="104"></div>`
     : `<div class="photo"><span class="photo-mark" aria-hidden="true">${esc([...coverName][0].toUpperCase())}</span></div>`;
@@ -1980,6 +1981,7 @@ function emitPostList({ list, base, heading, intro, titleBase, activeTopic }) {
           // the menu topics are proper sections of the site and may be found in Google; other topic lists and later pages stay out
           noindex: n > 1 || (!!activeTopic && !inMenu),
           bodyClass: 'is-blog',
+          section: 'blog',
           body: `${blogHeader({ home: !activeTopic, active: activeTopic || 'all' })}
 <main id="main" class="blog-main">
 <div class="blog-search js-only" role="search"><div class="search">${SEARCH_ICON}<input id="bq" type="search" enterkeyhint="search" autocomplete="off" placeholder="${esc(ui.searchPosts)}" aria-label="${esc(ui.searchPosts)}" data-src="${esc(u('/blog-search.json'))}" data-one="${esc(ui.postFoundOne)}" data-many="${esc(ui.postsFound)}" data-none="${esc(ui.noPostsFound)}" data-fail="${esc(ui.searchFail)}"></div></div>
@@ -2021,6 +2023,7 @@ function emitLyricsList() {
           urlPath,
           noindex: n > 1,
           bodyClass: 'is-blog',
+          section: 'lyrics',
           body: `${blogCoverHtml({ lyrics: true })}
 <section class="id id--blog">
 ${n === 1 ? `<h1>${esc(lyricsName)}</h1>` : `<p class="id-name"><a href="${u(base)}">${esc(lyricsName)}</a></p>`}
@@ -2139,6 +2142,7 @@ function build() {
         urlPath,
         type: 'article',
         bodyClass: 'is-post',
+        section: isLyric(post) ? 'lyrics' : 'blog',
         image: cover,
         jsonLd: BASE
           ? {
