@@ -17,6 +17,8 @@
         event.preventDefault();
         if (typeof dialog.showModal === 'function') dialog.showModal();
         else dialog.setAttribute('open', '');
+        const sc = $('.sheet-scroll', dialog);
+        if (sc) sc.scrollTop = 0; // a product always opens at its pictures
         refreshLive(dialog);
       }
       return;
@@ -125,6 +127,15 @@
 
   // product pages show their prices straight away, so check them as soon as the page is ready
   if (document.body.classList.contains('is-product')) refreshLive($('.buy-box[data-live]'));
+
+  // ----- popup: thumbnails swap the picture (only products with several pictures have them) -----
+  document.addEventListener('click', (event) => {
+    const t = event.target.closest('.sg-thumb');
+    if (!t) return;
+    const main = $('.sheet-main img', t.closest('.sheet-gal'));
+    if (main) main.src = t.dataset.src;
+    $$('.sg-thumb', t.parentElement).forEach((x) => x.setAttribute('aria-current', String(x === t)));
+  });
 
   // ----- product page: thumbnails swap the main image -----
   const thumbs = $$('.thumb');
