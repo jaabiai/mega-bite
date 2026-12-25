@@ -5,11 +5,13 @@ description: ❤️ Ya Ummi | يا أمي ❤️ ഒരു ഉമ്മയുട
 labels: ISLAMIC SONG LYRICS
 source: https://raabso.blogspot.com/2026/10/ya-ummi-karanja-kannukalal-eppozhum.html
 ---
-@[youtube](5bKxNtFVEtY)
-
 ❤️ **Ya Ummi | يا أمي** ❤️
 
 ഒരു ഉമ്മയുടെ സ്നേഹം വാക്കുകളിൽ വിവരിക്കാൻ കഴിയുമോ? സ്വന്തം സ്വപ്നങ്ങൾ മാറ്റിവെച്ച് മക്കളുടെ ഭാവി പൂവണിയിച്ച, ഉറക്കമില്ലാ രാത്രികൾ ദുആകളാക്കി മാറ്റിയ എല്ലാ ഉമ്മമാർക്കും ഈ നശീദ് സമർപ്പിക്കുന്നു. 🤲
+
+## 🎬 വീഡിയോ കാണാം
+
+@[youtube](5bKxNtFVEtY)
 
 ▶️ **Watch on YouTube:** [Ya Ummi | കരഞ്ഞ കണ്ണുകളാൽ എപ്പോഴും | Miraya Studio](https://www.youtube.com/watch?v=5bKxNtFVEtY)
 

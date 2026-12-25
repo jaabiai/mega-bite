@@ -5,11 +5,13 @@ description: ❤️ يا رسول الله ﷺ ❤️ "എൻ ഉയിരേ…
 labels: ISLAMIC SONG LYRICS
 source: https://raabso.blogspot.com/2026/10/yen-uyire-yen-priyare-lyrics-ya-rasool.html
 ---
-@[youtube](uoyPctLOTBQ)
-
 ❤️ **يا رسول الله ﷺ** ❤️
 
 "എൻ ഉയിരേ… എൻ പ്രിയരേ…" — റസൂലുല്ലാഹ് ﷺ യോടുള്ള സ്നേഹവും ആദരവും മദീനയോടുള്ള കൊതിയും നിറഞ്ഞ ഒരു ഹൃദയാർപ്പണമായ മലയാളം നശീദ്. 🤍
+
+## 🎬 വീഡിയോ കാണാം
+
+@[youtube](uoyPctLOTBQ)
 
 ▶️ **Watch on YouTube:** [എൻ ഉയിരേ… എൻ പ്രിയരേ… | Miraya Studio](https://www.youtube.com/watch?v=uoyPctLOTBQ)
 
