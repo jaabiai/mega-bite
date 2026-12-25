@@ -10,11 +10,11 @@ source: https://raabso.blogspot.com/2026/10/ambilipol-nabi-vannallo-lyrics.html
 
 ❤️ **صَلَّى اللهُ عَلَيْهِ وَسَلَّم ﷺ** ❤️
 
-@[youtube](p_bj04kU5s4)
-
-❤️ **صَلَّى اللهُ عَلَيْهِ وَسَلَّم ﷺ** ❤️
-
 "അമ്പിളിപോൽ നബി വന്നല്ലോ" — മുത്തുനബി ﷺ യുടെ ജനനം പറയുന്ന മലയാളം മദ്ഹ് ഗാനം. **Miraya Studio**-യുടെ മദ്ഹ് സീരീസിലെ ഒന്നാം ഭാഗം, ദഫ് മാത്രം ഉപയോഗിച്ചുള്ള ഗാനം. 🤍
+
+## 🎬 വീഡിയോ കാണാം
+
+@[youtube](p_bj04kU5s4)
 
 ▶️ **Watch on YouTube:** [അമ്പിളിപോൽ നബി വന്നല്ലോ | Miraya Studio](https://www.youtube.com/watch?v=p_bj04kU5s4)
 
