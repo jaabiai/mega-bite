@@ -15,14 +15,14 @@ source: https://raabso.blogspot.com/2026/10/ya-ummi-karanja-kannukalal-eppozhum.
 
 ## 📖 ഗാനത്തിന്റെ വരികൾ | Lyrics
 
-****Intro****
+**Intro**
 
 وَقُلْ رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا  
 آه…  
 يَا أُمِّي…  
 يَا نُورَ الْقَلْبِ…
 
-****Verse 1****
+**Verse 1**
 
 കരഞ്ഞ കണ്ണുകളാൽ എപ്പോഴും റബ്ബിനോട് എനിക്കായ് തേടുന്നെന്നുമ്മ,  
 ഇന്നുമെൻ വഴികളിൽ വെളിച്ചം വിതറുന്നു പൊന്നുമ്മ…
@@ -33,7 +33,7 @@ source: https://raabso.blogspot.com/2026/10/ya-ummi-karanja-kannukalal-eppozhum.
 എൻ പുഞ്ചിരിക്കായി വേദനകൾ ഒളിച്ചു വെച്ചെന്നുമ്മ,  
 ആ ഹൃദയം ഇന്നും അൽബുതമാകുന്നതാണെന്റെയുമ്മ…
 
-****Pre-Chorus****
+**Pre-Chorus**
 
 മഴകൾ തീരും…  
 നദികൾ വറ്റും…  
@@ -42,7 +42,7 @@ source: https://raabso.blogspot.com/2026/10/ya-ummi-karanja-kannukalal-eppozhum.
 പൊന്നുമ്മതൻ സ്നേഹം മാത്രം  
 മാഞ്ഞുപോകില്ല…
 
-****Chorus****
+**Chorus**
 
 ഉമ്മീ…  
 ഉമ്മയുടെ സ്നേഹം എഴുതാൻ  
@@ -56,7 +56,7 @@ source: https://raabso.blogspot.com/2026/10/ya-ummi-karanja-kannukalal-eppozhum.
 ജന്മങ്ങൾ എത്രയോ  
 ഇനിയും വേണ്ടിവരും…
 
-****Verse 2****
+**Verse 2**
 
 ഉറക്കമില്ലാ രാത്രികളുടെ വെളിച്ചമായിരുന്നു,  
 എൻ ജീവിതം തെളിയിച്ച രാജകുമാരിയേ…
@@ -67,7 +67,7 @@ source: https://raabso.blogspot.com/2026/10/ya-ummi-karanja-kannukalal-eppozhum.
 ഞാൻ വീഴാതിരിക്കാൻ സുജൂതുകളേറെചെയ്ത്,  
 ഞാൻ ജയിക്കാനായ് കണ്ണീർ വിതച്ച താരകമേ…
 
-****Pre-Chorus****
+**Pre-Chorus**
 
 പൂക്കൾ വാടും…  
 നിലാവും മങ്ങും…  
@@ -77,7 +77,7 @@ source: https://raabso.blogspot.com/2026/10/ya-ummi-karanja-kannukalal-eppozhum.
 ബാക്കിയാകും…  
 ഖൽബിൽ നിറഞ്ഞുനിൽക്കും…
 
-****Chorus****
+**Chorus**
 
 ഉമ്മീ…  
 ഉമ്മതൻ സ്നേഹം എഴുതാൻ  
@@ -90,7 +90,7 @@ source: https://raabso.blogspot.com/2026/10/ya-ummi-karanja-kannukalal-eppozhum.
 ആയുസ്സുകൾ നീണ്ടാലും…  
 ജന്മങ്ങളൊന്നും മതിയാഗില്ല…
 
-****Bridge****
+**Bridge**
 
 ചോദിച്ചു ഒരിക്കൽ സ്വഹാബാ നെബിയോട്…  
 എന്റെ സ്നേഹത്തിനും സേവനത്തിനും…  
@@ -106,7 +106,7 @@ source: https://raabso.blogspot.com/2026/10/ya-ummi-karanja-kannukalal-eppozhum.
 മൂന്നു വട്ടം മുഴങ്ങിയ ആ വാക്കിൽ,  
 കടലോളം അർത്ഥങ്ങൾ ഒളിഞ്ഞിരിന്നു…
 
-****Final Verse****
+**Final Verse**
 
 ഇന്നും ഉമ്മ അരികിലുണ്ടെങ്കിൽ,  
 അത് റബ്ബിന്റെ ഏറ്റവും വലിയ ബർക്കത്താ…
@@ -117,7 +117,7 @@ source: https://raabso.blogspot.com/2026/10/ya-ummi-karanja-kannukalal-eppozhum.
 ഉമ്മാടെ തൃപ്തി തേടുന്ന മനസ്സിന്,  
 സ്വർഗ്ഗത്തിൻ വാതിൽ വിദൂരവുമല്ലാ…
 
-****Final Chorus****
+**Final Chorus**
 
 ഉമ്മീ…  
 ഉമ്മതൻ സ്നേഹം എഴുതാൻ  
@@ -135,7 +135,7 @@ source: https://raabso.blogspot.com/2026/10/ya-ummi-karanja-kannukalal-eppozhum.
 ഉമ്മാന്റെ കാൽക്കീഴിൽ  
 സ്വർഗ്ഗം വിരിയുന്നു…
 
-****Outro****
+**Outro**
 
 يَا أُمِّي…  
 يَا نُورَ الْقَلْبِ…  
