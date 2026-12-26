@@ -2,7 +2,7 @@
 title: Privacy Policy
 description: How {{name}} handles visitor data, cookies, advertising and affiliate links.
 ---
-Last updated 2026-12-23
+Last updated 2026-12-26
 
 This policy explains what happens to information when you visit {{url}} ("the site"), run by {{name}}. If you have questions, email {{email}}.
 
@@ -33,6 +33,10 @@ If you write a comment, the name you type and your comment are saved so I can re
 To show which posts are popular ("Trending" on the blog cover), when you read a post for a few seconds the site counts one visit for that post, at most once a day per post. Only the post's name and a running total are stored; nothing that identifies you is saved. Your browser remembers on your own device which posts it has already counted today.
 
 The Share buttons (WhatsApp, Telegram, Facebook, X, Email and your phone's own share menu) simply open that service with the post's title and address. Nothing is sent to those services until you press a button, and this site loads none of their scripts.
+
+# Visit statistics
+
+To understand which products, posts and songs are useful, the site keeps simple anonymous counters: how many times a page was opened, whether a product was opened, whether its "Buy now" button was pressed, which words were typed into the search boxes, and roughly where a visit came from (for example Google, YouTube or a direct link), which kind of device it used (iPhone, Android or computer), the country, and for India the state, and the hour of the day. Each of these is only a number that goes up by one; no cookie, ID or fingerprint is used, nothing is saved in your browser for this, and your IP address is not stored, so none of it points to a person. Because there is no ID, the same person coming back is counted again. Search words that look like a phone number, an e-mail address or a web address are ignored. If your browser sends "Do Not Track" or "Global Privacy Control", nothing is counted. The counters are kept for up to about 13 months in a database at Cloudflare (the company that hosts this site) and are read only by me, in a private page.
 
 # Affiliate links
 

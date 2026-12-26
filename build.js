@@ -476,6 +476,7 @@ function prepareDist() {
   fs.copyFileSync(path.join(ROOT, 'src/social.js'), path.join(DIST, 'social.js'));
   fs.copyFileSync(path.join(ROOT, 'src/lang.js'), path.join(DIST, 'lang.js'));
   fs.copyFileSync(path.join(ROOT, 'src/blogsearch.js'), path.join(DIST, 'blogsearch.js'));
+  fs.copyFileSync(path.join(ROOT, 'src/stats.js'), path.join(DIST, 'stats.js'));
   // The glass-bending filters for Chrome-based browsers (see "Liquid glass" in src/style.css). The little pictures
   // inside say how far to push the background near the edge of a shape; made by scripts/make-lens-maps.py.
   {
@@ -1017,6 +1018,8 @@ if (stale.length) warn(`${uniq(stale).length} product(s) have prices older than 
 // Off for --relative preview builds, when prices are hidden, or when "prices.liveApi" is "".
 const liveIds = uniq(products.flatMap((p) => p.offers.map((o) => o.ref).filter(Boolean)));
 const LIVE = Boolean(priceCfg.show && priceCfg.liveApi && !RELATIVE && liveIds.length);
+// Anonymous counters (src/stats.js -> functions/api/stats.js -> the private page /stats/). Off with "stats": false in site.json.
+const STATS_ON = site.stats !== false && !RELATIVE;
 const liveUi = {
   cur: priceCfg.currency,
   tz: priceCfg.timezone || 'Asia/Kolkata',
@@ -1259,13 +1262,14 @@ function commentsHtml() {
 // section = 'shop' | 'blog' | 'lyrics': each has its own light shade of colour behind the glass (data-sec, see style.css)
 function shell({ title, description, urlPath, body, type, noindex, image, jsonLd, bodyClass = '', slug = '', section = 'shop' }) {
   const needsJs = bodyClass === 'is-home' || bodyClass === 'is-product';
+  const statsOn = STATS_ON && ['is-home', 'is-product', 'is-post', 'is-blog'].includes(bodyClass); // anonymous counters, see src/stats.js
   const wide = bodyClass !== 'is-home'; // home keeps the narrow app-style column; every other page is a bit wider
   return `<!DOCTYPE html>
 <html lang="${esc(site.lang)}" data-sec="${section}" style="--accent:${accent};--accent2:${accent2};--accent-ink:${inkFor(accent)}">
 <head>
 ${head({ title, description, urlPath, type, noindex, image, jsonLd })}
 </head>
-<body class="${bodyClass}"${needsJs && LIVE ? ` data-live-api="${esc(priceCfg.liveApi)}" data-live-ui="${esc(JSON.stringify(liveUi))}"` : ''}${needsJs ? ` data-catalog="${esc(u('/catalog.json'))}" data-list-ui="${esc(JSON.stringify(listUi))}"${slug ? ` data-slug="${esc(slug)}"` : ''}` : ''}>
+<body class="${bodyClass}"${statsOn ? ` data-stats="${esc(u('/api/stats'))}"` : ''}${needsJs && LIVE ? ` data-live-api="${esc(priceCfg.liveApi)}" data-live-ui="${esc(JSON.stringify(liveUi))}"` : ''}${needsJs ? ` data-catalog="${esc(u('/catalog.json'))}" data-list-ui="${esc(JSON.stringify(listUi))}"${slug ? ` data-slug="${esc(slug)}"` : ''}` : ''}>
 ${LENS_DEFS}
 <a class="skip" href="#main">Skip to content</a>
 <div class="page${wide ? ' page--wide' : ''}">
@@ -1278,6 +1282,7 @@ ${languageSheetHtml()}
 ${bodyClass === 'is-post' || bodyClass === 'is-product' || bodyClass === 'is-home' ? `<script src="${u('/social.js')}?v=${fileHash('src/social.js')}" defer></script>` : ''}
 ${bodyClass === 'is-blog' ? `<script src="${u('/blogsearch.js')}?v=${fileHash('src/blogsearch.js')}" defer></script>` : ''}
 ${needsJs || bodyClass === 'is-blog' ? `<script src="${u('/app.js')}?v=${fileHash('src/app.js')}" defer></script>` : ''}
+${statsOn ? `<script src="${u('/stats.js')}?v=${fileHash('src/stats.js')}" defer></script>` : ''}
 </body>
 </html>
 `;
@@ -1511,7 +1516,7 @@ function sheetHtml(p) {
           o.best ? `<span class="tag-best">${esc(ui.bestPrice)}</span>` : ''
         }</div></div>` +
         `<div class="s-price">${o.price !== null ? esc(money(o.price)) + offHtml(o) : `<span class="muted">${esc(o.out ? ui.outOfStock : ui.checkPriceShort)}</span>`}</div>` +
-        `<a class="btn btn-solid btn-sm" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}" aria-label="${esc(aria)}">${lt(esc(ui.buyNow))} ${ARROW}</a></li>`
+        `<a class="btn btn-solid btn-sm" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}" data-store="${esc(o.key)}" aria-label="${esc(aria)}">${lt(esc(ui.buyNow))} ${ARROW}</a></li>`
       );
     })
     .join('');
@@ -1544,7 +1549,7 @@ function sheetHtml(p) {
       : '';
   const about = p.description ? `<div class="sheet-about prose"><h4 class="sheet-h">${esc(ui.aboutProduct)}</h4>${markdown(p.description, mdOpts)}</div>` : '';
   return (
-    `<dialog class="sheet sheet--pdp" id="${p.id}" aria-labelledby="${p.id}-t"${hasLive(p) ? ' data-live' : ''}><div class="sheet-body">` +
+    `<dialog class="sheet sheet--pdp" id="${p.id}" data-slug="${esc(p.slug)}" aria-labelledby="${p.id}-t"${hasLive(p) ? ' data-live' : ''}><div class="sheet-body">` +
     `<div class="sheet-head">` +
     `<div class="sheet-ttl" tabindex="-1" autofocus><h3 id="${p.id}-t">${esc(p.title)}</h3>${p.brand ? `<p>${esc(p.brand)}</p>` : ''}</div>` +
     `<button type="button" class="sheet-close sheet-share js-only" ${shareAttrs(p)} aria-label="${esc(ui.shareProduct)}" title="${esc(ui.shareProduct)}">${SHARE_ICON}</button>` +
@@ -1560,7 +1565,7 @@ function sheetHtml(p) {
     `<div class="sheet-bar" role="group" aria-label="${esc(ui.chooseStore)}">${p.offers
       .map(
         (o) =>
-          `<a class="btn btn-solid sheet-buy" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}" aria-label="${esc(fill2(ui.buyOn, { store: o.store }))}"><span class="sb-store" translate="no">${esc(o.store)}</span><small>${lt(esc(ui.buyNow))} ${ARROW}</small></a>`,
+          `<a class="btn btn-solid sheet-buy" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}" data-store="${esc(o.key)}" aria-label="${esc(fill2(ui.buyOn, { store: o.store }))}"><span class="sb-store" translate="no">${esc(o.store)}</span><small>${lt(esc(ui.buyNow))} ${ARROW}</small></a>`,
       )
       .join('')}</div></div></dialog>`
   );
@@ -1773,7 +1778,7 @@ function productBody(p) {
         `<li class="compare-row${o.best ? ' is-best' : ''}" data-price="${o.price ?? ''}"${o.mrp ? ` data-mrp="${o.mrp}"` : ''}${LIVE && o.ref ? ` data-ref="${esc(o.ref)}"` : ''}>` +
         `<div class="c-store">${dot(o)}<span translate="no">${esc(o.store)}</span>${o.best ? `<span class="tag-best">${esc(ui.bestPrice)}</span>` : ''}</div>` +
         `<div class="c-price">${o.price !== null ? esc(money(o.price)) + offHtml(o) : `<span class="muted">${esc(o.out ? ui.outOfStock : ui.checkPriceLong)}</span>`}</div>` +
-        `<a class="btn btn-solid" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}">${lt(esc(fill2(ui.buyOn, { store: o.store })))} ${ARROW}</a></li>`,
+        `<a class="btn btn-solid" href="${esc(o.link)}" target="_blank" rel="${AFF_REL}" data-store="${esc(o.key)}">${lt(esc(fill2(ui.buyOn, { store: o.store })))} ${ARROW}</a></li>`,
     )
     .join('');
 
@@ -1910,6 +1915,14 @@ function pickBlogSlides() {
 function pickLyricSlides() {
   const n = Math.max(0, Math.min(10, Math.floor(Number(site.lyrics.slides) || 0)));
   return lyricPosts.filter((x) => x.image).slice(0, n).map((post) => ({ post, kind: 'latest', tag: ui.latest }));
+}
+
+// names for the private statistics page /stats/ ("which page is this path?"): { path: [title, section] }
+function statsMapJson() {
+  const m = { '/': [site.name, 'shop'], '/blog/': [blogName, 'blog'], '/lyrics/': [lyricsName, 'lyrics'] };
+  for (const p of products) m[p.url] = [p.title, 'shop'];
+  for (const x of [...blogPosts, ...lyricPosts]) m[`/blog/${x.slug}/`] = [x.title, isLyric(x) ? 'lyrics' : 'blog'];
+  return JSON.stringify(m);
 }
 
 function blogIndexJson() {
@@ -2233,7 +2246,8 @@ function build() {
   if (blogPosts.length) write('blog-index.json', blogIndexJson());
   if (blogPosts.length) write('blog-search.json', searchJson(blogPosts));
   if (lyricPosts.length) write('lyrics-search.json', searchJson(lyricPosts));
-  write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /moderate/\nDisallow: /api/\n\nSitemap: ${base}/sitemap.xml\n`);
+  write('stats-map.json', statsMapJson());
+  write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /moderate/\nDisallow: /stats/\nDisallow: /api/\n\nSitemap: ${base}/sitemap.xml\n`);
   if (LIVE) write('prices-ids.json', `${JSON.stringify({ amazonTag: String(site.affiliate.amazonTag || '').trim(), ids: liveIds })}\n`);
   if (adsOn) write('ads.txt', `google.com, ${adsId.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`);
 }
