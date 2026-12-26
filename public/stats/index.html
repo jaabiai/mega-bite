@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>VC Shopy — കണക്കുകൾ</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 18px 14px 70px; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1c1813; background: #f3efe6; }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { margin: 0 0 2px; font-size: 22px; }
+  h2 { margin: 26px 0 4px; font-size: 17px; }
+  p.hint, .note { margin: 0 0 12px; color: #6b6558; font-size: 14px; }
+  .note { margin: 4px 0 0; font-size: 13px; }
+  form, .box { padding: 14px; background: #fff; border: 1px solid #e4dccd; border-radius: 16px; margin-bottom: 12px; }
+  label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+  input { width: 100%; padding: 12px; font-size: 16px; border: 1px solid #cfc6b4; border-radius: 10px; }
+  button { padding: 10px 18px; font-size: 15px; font-weight: 600; color: #fff; background: #1c1813; border: 0; border-radius: 999px; cursor: pointer; }
+  button.ghost { color: #1c1813; background: #fff; border: 1px solid #cfc6b4; }
+  button.on { color: #fff; background: #1c1813; border-color: #1c1813; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  #msg { min-height: 22px; margin: 10px 0; font-size: 14px; color: #b3261e; white-space: pre-line; }
+  [hidden] { display: none !important; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 0; }
+  .card { padding: 14px; background: #fff; border: 1px solid #e4dccd; border-radius: 16px; }
+  .card .t { margin: 0; font-size: 13px; font-weight: 600; color: #6b6558; }
+  .card .v { margin: 2px 0 0; font-size: 32px; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
+  .card .d { margin: 2px 0 0; font-size: 13px; font-weight: 600; }
+  .up { color: #17803d; } .down { color: #b3261e; } .flat { color: #6b6558; }
+  .card .e { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; color: #6b6558; }
+  .sum { padding: 14px 16px; background: #fff8e6; border: 1px solid #ecd9a6; border-radius: 16px; }
+  .sum ul { margin: 6px 0 0; padding-left: 18px; }
+  .sum li { margin: 4px 0; }
+  .chart { display: flex; align-items: flex-end; gap: 2px; height: 130px; padding-top: 8px; }
+  .chart i { flex: 1; min-width: 2px; background: #1c1813; border-radius: 3px 3px 0 0; opacity: .85; }
+  .chart i.z { background: #d8cfbc; }
+  .axis { display: flex; justify-content: space-between; margin-top: 4px; font-size: 12px; color: #6b6558; }
+  .bars > div { margin: 9px 0; }
+  .bars .l { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+  .bars .l span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bars .l b { white-space: nowrap; }
+  .bars .b { height: 8px; margin-top: 3px; background: #ece5d6; border-radius: 99px; overflow: hidden; }
+  .bars .b i { display: block; height: 100%; background: #1c1813; border-radius: 99px; }
+  .bars small { color: #6b6558; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 8px 4px; text-align: right; border-bottom: 1px solid #eee7d8; vertical-align: top; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: 12px; color: #6b6558; font-weight: 600; }
+  td:first-child { max-width: 0; width: 56%; }
+  td .nm { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  td small { display: block; color: #6b6558; font-size: 12px; white-space: normal; }
+  details { margin-top: 10px; font-size: 14px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .help p { margin: 6px 0; font-size: 14px; }
+  .help b { color: #1c1813; }
+  code { padding: 1px 5px; background: #f1ebdd; border-radius: 5px; font-size: 13px; }
+  .empty { margin: 8px 0; font-size: 14px; color: #6b6558; }
+</style>
+</head>
+<body>
+<main>
+  <h1>VC Shopy — കണക്കുകൾ</h1>
+  <p class="hint">ആരാണ് വന്നത് എന്ന് ഇതിൽ കാണില്ല; എത്ര പേർ, എവിടെ നിന്ന്, എന്ത് നോക്കി എന്നത് മാത്രം. നിങ്ങൾക്ക് മാത്രമേ ഈ പേജ് തുറക്കാനാവൂ.</p>
+
+  <form id="login">
+    <label for="token">നിങ്ങളുടെ അഡ്മിൻ പാസ്‌വേഡ് (Cloudflare-ൽ സേവ് ചെയ്ത ADMIN_TOKEN, കമൻറ് മോഡറേഷന് ഉപയോഗിക്കുന്ന അതേ പാസ്‌വേഡ്)</label>
+    <input id="token" type="password" autocomplete="current-password" required>
+    <div class="row"><button type="submit">തുറക്കുക</button></div>
+  </form>
+  <p id="msg" role="status" aria-live="polite"></p>
+
+  <section id="app" hidden>
+    <div class="row">
+      <button class="ghost" data-range="1" type="button">ഇന്ന്</button>
+      <button class="ghost" data-range="7" type="button">7 ദിവസം</button>
+      <button class="ghost" data-range="30" type="button">30 ദിവസം</button>
+      <button class="ghost" id="reload" type="button">പുതുക്കുക</button>
+      <button class="ghost" id="logout" type="button">അടയ്ക്കുക</button>
+    </div>
+    <p class="note" id="since"></p>
+
+    <div class="sum" id="sum" hidden><b>ചുരുക്കത്തിൽ</b><ul id="sumlist"></ul></div>
+
+    <div class="cards" id="cards"></div>
+
+    <h2 id="chart-h">സന്ദർശനങ്ങൾ</h2>
+    <div class="box"><div class="chart" id="chart"></div><div class="axis"><span id="ax1"></span><span id="ax2"></span></div></div>
+
+    <h2>ഏത് ഭാഗം ആളുകൾ കാണുന്നു</h2>
+    <p class="note">ഷോപ്പ്, ബ്ലോഗ്, Lyrics: ഓരോന്നിലെയും പേജ് കാഴ്ചകൾ.</p>
+    <div class="box bars" id="sec"></div>
+
+    <h2>പ്രൊഡക്റ്റുകൾ</h2>
+    <p class="note">"നോക്കി" = പ്രൊഡക്റ്റ് തുറന്ന തവണ. "♥" = ഇഷ്ടപ്പെട്ടവയിൽ ചേർത്തു. "കാർട്ട്" = കാർട്ടിൽ ചേർത്തു. "Buy now" = Amazon/Flipkart/Meesho-ലേക്ക് പോകാൻ അമർത്തി.</p>
+    <div class="box" id="prod"></div>
+
+    <h2>ഏത് സ്റ്റോറിലേക്കാണ് ആളുകൾ പോകുന്നത്</h2>
+    <div class="box bars" id="stores"></div>
+
+    <h2>ഏറ്റവും കൂടുതൽ വായിച്ച പോസ്റ്റുകൾ</h2>
+    <div class="box bars" id="posts"></div>
+
+    <h2>ഏറ്റവും കൂടുതൽ വായിച്ച പാട്ടുകൾ (Lyrics)</h2>
+    <div class="box bars" id="songs"></div>
+
+    <h2>പോസ്റ്റുകളിലെ ലിങ്കുകളിൽ അമർത്തിയത്</h2>
+    <p class="note">വായനക്കാർ പോസ്റ്റിൽ നിന്ന് പുറത്തേക്കുള്ള ഏത് ലിങ്കാണ് (Amazon, Flipkart, YouTube...) അമർത്തിയത്.</p>
+    <div class="box bars" id="outs"></div>
+
+    <h2>എവിടെ നിന്ന് വരുന്നു</h2>
+    <div class="box bars" id="src"></div>
+
+    <h2>ഏത് ഫോൺ / ഉപകരണം</h2>
+    <div class="box bars" id="dev"></div>
+
+    <h2>എവിടെ നിന്ന് (സ്ഥലം)</h2>
+    <div class="box bars" id="geo"></div>
+
+    <h2>ഏത് സമയത്ത് വരുന്നു</h2>
+    <p class="note">ഇന്ത്യൻ സമയം (IST), സന്ദർശനങ്ങൾ മണിക്കൂർ അനുസരിച്ച്.</p>
+    <div class="box"><div class="chart" id="hours"></div><div class="axis"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span><span>11 pm</span></div><p class="note" id="besthour"></p></div>
+
+    <h2>ആളുകൾ തിരഞ്ഞത്</h2>
+    <p class="note">ഷോപ്പിലും ബ്ലോഗിലും സെർച്ച് ബോക്സിൽ ടൈപ്പ് ചെയ്ത വാക്കുകൾ. നമ്മുടെ കൈയിൽ ഇല്ലാത്ത സാധനം ആളുകൾ തിരയുന്നുണ്ടോ എന്ന് ഇതിൽ കാണാം.</p>
+    <div class="box bars" id="qs"></div>
+
+    <h2>ഇത് എങ്ങനെ വായിക്കാം</h2>
+    <div class="box help">
+      <p><b>സന്ദർശനം:</b> ഒരാൾ പുറത്ത് നിന്ന് (Google, YouTube, ലിങ്ക് തുടങ്ങിയവ) സൈറ്റിലേക്ക് വരുന്നത്. ഒരേ ആൾ ഒരു ദിവസം പല തവണ വന്നാൽ പല സന്ദർശനമായി എണ്ണും. ആളെ തിരിച്ചറിയാത്തതുകൊണ്ടാണ് ഇങ്ങനെ; സ്വകാര്യതയ്ക്ക് അതാണ് നല്ലത്.</p>
+      <p><b>പേജ് കാഴ്ച:</b> ആകെ തുറന്ന പേജുകൾ. ഒരാൾ 5 പേജ് നോക്കിയാൽ 5.</p>
+      <p><b>"നേരിട്ട് / ആപ്പുകൾ":</b> WhatsApp, Instagram പോലുള്ള ആപ്പുകൾ പലപ്പോഴും ലിങ്ക് എവിടെ നിന്നാണെന്ന് അറിയിക്കില്ല, അതെല്ലാം ഇവിടെ വരും. കൃത്യമായി അറിയണമെങ്കിൽ നിങ്ങൾ ഷെയർ ചെയ്യുന്ന ലിങ്കിന്റെ അവസാനം <code>?src=youtube</code>, <code>?src=instagram</code>, <code>?src=whatsapp</code> എന്ന് ചേർക്കുക. ഉദാഹരണം: <code>vcshopy.com/?src=instagram</code>. അപ്പോൾ ആ പേരിൽ "എവിടെ നിന്ന് വരുന്നു" ഭാഗത്ത് വേറിട്ട് കാണും.</p>
+      <p><b>കണക്ക് ഏകദേശമാണ്:</b> റോബോട്ടുകളെ ഒഴിവാക്കിയിട്ടുണ്ട്. "Do Not Track" ഓണാക്കിയവരെയും ചില ആഡ്-ബ്ലോക്കർ ഉപയോഗിക്കുന്നവരെയും എണ്ണില്ല. അതുകൊണ്ട് യഥാർത്ഥ സംഖ്യയേക്കാൾ അല്പം കുറവായിരിക്കും. കണക്കുകൾ തമ്മിൽ താരതമ്യം ചെയ്യാനാണ് ഇത് കൂടുതൽ ഉപകാരപ്പെടുക (ഇന്നലത്തേക്കാൾ കൂടിയോ, ഏത് പ്രൊഡക്റ്റ് മുന്നിൽ എന്ന് നോക്കാൻ).</p>
+      <p><b>ഇവിടെ കാണാത്തത്:</b> ഓർഡറും കമ്മീഷനും. അത് Amazon Associates, Flipkart Affiliate, Meesho Creator Club ഡാഷ്‌ബോർഡുകളിലാണ്. ഗൂഗിളിൽ ഏത് വാക്ക് തിരഞ്ഞ് ആളുകൾ വരുന്നു എന്നത് Google Search Console-ലും കാണാം.</p>
+      <p><b>നിങ്ങളുടെ സ്വന്തം സന്ദർശനങ്ങൾ:</b> സൈറ്റ് ടെസ്റ്റ് ചെയ്യുമ്പോൾ അത് കണക്കിൽ കയറാതിരിക്കാൻ ഓരോ ഫോണിലും ഇത് ഒരിക്കൽ ഓൺ ചെയ്യുക (ആ ഫോണിൽ മാത്രം ബാധകം).</p>
+      <div class="row"><button class="ghost" id="mine" type="button"></button></div>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var API = '/api/stats?days=62';
+  var $ = function (id) { return document.getElementById(id); };
+  var token = '';
+  try { token = sessionStorage.getItem('vc-admin') || ''; } catch (e) {}
+  var range = 7;
+  var data = null;
+  var map = {};
+
+  var SRC = { direct: 'നേരിട്ട് / ആപ്പുകളിലെ ലിങ്ക്', google: 'Google തിരച്ചിൽ', youtube: 'YouTube', instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', telegram: 'Telegram', x: 'X (Twitter)', bing: 'Bing', duckduckgo: 'DuckDuckGo', yahoo: 'Yahoo', pinterest: 'Pinterest', amazon: 'Amazon', flipkart: 'Flipkart' };
+  var DEV = { 'iPhone/iPad': 'iPhone / iPad', Android: 'Android ഫോൺ', Computer: 'കമ്പ്യൂട്ടർ', Other: 'മറ്റുള്ളവ' };
+  var SEC = { shop: 'ഷോപ്പ്', blog: 'ബ്ലോഗ്', lyrics: 'Lyrics (പാട്ടുകൾ)', other: 'മറ്റുള്ളവ' };
+  var STORE = { amazon: 'Amazon', flipkart: 'Flipkart', meesho: 'Meesho' };
+  var SCOPE = { shop: 'ഷോപ്പ്', blog: 'ബ്ലോഗ്', lyrics: 'പാട്ടുകൾ' };
+
+  function say(t) { $('msg').textContent = t || ''; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function nf(n) { return Number(n || 0).toLocaleString('en-IN'); }
+  function addDays(s, n) { var d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function dayLabel(s) { try { return new Date(s + 'T00:00:00Z').toLocaleDateString('ml-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }); } catch (e) { return s.slice(5); } }
+  function titleOf(path) { var m = map[path]; return m ? m[0] : path; }
+  function prodTitle(slug) { return titleOf('/p/' + slug + '/'); }
+
+  // ---- reading the rows ----
+  var days = { cur: {}, prev: {} };
+  function setDays() {
+    var today = data.today;
+    days.cur = {}; days.prev = {};
+    for (var i = 0; i < range; i++) { days.cur[addDays(today, -i)] = 1; days.prev[addDays(today, -range - i)] = 1; }
+  }
+  function sum(kind, which, keyTest) {
+    var t = 0;
+    data.rows.forEach(function (r) { if (r[1] === kind && days[which || 'cur'][r[0]] && (!keyTest || keyTest(r[2]))) t += r[3]; });
+    return t;
+  }
+  function group(kind, keyFn, which) {
+    var m = {};
+    data.rows.forEach(function (r) {
+      if (r[1] !== kind || !days[which || 'cur'][r[0]]) return;
+      var k = keyFn ? keyFn(r[2]) : r[2];
+      if (k === null || k === undefined) return;
+      m[k] = (m[k] || 0) + r[3];
+    });
+    return m;
+  }
+  function top(m, n) {
+    return Object.keys(m).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, n || 10);
+  }
+  function total(m) { return Object.keys(m).reduce(function (a, k) { return a + m[k]; }, 0); }
+
+  // ---- drawing ----
+  function delta(cur, prev) {
+    var d = el('p', 'd');
+    if (!prev && !cur) { d.className = 'd flat'; d.textContent = '—'; return d; }
+    if (!prev) { d.className = 'd up'; d.textContent = 'പുതിയത്'; return d; }
+    var p = Math.round((cur - prev) / prev * 100);
+    d.className = 'd ' + (p > 0 ? 'up' : p < 0 ? 'down' : 'flat');
+    d.textContent = (p > 0 ? '▲ ' : p < 0 ? '▼ ' : '') + (p === 0 ? 'മാറ്റമില്ല' : Math.abs(p) + '%') + ' (മുൻപത്തെ ' + (range === 1 ? 'ദിവസം ' : range + ' ദിവസം ') + nf(prev) + ')';
+    return d;
+  }
+  function card(title, cur, prev, note) {
+    var c = el('div', 'card');
+    c.appendChild(el('p', 't', title));
+    c.appendChild(el('p', 'v', nf(cur)));
+    c.appendChild(delta(cur, prev));
+    if (note) c.appendChild(el('p', 'e', note));
+    return c;
+  }
+  function bars(box, items, opts) {
+    opts = opts || {};
+    box.textContent = '';
+    if (!items.length) { box.appendChild(el('p', 'empty', opts.empty || 'ഇതുവരെ ഒന്നുമില്ല.')); return; }
+    var max = items[0][1] || 1;
+    var all = opts.total || items.reduce(function (a, i) { return a + i[1]; }, 0) || 1;
+    items.forEach(function (it) {
+      var row = el('div');
+      var l = el('div', 'l');
+      var left = el('span', '', it[2] || it[0]);
+      var right = el('b', '', nf(it[1]) + (opts.pct ? ' · ' + Math.round(it[1] / all * 100) + '%' : ''));
+      l.appendChild(left); l.appendChild(right); row.appendChild(l);
+      var b = el('div', 'b'); var i = el('i'); i.style.width = Math.max(2, Math.round(it[1] / max * 100)) + '%'; b.appendChild(i); row.appendChild(b);
+      if (it[3]) row.appendChild(el('small', '', it[3]));
+      box.appendChild(row);
+    });
+  }
+  function chart(box, values, labels) {
+    box.textContent = '';
+    var max = Math.max.apply(null, values.concat([1]));
+    values.forEach(function (v, i) {
+      var b = el('i', v ? '' : 'z');
+      b.style.height = (v ? Math.max(4, Math.round(v / max * 100)) : 2) + '%';
+      b.title = labels[i] + ': ' + nf(v);
+      box.appendChild(b);
+    });
+  }
+
+  function render() {
+    setDays();
+    var today = data.today;
+    var visits = sum('visit'), visitsP = sum('visit', 'prev');
+    var pv = sum('pv'), pvP = sum('pv', 'prev');
+    var opens = sum('open'), opensP = sum('open', 'prev');
+    var buys = sum('buy'), buysP = sum('buy', 'prev');
+    var label = range === 1 ? 'ഇന്ന്' : 'കഴിഞ്ഞ ' + range + ' ദിവസം';
+
+    $('since').textContent = data.first ? 'കണക്കെടുപ്പ് തുടങ്ങിയത്: ' + dayLabel(data.first) + ' (ഇന്ത്യൻ സമയം, ഒരു ദിവസം രാത്രി 12-ന് തുടങ്ങും).' : '';
+    document.querySelectorAll('[data-range]').forEach(function (b) { b.className = Number(b.dataset.range) === range ? 'on' : 'ghost'; });
+
+    var cards = $('cards'); cards.textContent = '';
+    cards.appendChild(card('സന്ദർശനങ്ങൾ', visits, visitsP, 'എത്ര തവണ ആളുകൾ സൈറ്റിലേക്ക് വന്നു'));
+    cards.appendChild(card('പേജ് കാഴ്ചകൾ', pv, pvP, 'ആകെ തുറന്ന പേജുകൾ'));
+    cards.appendChild(card('പ്രൊഡക്റ്റ് നോക്കിയത്', opens, opensP, 'പ്രൊഡക്റ്റ് തുറന്ന തവണ'));
+    var rate = opens ? Math.round(buys / opens * 1000) / 10 : 0;
+    cards.appendChild(card('Buy now അമർത്തിയത്', buys, buysP, opens ? 'പ്രൊഡക്റ്റ് നോക്കുന്ന 100 പേരിൽ ' + rate + ' പേർ സ്റ്റോറിലേക്ക് പോകുന്നു' : 'ഇതുവരെ ആരും അമർത്തിയിട്ടില്ല'));
+
+    // chart: today = by hour, otherwise by day
+    var vals = [], labs = [];
+    if (range === 1) {
+      $('chart-h').textContent = 'ഇന്ന് സന്ദർശനങ്ങൾ (മണിക്കൂർ അനുസരിച്ച്)';
+      var h = {};
+      data.rows.forEach(function (r) { if (r[1] === 'hr' && r[0] === today) h[r[2]] = r[3]; });
+      for (var i = 0; i < 24; i++) { var k = (i < 10 ? '0' : '') + i; vals.push(h[k] || 0); labs.push(k + ':00'); }
+      $('ax1').textContent = '12 am'; $('ax2').textContent = '11 pm';
+    } else {
+      $('chart-h').textContent = 'ദിവസേനയുള്ള സന്ദർശനങ്ങൾ';
+      var per = {};
+      data.rows.forEach(function (r) { if (r[1] === 'visit') per[r[0]] = (per[r[0]] || 0) + r[3]; });
+      for (var j = range - 1; j >= 0; j--) { var d = addDays(today, -j); vals.push(per[d] || 0); labs.push(dayLabel(d)); }
+      $('ax1').textContent = dayLabel(addDays(today, -(range - 1))); $('ax2').textContent = 'ഇന്ന്';
+    }
+    chart($('chart'), vals, labs);
+
+    // sections
+    var sec = group('sec');
+    bars($('sec'), top(sec, 4).map(function (x) { return [x[0], x[1], SEC[x[0]] || x[0]]; }), { pct: true });
+
+    // products
+    var opensBy = group('open'), cartBy = group('cart'), wishBy = group('wish');
+    var buyBy = {}, buyStore = {}, storeTotals = {};
+    var bg = group('buy');
+    Object.keys(bg).forEach(function (k) {
+      var parts = k.split('|'); var slug = parts[0], st = parts[1] || '?';
+      buyBy[slug] = (buyBy[slug] || 0) + bg[k];
+      (buyStore[slug] = buyStore[slug] || {})[st] = bg[k];
+      storeTotals[st] = (storeTotals[st] || 0) + bg[k];
+    });
+    var slugs = {};
+    [opensBy, cartBy, wishBy, buyBy].forEach(function (m) { Object.keys(m).forEach(function (s) { slugs[s] = 1; }); });
+    var list = Object.keys(slugs).map(function (s) { return { s: s, o: opensBy[s] || 0, w: wishBy[s] || 0, c: cartBy[s] || 0, b: buyBy[s] || 0 }; })
+      .sort(function (a, b) { return (b.b * 3 + b.o + b.w + b.c) - (a.b * 3 + a.o + a.w + a.c); });
+    var prod = $('prod'); prod.textContent = '';
+    if (!list.length) prod.appendChild(el('p', 'empty', 'ഇതുവരെ ആരും പ്രൊഡക്റ്റ് തുറന്നിട്ടില്ല.'));
+    else {
+      var t = el('table'); var hd = el('tr');
+      ['പ്രൊഡക്റ്റ്', 'നോക്കി', '♥', 'കാർട്ട്', 'Buy now'].forEach(function (x) { hd.appendChild(el('th', '', x)); });
+      t.appendChild(hd);
+      list.slice(0, 12).forEach(function (p) {
+        var tr = el('tr'); var td = el('td'); td.appendChild(el('span', 'nm', prodTitle(p.s)));
+        var st = buyStore[p.s];
+        if (st) td.appendChild(el('small', '', top(st, 3).map(function (x) { return (STORE[x[0]] || x[0]) + ' ' + x[1]; }).join(' · ')));
+        tr.appendChild(td);
+        [p.o, p.w, p.c, p.b].forEach(function (n) { tr.appendChild(el('td', '', n ? nf(n) : '–')); });
+        t.appendChild(tr);
+      });
+      prod.appendChild(t);
+      var allSlugs = Object.keys(map).filter(function (k) { return k.indexOf('/p/') === 0; }).map(function (k) { return k.slice(3, -1); });
+      var never = allSlugs.filter(function (s) { return !opensBy[s]; });
+      if (never.length && allSlugs.length) {
+        var det = el('details'); det.appendChild(el('summary', '', label + ' ഒരാൾ പോലും തുറക്കാത്ത പ്രൊഡക്റ്റുകൾ: ' + never.length + ' / ' + allSlugs.length));
+        var ul = el('ul'); never.slice(0, 40).forEach(function (s) { ul.appendChild(el('li', '', prodTitle(s))); });
+        det.appendChild(ul); prod.appendChild(det);
+      }
+    }
+
+    bars($('stores'), top(storeTotals, 5).map(function (x) { return [x[0], x[1], STORE[x[0]] || x[0]]; }), { pct: true, empty: 'ഇതുവരെ ആരും Buy now അമർത്തിയിട്ടില്ല.' });
+
+    // posts and songs
+    var pvBy = group('pv');
+    var posts = [], songs = [];
+    Object.keys(pvBy).forEach(function (p) {
+      var m = map[p];
+      if (!m || p.indexOf('/blog/') !== 0 || p === '/blog/') return;
+      (m[1] === 'lyrics' ? songs : posts).push([p, pvBy[p], m[0]]);
+    });
+    function ranked(a) { return a.sort(function (x, y) { return y[1] - x[1]; }).slice(0, 8); }
+    bars($('posts'), ranked(posts), { empty: 'ഇതുവരെ ഒരു പോസ്റ്റും വായിച്ചിട്ടില്ല.' });
+    bars($('songs'), ranked(songs), { empty: 'ഇതുവരെ ഒരു പാട്ടും തുറന്നിട്ടില്ല.' });
+
+    // outbound links in posts
+    var outs = group('out');
+    bars($('outs'), top(outs, 8).map(function (x) { var p = x[0].split('|'); return [x[0], x[1], titleOf(p[0]), p[1]]; }), { empty: 'ഇതുവരെ ആരും പോസ്റ്റിലെ ലിങ്കുകൾ അമർത്തിയിട്ടില്ല.' });
+
+    // visitors
+    var srcs = group('src');
+    bars($('src'), top(srcs, 8).map(function (x) { return [x[0], x[1], SRC[x[0]] || x[0]]; }), { pct: true, empty: 'ഇതുവരെ സന്ദർശനങ്ങൾ ഇല്ല.' });
+    bars($('dev'), top(group('dev'), 4).map(function (x) { return [x[0], x[1], DEV[x[0]] || x[0]]; }), { pct: true, empty: 'ഇതുവരെ സന്ദർശനങ്ങൾ ഇല്ല.' });
+    var names; try { names = new Intl.DisplayNames(['ml'], { type: 'region' }); } catch (e) { names = null; }
+    var cty = group('cty'), reg = group('reg');
+    var geo = top(reg, 6).map(function (x) { return ['r' + x[0], x[1], x[0] + ' (ഇന്ത്യ)']; });
+    Object.keys(cty).forEach(function (c) { if (c !== 'IN' && c !== 'unknown') geo.push(['c' + c, cty[c], (names && names.of(c)) || c]); });
+    geo.sort(function (a, b) { return b[1] - a[1]; });
+    var inTotal = cty.IN || 0;
+    if (inTotal && !geo.length) geo.push(['IN', inTotal, 'ഇന്ത്യ']);
+    bars($('geo'), geo.slice(0, 8), { total: total(cty), pct: true, empty: 'ഇതുവരെ സന്ദർശനങ്ങൾ ഇല്ല.' });
+
+    // hours (all of the chosen period)
+    var hg = group('hr'), hv = [], hl = [], bestH = -1, bestN = 0;
+    for (var q = 0; q < 24; q++) { var kk = (q < 10 ? '0' : '') + q; var n = hg[kk] || 0; hv.push(n); hl.push(kk + ':00'); if (n > bestN) { bestN = n; bestH = q; } }
+    chart($('hours'), hv, hl);
+    function h12(h) { return (h % 12 === 0 ? 12 : h % 12) + (h < 12 ? ' am' : ' pm'); }
+    $('besthour').textContent = bestH >= 0 ? 'ഏറ്റവും തിരക്ക്: ' + h12(bestH) + ' മുതൽ ' + h12((bestH + 1) % 24) + ' വരെ (' + nf(bestN) + ' സന്ദർശനം).' : '';
+
+    // searches
+    var qs = group('q');
+    bars($('qs'), top(qs, 10).map(function (x) { var p = x[0].split('|'); return [x[0], x[1], p.slice(1).join('|'), SCOPE[p[0]] || p[0]]; }), { empty: 'ഇതുവരെ ആരും സെർച്ച് ചെയ്തിട്ടില്ല.' });
+
+    // short summary in plain words
+    var sentences = [];
+    if (!visits && !pv) sentences.push('ഈ കാലയളവിൽ ഇതുവരെ കണക്കൊന്നുമില്ല. സൈറ്റ് ആളുകൾ ഉപയോഗിച്ചു തുടങ്ങുമ്പോൾ ഇവിടെ നിറയും.');
+    else {
+      var cmp = '';
+      if (visitsP) { var pc = Math.round((visits - visitsP) / visitsP * 100); cmp = pc === 0 ? ' (മുൻപത്തേതിന് തുല്യം)' : pc > 0 ? ' (മുൻപത്തേക്കാൾ ' + pc + '% കൂടുതൽ)' : ' (മുൻപത്തേക്കാൾ ' + Math.abs(pc) + '% കുറവ്)'; }
+      sentences.push(label + ': ' + nf(visits) + ' സന്ദർശനം, ' + nf(pv) + ' പേജ് കാഴ്ച' + cmp + '.');
+      var ts = top(srcs, 1)[0];
+      if (ts && total(srcs)) sentences.push('ഏറ്റവും കൂടുതൽ പേർ വരുന്നത്: ' + (SRC[ts[0]] || ts[0]) + ' (' + Math.round(ts[1] / total(srcs) * 100) + '%).');
+      var tsec = top(sec, 1)[0];
+      if (tsec && total(sec)) sentences.push('ഏറ്റവും കൂടുതൽ കാണുന്നത്: ' + (SEC[tsec[0]] || tsec[0]) + ' (' + Math.round(tsec[1] / total(sec) * 100) + '% പേജ് കാഴ്ച).');
+    }
+    if (list.length && list[0].o) sentences.push('ഏറ്റവും കൂടുതൽ നോക്കിയ പ്രൊഡക്റ്റ്: ' + prodTitle(list[0].s) + ' (' + nf(list[0].o) + ' തവണ' + (list[0].b ? ', ' + nf(list[0].b) + ' പേർ Buy now അമർത്തി' : '') + ').');
+    var lookedNoBuy = list.filter(function (p) { return p.o >= 5 && !p.b; }).slice(0, 3);
+    if (lookedNoBuy.length) sentences.push('ഇവ കുറച്ചധികം പേർ നോക്കി, പക്ഷേ ആരും Buy now അമർത്തിയില്ല: ' + lookedNoBuy.map(function (p) { return prodTitle(p.s); }).join('; ') + '. വില, ഫോട്ടോ, വിവരണം ഒന്ന് പരിശോധിച്ചാൽ നന്നാകും.');
+    var tq = top(qs, 1)[0];
+    if (tq) { var qp = tq[0].split('|'); sentences.push('ഏറ്റവും കൂടുതൽ തിരഞ്ഞത്: "' + qp.slice(1).join('|') + '" (' + (SCOPE[qp[0]] || qp[0]) + ', ' + nf(tq[1]) + ' തവണ).'); }
+    var sl = $('sumlist'); sl.textContent = '';
+    sentences.forEach(function (s) { sl.appendChild(el('li', '', s)); });
+    $('sum').hidden = !sentences.length;
+  }
+
+  // ---- loading ----
+  function fail(code) {
+    var m = {
+      'wrong-token': 'ആ പാസ്‌വേഡ് ശരിയല്ല.',
+      'slow-down': 'ഒരുപാട് തെറ്റായ ശ്രമങ്ങൾ. കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.',
+      'no-token': 'Cloudflare-ൽ ADMIN_TOKEN ഇതുവരെ സെറ്റ് ചെയ്തിട്ടില്ല (കുറഞ്ഞത് 12 അക്ഷരം വേണം).',
+      'not-configured': 'കണക്ക് സൂക്ഷിക്കാനുള്ള ഇടം (D1) ഇതുവരെ ബന്ധിപ്പിച്ചിട്ടില്ല.\n1) Cloudflare → Storage & Databases → D1 SQL database → Create → പേര്: vcshopy-stats\n2) Workers & Pages → vcshopy → Settings → Bindings → Add → D1 database → Variable name: STATS → ആ database തിരഞ്ഞ് Save.\n3) സൈറ്റ് ഒരിക്കൽ കൂടി ഡിപ്ലോയ് ആകണം (ഏതെങ്കിലും മെർജ് ചെയ്താൽ മതി, അല്ലെങ്കിൽ Deployments → Retry).',
+      storage: 'ഡാറ്റ വായിക്കാൻ കഴിഞ്ഞില്ല. കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.'
+    };
+    say(m[code] || 'എന്തോ പ്രശ്നം. കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.');
+    if (code === 'wrong-token' || code === 'no-token') { try { sessionStorage.removeItem('vc-admin'); } catch (e) {} token = ''; $('app').hidden = true; $('login').hidden = false; }
+  }
+  function load() {
+    say('');
+    Promise.all([
+      fetch(API, { headers: { authorization: 'Bearer ' + token }, cache: 'no-store' }).then(function (r) { return r.json().catch(function () { return { ok: false, error: 'storage' }; }); }),
+      fetch('/stats-map.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+    ]).then(function (res) {
+      if (!res[0].ok) return fail(res[0].error);
+      data = res[0]; map = res[1] || {};
+      $('login').hidden = true; $('app').hidden = false;
+      render();
+    }).catch(function () { say('കണക്ഷൻ പ്രശ്നം. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.'); });
+  }
+
+  $('login').addEventListener('submit', function (e) {
+    e.preventDefault();
+    token = $('token').value.trim();
+    try { sessionStorage.setItem('vc-admin', token); } catch (x) {}
+    $('token').value = '';
+    load();
+  });
+  document.querySelectorAll('[data-range]').forEach(function (b) {
+    b.addEventListener('click', function () { range = Number(b.dataset.range); if (data) render(); });
+  });
+  $('reload').addEventListener('click', load);
+  $('logout').addEventListener('click', function () { try { sessionStorage.removeItem('vc-admin'); } catch (e) {} token = ''; $('app').hidden = true; $('login').hidden = false; });
+
+  function paintMine() {
+    var on = false; try { on = localStorage.getItem('vc-no-count') === '1'; } catch (e) {}
+    $('mine').textContent = on ? 'ഈ ഫോണിലെ സന്ദർശനങ്ങൾ എണ്ണുന്നില്ല (എണ്ണാൻ തുടങ്ങാൻ അമർത്തുക)' : 'ഈ ഫോണിലെ എന്റെ സന്ദർശനങ്ങൾ എണ്ണരുത്';
+  }
+  $('mine').addEventListener('click', function () {
+    try { if (localStorage.getItem('vc-no-count') === '1') localStorage.removeItem('vc-no-count'); else localStorage.setItem('vc-no-count', '1'); } catch (e) {}
+    paintMine();
+  });
+  paintMine();
+  if (token) load();
+})();
+</script>
+</body>
+</html>
