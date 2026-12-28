@@ -19,6 +19,7 @@
         else dialog.setAttribute('open', '');
         const sc = $('.sheet-scroll', dialog);
         if (sc) sc.scrollTop = 0; // a product always opens at its pictures
+        $$('.gal-track', dialog).forEach((t) => { t.scrollLeft = 0; galSync(t); }); // ...starting with the first photo
         refreshLive(dialog);
       }
       return;
@@ -142,25 +143,58 @@
   // product pages show their prices straight away, so check them as soon as the page is ready
   if (document.body.classList.contains('is-product')) refreshLive($('.buy-box[data-live]'));
 
-  // ----- popup: thumbnails swap the picture (only products with several pictures have them) -----
+  // ----- photo galleries (the popup and the product page) -----
+  // The photos sit side by side in one row that is swiped with a finger (native scroll-snap). The arrows (for a mouse),
+  // the "2 / 9" counter and the small thumbnails follow along, and a thumbnail or an arrow moves the row.
+  const galRoot = (el) => el.closest('.sheet-gal, .gallery');
+  const galThumbs = (root) => $$('.sg-thumb, .thumb', root);
+  const galIndex = (track) => (track.clientWidth ? Math.max(0, Math.min(track.children.length - 1, Math.round(track.scrollLeft / track.clientWidth))) : 0);
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function galSync(track) {
+    const root = galRoot(track);
+    if (!root) return;
+    const i = galIndex(track);
+    const n = track.children.length;
+    const count = $('.gal-count', root);
+    if (count) count.textContent = `${i + 1} / ${n}`;
+    const prev = $('.gal-nav.slide-nav--prev', root);
+    const next = $('.gal-nav.slide-nav--next', root);
+    if (prev) prev.disabled = i <= 0;
+    if (next) next.disabled = i >= n - 1;
+    const thumbs = galThumbs(root);
+    thumbs.forEach((t, k) => t.setAttribute('aria-current', String(k === i)));
+    const cur = thumbs[i];
+    const strip = cur && cur.parentElement;
+    if (strip && strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: cur.offsetLeft - (strip.clientWidth - cur.offsetWidth) / 2, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  }
+  function galGo(track, i) {
+    const n = track.children.length;
+    const to = Math.max(0, Math.min(n - 1, i));
+    track.scrollTo({ left: to * track.clientWidth, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  }
+  let galFrame = 0;
+  document.addEventListener(
+    'scroll',
+    (event) => {
+      const track = event.target && event.target.classList && event.target.classList.contains('gal-track') ? event.target : null;
+      if (!track || galFrame) return;
+      galFrame = requestAnimationFrame(() => { galFrame = 0; galSync(track); });
+    },
+    true,
+  );
   document.addEventListener('click', (event) => {
-    const t = event.target.closest('.sg-thumb');
+    const nav = event.target.closest('.gal-nav');
+    if (nav) {
+      const track = $('.gal-track', galRoot(nav));
+      if (track) galGo(track, galIndex(track) + (nav.classList.contains('slide-nav--prev') ? -1 : 1));
+      return;
+    }
+    const t = event.target.closest('.sg-thumb, .thumb');
     if (!t) return;
-    const main = $('.sheet-main img', t.closest('.sheet-gal'));
-    if (main) main.src = t.dataset.src;
-    $$('.sg-thumb', t.parentElement).forEach((x) => x.setAttribute('aria-current', String(x === t)));
+    const root = galRoot(t);
+    const track = root && $('.gal-track', root);
+    if (track) galGo(track, galThumbs(root).indexOf(t));
   });
-
-  // ----- product page: thumbnails swap the main image -----
-  const thumbs = $$('.thumb');
-  thumbs.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const main = $('#main-img');
-      if (main) main.src = btn.dataset.src;
-      thumbs.forEach((t) => t.setAttribute('aria-current', String(t === btn)));
-    });
-  });
-
   // ----- cover slideshow (shop home and blog) -----
   // Slides change by themselves. On the blog, "trending" slides are swapped in from the view counts (see below).
   // An ad slide (only when AdSense is set up) is shown a little longer, hides the dots while it is on screen, and

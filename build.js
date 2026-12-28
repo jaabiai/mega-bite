@@ -71,6 +71,8 @@ const UI_DEFAULTS = {
   slideN: 'Show item {n}',
   prevSlide: 'Previous',
   nextSlide: 'Next',
+  prevPhoto: 'Previous photo',
+  nextPhoto: 'Next photo',
   newItems: 'New arrivals',
   all: 'All',
   categories: 'Categories',
@@ -215,7 +217,7 @@ const DEFAULT_SITE = {
   banner: '',
   coverSlides: 5,
   // The home-page slideshow picks its products by itself every time the site is built (see pickCoverItems).
-  cover: { auto: true, newDays: 14, dropDays: 14, minDrop: 3, minOffer: 20, perBrand: 2 },
+  cover: { auto: true, newDays: 14, dropDays: 14, minDrop: 3, minOffer: 10, newSlots: 3, perBrand: 2 },
   // The blog (V Create): its own name and tagline, the posts shown in its cover slideshow (by slug) and the menu (by topic).
   blog: { name: '', tagline: '', logo: '', slides: 6, featured: [], menu: [] },
   // The Lyrics section (third tab next to Shop and Blog): the posts with one of these labels are shown there and not in the blog.
@@ -853,6 +855,8 @@ function pickCoverItems(list, n) {
   const today = new Date().toISOString().slice(0, 10);
   const newDays = Math.max(1, Number(cfg.newDays) || 14);
   const minDrop = Math.max(1, Number(cfg.minDrop) || 3);
+  const minOffer = Math.max(5, Number(cfg.minOffer) || 20);
+  const newSlots = Math.max(0, Math.min(n, Number.isFinite(Number(cfg.newSlots)) ? Math.floor(Number(cfg.newSlots)) : 3));
   const scored = list
     .filter((p) => inShop(p) && p.realPhoto && p.offers.some((o) => !o.out))
     .map((p) => {
@@ -862,14 +866,22 @@ function pickCoverItems(list, n) {
       let score = (dayHash(`${p.slug}|${today}`) % 1000) / 1000 * 12;
       if (isNew) score += 40 + (newDays - age) * 2;
       if (isDrop) score += 30 + Math.min(p.drop, 40) * 2;
+      if (p.offPct >= minOffer) score += 10 + Math.min(p.offPct, 60) * 0.5; // a real discount to show on the slide
       if (p.trending) score += 1000;
-      return { p, score, why: p.trending ? 'trending' : isDrop ? 'drop' : isNew ? 'new' : 'featured' };
+      return { p, score, age, isNew, why: p.trending ? 'trending' : isDrop ? 'drop' : isNew ? 'new' : 'featured' };
     })
     .sort((a, z) => z.score - a.score || a.p.order - z.p.order);
   const brandOf = (p) => (p.brand || p.title.split(/\s+/)[0]).toLowerCase();
-  const out = [];
   const perBrand = Math.max(1, Number(cfg.perBrand) || 2);
-  for (const c of scored) if (out.length < n && out.filter((x) => brandOf(x.p) === brandOf(c.p)).length < perBrand) out.push(c);
+  const out = [];
+  const room = (c) => out.length < n && !out.includes(c) && out.filter((x) => brandOf(x.p) === brandOf(c.p)).length < perBrand;
+  // 1) products pinned by hand, 2) the newest products (they always get a place, so a new product reaches the cover by itself),
+  // 3) the best of the rest (price drops, big discounts, a little daily shuffle)
+  for (const c of scored) if (c.p.trending && room(c)) out.push(c);
+  const fresh = scored.filter((c) => c.isNew && !c.p.trending).sort((a, z) => a.age - z.age || a.p.order - z.p.order);
+  let taken = 0;
+  for (const c of fresh) if (taken < newSlots && room(c)) { out.push(c); taken++; }
+  for (const c of scored) if (room(c)) out.push(c);
   for (const c of scored) if (out.length < n && !out.includes(c)) out.push(c);
   return out;
 }
@@ -1531,7 +1543,7 @@ function sheetHtml(p) {
     : '';
   // The popup is the whole product: pictures and details first, then where to buy (as before), then the long text.
   const gal =
-    `<div class="sheet-gal"><div class="sheet-main"><img src="${u(p.images[0])}" alt="${esc(p.title)}" width="800" height="800" loading="lazy" decoding="async"></div>` +
+    `<div class="sheet-gal"><div class="sheet-main">${galTrackHtml(p)}${galNavHtml(p.images.length)}</div>` +
     (p.images.length > 1
       ? `<div class="sheet-thumbs js-only">${p.images
           .map(
@@ -1617,6 +1629,25 @@ const slideNavHtml = (count) =>
       `<button type="button" class="slide-nav slide-nav--next js-only" aria-label="${esc(ui.nextSlide)}">${chevron('M9 5l7 7-7 7')}</button>`
     : '';
 
+// The photos of a product sit side by side in one row that can be swiped (native scroll-snap, so it works even without JS);
+// the arrows (mouse), the counter and the thumbnails are added on top and follow the row (see app.js).
+function galTrackHtml(p, eager) {
+  const n = p.images.length;
+  const imgs = p.images
+    .map(
+      (src, i) =>
+        `<img src="${u(src)}" alt="${esc(n > 1 ? `${p.title} (${i + 1}/${n})` : p.title)}" width="800" height="800"${eager && i === 0 ? '' : ' loading="lazy"'} decoding="async">`,
+    )
+    .join('');
+  return `<div class="gal-track">${imgs}</div>`;
+}
+const galNavHtml = (count) =>
+  count > 1
+    ? `<button type="button" class="slide-nav gal-nav slide-nav--prev js-only" aria-label="${esc(ui.prevPhoto)}" disabled>${chevron('M15 5l-7 7 7 7')}</button>` +
+      `<button type="button" class="slide-nav gal-nav slide-nav--next js-only" aria-label="${esc(ui.nextPhoto)}">${chevron('M9 5l7 7-7 7')}</button>` +
+      `<span class="gal-count js-only" aria-hidden="true">1 / ${count}</span>`
+    : '';
+
 function coverHtml() {
   // Full-width slideshow, "coverSlides" long. The products are chosen automatically (pickCoverItems).
   const n = Math.max(0, Math.min(10, Math.floor(Number(site.coverSlides) || 0)));
@@ -1643,7 +1674,7 @@ function coverHtml() {
   const slides = withAdSlides(slideList, adSlideHtml('shopSlides')).join('');
   const dots =
     items.length > 1
-      ? `<div class="slide-dots js-only" role="group" aria-label="${esc(ui.newItems)}">${items
+      ? `<div class="slide-dots js-only${items.length > 5 ? ' slide-dots--many' : ''}" role="group" aria-label="${esc(ui.newItems)}">${items
           .map((_, i) => `<button type="button" class="slide-dot" aria-label="${esc(fill2(ui.slideN, { n: i + 1 }))}" aria-current="${i === 0}"></button>`)
           .join('')}</div>`
       : '';
@@ -1754,7 +1785,7 @@ function productBody(p) {
   } <span>›</span> <span aria-current="page">${esc(p.title)}</span></nav>`;
 
   const gallery =
-    `<div class="gallery"><div class="gallery-main"><img id="main-img" src="${u(p.images[0])}" alt="${esc(p.title)}" width="800" height="800">${productSharePin(p)}</div>` +
+    `<div class="gallery"><div class="gallery-main">${galTrackHtml(p, true)}${galNavHtml(p.images.length)}${productSharePin(p)}</div>` +
     (p.images.length > 1
       ? `<div class="thumbs">${p.images
           .map(
