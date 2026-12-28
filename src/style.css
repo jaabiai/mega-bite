@@ -1426,6 +1426,7 @@ body > .skiptranslate, .goog-te-banner-frame, iframe.VIpgJd-ZVi9od-ORHb-OEVmcd, 
 }
 .gal-track::-webkit-scrollbar { display: none; }
 .gal-track img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: contain; scroll-snap-align: center; scroll-snap-stop: always; }
+.gal-track img { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; } /* a swipe never starts the image menu / drag */
 .gal-nav { top: 50%; }
 .gal-nav[disabled] { opacity: .3; pointer-events: none; }
 .gal-count {

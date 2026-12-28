@@ -182,6 +182,15 @@
     },
     true,
   );
+  // keyboard: left / right arrows move the photos of the open popup (or of the product page)
+  document.addEventListener('keydown', (event) => {
+    if ((event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.target.closest && event.target.closest('input, textarea, select, [contenteditable]')) return;
+    const track = $('dialog[open] .gal-track') || (document.querySelector('dialog[open]') ? null : $('.gallery .gal-track'));
+    if (!track || track.children.length < 2) return;
+    event.preventDefault();
+    galGo(track, galIndex(track) + (event.key === 'ArrowRight' ? 1 : -1));
+  });
   document.addEventListener('click', (event) => {
     const nav = event.target.closest('.gal-nav');
     if (nav) {
