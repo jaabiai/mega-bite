@@ -7,13 +7,14 @@
   "contactEmail": "vcshopy5@gmail.com",
   "logo": "/images/vc-shopy-logo.webp",
   "banner": "",
-  "coverSlides": 5,
+  "coverSlides": 7,
   "cover": {
     "auto": true,
     "newDays": 14,
     "dropDays": 14,
     "minDrop": 3,
-    "minOffer": 20,
+    "minOffer": 10,
+    "newSlots": 3,
     "perBrand": 2
   },
   "blog": {
