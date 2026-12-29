@@ -332,19 +332,21 @@ function withAdSlides(slides, adHtml) {
   return out;
 }
 
-// A wide ad between product cards (home page). src/app.js hides it while the list is searched, filtered or sorted.
-function adFeedHtml() {
-  if (!placementOn('shopFeed')) return '';
+// A wide ad between cards: product cards on the home page (src/app.js hides it while the list is searched, filtered or
+// sorted) or post cards on the blog / lyrics lists (those lists are swapped out whole while searching).
+function adFeedHtml(placement = 'shopFeed', { shop = true } = {}) {
+  if (!placementOn(placement)) return '';
   const slot = adSlotId('feed', 'article');
+  const mark = shop ? ' data-feed-ad' : '';
   if (adsOn && slot) {
     return (
-      `<aside class="ad ad--feed" data-feed-ad aria-label="${esc(ui.advertisement)}"><span class="ad-label">${esc(ui.advertisement)}</span>` +
+      `<aside class="ad ad--feed"${mark} aria-label="${esc(ui.advertisement)}"><span class="ad-label">${esc(ui.advertisement)}</span>` +
       `<ins class="adsbygoogle" style="display:block" data-ad-client="${adsId}" data-ad-slot="${slot}" data-ad-format="auto" data-full-width-responsive="true"></ins>` +
       `<script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></aside>`
     );
   }
   if (SHOW_AD_SLOTS) {
-    return `<aside class="ad ad--feed" data-feed-ad aria-hidden="true"><span class="ad-label">${esc(ui.advertisement)}</span><div class="ad-preview">AdSense slot: feed</div></aside>`;
+    return `<aside class="ad ad--feed"${mark} aria-hidden="true"><span class="ad-label">${esc(ui.advertisement)}</span><div class="ad-preview">AdSense slot: feed</div></aside>`;
   }
   return '';
 }
@@ -2018,6 +2020,18 @@ ${tabsHtml('blog')}
 ${blogMenu(active)}`;
 }
 
+// A long article (3+ headings) gets one more ad in the middle, in front of the middle heading. Songs never do: the lyrics are
+// the page. Headings are always top level in the generated HTML, so this never cuts into a list, quote or video.
+function withMidAd(html, post) {
+  if (isLyric(post) || !placementOn('articleMid')) return html;
+  const ad = adUnit('article');
+  if (!ad) return html;
+  const heads = [...html.matchAll(/<h2[\s>]/g)].map((m) => m.index);
+  if (heads.length < 3) return html;
+  const at = heads[Math.floor(heads.length / 2)];
+  return html.slice(0, at) + ad + html.slice(at);
+}
+
 // "More to read": other posts on the same topic first, then the newest ones
 function moreToReadHtml(post) {
   const picks = [];
@@ -2028,6 +2042,14 @@ function moreToReadHtml(post) {
   pool.forEach(add);
   if (!picks.length) return '';
   return `<section class="more-posts"><h2>${esc(lyric ? ui.moreSongs : ui.moreToRead)}</h2><ul class="post-list">${picks.map(postCard).join('')}</ul></section>`;
+}
+
+// The post cards of one list page, with one wide ad after the 6th (only when 2+ posts still follow, so it never ends the list).
+function postTilesWithAd(slice) {
+  const tiles = slice.map(postTile);
+  const ad = adFeedHtml('blogFeed', { shop: false });
+  if (ad && tiles.length >= 8) tiles.splice(6, 0, `<li class="post-ad">${ad}</li>`);
+  return tiles.join('');
 }
 
 function emitPostList({ list, base, heading, intro, titleBase, activeTopic }) {
@@ -2051,7 +2073,7 @@ function emitPostList({ list, base, heading, intro, titleBase, activeTopic }) {
         const head = home
           ? `<h2>${esc(ui.latestPosts)}</h2>`
           : `<h1>${esc(heading)}</h1>`;
-        const grid = list.length ? `<ul class="post-grid">${slice.map(postTile).join('')}</ul>${pager}` : `<p>${esc(ui.noPosts)}</p>`;
+        const grid = list.length ? `<ul class="post-grid">${postTilesWithAd(slice)}</ul>${pager}` : `<p>${esc(ui.noPosts)}</p>`;
         return shell({
           title: home && n === 1 ? `${blogName} — ${blogTagline}` : `${titleBase}${n > 1 ? ` (${fill2(ui.pageOf, { n, total })})` : ''} — ${home ? blogName : `${blogName} · ${site.name}`}`,
           description: intro,
@@ -2113,7 +2135,7 @@ ${tabsHtml('lyrics')}
 <div id="bresults" hidden><p class="meta" id="bcount" role="status" aria-live="polite"></p><ul class="post-grid" id="bgrid"></ul></div>
 <div id="blist">
 <div class="blog-head"><h2>${esc(ui.latestSongs)}</h2><p class="meta">${esc(count)}</p></div>
-<ul class="post-grid">${slice.map(postTile).join('')}</ul>${pager}
+<ul class="post-grid">${postTilesWithAd(slice)}</ul>${pager}
 </div>
 </main>`,
         });
@@ -2239,7 +2261,7 @@ function build() {
           menuActive: isLyric(post) ? '' : (blogMenuTopics.find((t) => post.labels.some((l) => l.toLowerCase() === t.label.toLowerCase())) || {}).slug || '',
           title: post.title,
           meta: postMeta(post, true) + topShareHtml(),
-          html: buttonizeLinks(markdown(post.body, mdOpts)),
+          html: withMidAd(buttonizeLinks(markdown(post.body, mdOpts)), post),
           after: socialHtml(post, urlPath) + adUnit('article') + commentsHtml() + moreToReadHtml(post),
           back: isLyric(post)
             ? `<p class="back"><a href="${u('/lyrics/')}">${esc(ui.allSongs)}</a> · <a href="${u('/')}">${esc(ui.backToShop)}</a></p>`

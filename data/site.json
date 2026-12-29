@@ -87,9 +87,11 @@
       "feed": "2272861263"
     },
     "placements": {
-      "blogSlides": false,
-      "shopSlides": false,
-      "shopFeed": true
+      "blogSlides": true,
+      "shopSlides": true,
+      "shopFeed": true,
+      "blogFeed": true,
+      "articleMid": true
     },
     "slideEvery": 2,
     "slideMax": 1

@@ -1210,6 +1210,14 @@ body::before {
 .cover:has(> .quick) .slide-ad { top: 64px; }
 .slide-ad .ad { width: 100%; max-height: 100%; margin: 0; }
 .cover-img.is-ad .slide-dots { visibility: hidden; }
+/* While the ad slide is on, nothing may lie over it: the search / menu buttons in the corner step aside too (visibility only,
+   so nothing moves), and the ad gets the room they took. src/app.js drops the ad slide if the room is still too small. */
+.cover:has(> .cover-img.is-ad) > .quick { visibility: hidden; }
+.cover:has(> .cover-img.is-ad) .slide-ad { top: 14px; }
+/* a wide ad between the post cards of the blog and song lists */
+.post-grid > .post-ad { grid-column: 1 / -1; }
+.post-grid > .post-ad .ad { margin: 4px 0 8px; }
+.post-grid:has(> .post-ad) { grid-auto-flow: dense; }
 /* a wide ad between the product cards */
 .grid > .ad--feed { grid-column: 1 / -1; margin: 8px 0 18px; }
 .grid:has(> .ad--feed) { grid-auto-flow: dense; } /* with 3 or 4 columns, later cards fill the gap before the wide ad */
