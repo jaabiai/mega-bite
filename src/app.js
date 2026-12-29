@@ -232,7 +232,22 @@
       frame.classList.toggle('is-ad', isAd(slides[index]));
     };
 
-    const dropAd = (slide) => {
+    // Only with ?adsdebug in the address: a plain text list under the cover that says what each ad slide did and why it was
+    // removed (not over anything, nothing for ordinary visitors). For finding out why an ad does not show on a phone.
+    const debug = /[?&]adsdebug\b/.test(location.search);
+    let debugBox = null;
+    const t0 = Date.now();
+    const note = (text) => {
+      if (!debug) return;
+      if (!debugBox) {
+        debugBox = document.createElement('pre');
+        debugBox.style.cssText = 'margin:8px 12px;padding:8px;font:11px/1.4 monospace;white-space:pre-wrap;background:#fff;color:#000;border:1px solid #999';
+        (frame.closest('.cover') || frame).insertAdjacentElement('afterend', debugBox);
+      }
+      debugBox.textContent += ((Date.now() - t0) / 1000).toFixed(1) + 's ' + text + '\n';
+    };
+    const dropAd = (slide, why = '?') => {
+      note('ad slide ' + (slides.filter((s) => isAd(s)).indexOf(slide) + 1) + ' removed: ' + why);
       const at = slides.indexOf(slide);
       if (at < 0) return;
       slides = slides.filter((s) => s !== slide);
@@ -255,7 +270,7 @@
         if (!slide.classList.contains('is-active')) { delete slide.dataset.asked; return; } // moved on: ask again when it is next shown
         const lib = window.adsbygoogle;
         if (!(lib && (lib.loaded || lib.push !== Array.prototype.push))) { // the script is ready once it has replaced the plain array's push
-          if (Date.now() < giveUp) setTimeout(go, 250); else dropAd(slide);
+          if (Date.now() < giveUp) setTimeout(go, 250); else dropAd(slide, 'AdSense script not ready');
           return;
         }
         const ins = document.createElement('ins');
@@ -266,12 +281,15 @@
         ins.setAttribute('data-ad-format', 'horizontal');
         ins.setAttribute('data-full-width-responsive', 'false');
         $('.ad-box', slide).appendChild(ins);
-        try { lib.push({}); } catch { dropAd(slide); return; }
+        note('ad asked for, room ' + $('.slide-ad', slide).clientWidth + 'x' + $('.slide-ad', slide).clientHeight);
+        try { lib.push({}); } catch { dropAd(slide, 'push failed'); return; }
         new MutationObserver((_, watch) => {
-          if (ins.getAttribute('data-ad-status') === 'unfilled') { watch.disconnect(); dropAd(slide); }
+          if (ins.getAttribute('data-ad-status') === 'unfilled') { watch.disconnect(); dropAd(slide, 'Google had no ad to show (unfilled)'); }
+          else if (ins.getAttribute('data-ad-status') === 'filled') { watch.disconnect(); note('ad slide filled, ' + ins.clientWidth + 'x' + ins.clientHeight); }
         }).observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
+        if (ins.getAttribute('data-ad-status') === 'filled') note('ad slide filled, ' + ins.clientWidth + 'x' + ins.clientHeight);
         setTimeout(() => {
-          if (ins.isConnected && !ins.querySelector('iframe') && ins.getAttribute('data-ad-status') !== 'filled') dropAd(slide);
+          if (ins.isConnected && !ins.querySelector('iframe') && ins.getAttribute('data-ad-status') !== 'filled') dropAd(slide, 'no answer in 5 s');
         }, 5000);
       };
       go();
@@ -290,7 +308,7 @@
       paint();
       if (isAd(slides[index])) {
         if (adFits(slides[index])) askAd(slides[index]);
-        else dropAd(slides[index]);
+        else dropAd(slides[index], 'not enough room: ' + $('.slide-ad', slides[index]).clientWidth + 'x' + $('.slide-ad', slides[index]).clientHeight + ' (needs 280x120)');
       }
     };
     const stop = () => { clearTimeout(timer); timer = null; };
