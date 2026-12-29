@@ -94,7 +94,9 @@
       "articleMid": true
     },
     "slideEvery": 2,
-    "slideMax": 1
+    "slideMax": 3,
+    "shopEvery": 12,
+    "blogEvery": 3
   },
   "ui": {
     "blocksTitle": "Find your product 👇",

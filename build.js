@@ -298,14 +298,16 @@ function adSlotId(...names) {
 
 // An ad that is one slide of the cover slideshow (src/app.js shows it for a little longer, hides the dots while it is
 // on screen, and asks AdSense for the ad only when the slide is first shown). No fades or movement on the ad itself.
+// The slide holds NO <ins class="adsbygoogle"> until then: AdSense fills the first unfilled <ins> in the page for every
+// push(), so a hidden one sitting above the other ads would swallow their pushes (and fail, being 0 px wide). src/app.js
+// creates the <ins> and pushes in the same moment, so it is always the one that gets filled.
 function adSlideHtml(placement) {
   if (!placementOn(placement)) return '';
   const slot = adSlotId('slide', 'article');
   if (adsOn && slot) {
     return (
-      `<div class="slide slide--ad" data-ad-slide aria-hidden="true"><div class="slide-ad"><aside class="ad ad--slide" aria-label="${esc(ui.advertisement)}">` +
-      `<span class="ad-label">${esc(ui.advertisement)}</span>` +
-      `<ins class="adsbygoogle" style="display:block" data-ad-client="${adsId}" data-ad-slot="${slot}" data-ad-format="horizontal" data-full-width-responsive="false"></ins>` +
+      `<div class="slide slide--ad" data-ad-slide data-ad-client="${adsId}" data-ad-slot="${slot}" aria-hidden="true"><div class="slide-ad"><aside class="ad ad--slide" aria-label="${esc(ui.advertisement)}">` +
+      `<span class="ad-label">${esc(ui.advertisement)}</span><div class="ad-box"></div>` +
       `</aside></div></div>`
     );
   }
@@ -1694,10 +1696,14 @@ function coverHtml() {
 function homeBody() {
   // Ads on the home page: an ad slide in the slideshow and wide ad blocks between products. All of them stay off until AdSense is set up.
   const cards = shopProducts.map((p, i) => card(p, i));
-  // wide ads between the products: after the 6th, 18th and 36th (only when 2+ products still follow, so one never ends the list)
+  // wide ads between the products: after the 6th, then after every "shopEvery" (12) products, all the way down
+  // (only when 2+ products still follow, so one never ends the list)
   const feedAd = adFeedHtml();
   if (feedAd) {
-    for (const at of [36, 18, 6]) if (cards.length >= at + 2) cards.splice(at, 0, feedAd);
+    const every = Math.max(4, Math.floor(Number(site.adsense.shopEvery) || 12));
+    const spots = [];
+    for (let at = 6; at + 2 <= cards.length; at += every) spots.push(at);
+    for (const at of spots.reverse()) cards.splice(at, 0, feedAd);
   }
 
   const socials = [
@@ -2020,16 +2026,54 @@ ${tabsHtml('blog')}
 ${blogMenu(active)}`;
 }
 
-// A long article (3+ headings) gets one more ad in the middle, in front of the middle heading. Songs never do: the lyrics are
-// the page. Headings are always top level in the generated HTML, so this never cuts into a list, quote or video.
-function withMidAd(html, post) {
-  if (isLyric(post) || !placementOn('articleMid')) return html;
+// Ads inside a post (articles and songs alike). The text is cut into its top-level blocks (paragraph, list, heading,
+// video ...), so an ad can never land inside a list, quote or video, and goes in front of a section heading, never between
+// a heading and its text: one ad about halfway in shorter posts, two (at about 1/3 and 2/3) in long ones. Not in the first
+// 4 or the last 4 blocks, and at least 6 blocks apart. The ad under the share buttons comes on top of these.
+const AD_BLOCK_TAGS = new Set(['p', 'ul', 'ol', 'blockquote', 'table', 'pre', 'div', 'figure', 'details', 'section', 'aside', 'iframe', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'script', 'style', 'dl', 'nav', 'video']);
+function topBlocks(html) {
+  const out = [];
+  let depth = 0;
+  let start = 0;
+  for (const m of html.matchAll(/<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b[^>]*?(\/?)>/g)) {
+    if (m[3] || !AD_BLOCK_TAGS.has(m[2].toLowerCase())) continue;
+    if (!m[1]) depth++;
+    else {
+      depth--;
+      if (depth < 0) return null;
+      if (depth === 0) {
+        out.push(html.slice(start, m.index + m[0].length));
+        start = m.index + m[0].length;
+      }
+    }
+  }
+  if (depth !== 0) return null;
+  if (html.slice(start)) out.push(html.slice(start));
+  return out;
+}
+
+function withPostAds(html) {
+  if (!placementOn('articleMid')) return html;
   const ad = adUnit('article');
   if (!ad) return html;
-  const heads = [...html.matchAll(/<h2[\s>]/g)].map((m) => m.index);
-  if (heads.length < 3) return html;
-  const at = heads[Math.floor(heads.length / 2)];
-  return html.slice(0, at) + ad + html.slice(at);
+  const blocks = topBlocks(html);
+  if (!blocks || blocks.length < 10) return html;
+  const n = blocks.length;
+  const head = (b) => /^\s*<h[23][\s>]/i.test(b);
+  const spots = [];
+  for (const goal of n >= 28 ? [Math.round(n / 3), Math.round((n * 2) / 3)] : [Math.round(n / 2)]) {
+    let best = -1;
+    let bestScore = Infinity;
+    for (let i = 4; i <= n - 4; i++) {
+      if (spots.some((x) => Math.abs(x - i) < 6)) continue;
+      // in front of a section heading; only when the post has none in reach, after a paragraph
+      const score = head(blocks[i]) ? Math.abs(i - goal) : /^\s*<p[\s>]/i.test(blocks[i - 1]) && !head(blocks[i]) ? 1000 + Math.abs(i - goal) : Infinity;
+      if (score < bestScore) { best = i; bestScore = score; }
+    }
+    if (best >= 0) spots.push(best);
+  }
+  spots.sort((a, b) => b - a).forEach((i) => blocks.splice(i, 0, ad));
+  return blocks.join('');
 }
 
 // "More to read": other posts on the same topic first, then the newest ones
@@ -2044,11 +2088,17 @@ function moreToReadHtml(post) {
   return `<section class="more-posts"><h2>${esc(lyric ? ui.moreSongs : ui.moreToRead)}</h2><ul class="post-list">${picks.map(postCard).join('')}</ul></section>`;
 }
 
-// The post cards of one list page, with one wide ad after the 6th (only when 2+ posts still follow, so it never ends the list).
+// The post cards of one list page, with a wide ad after every "blogEvery" (3) posts (only when 2+ posts still follow, so
+// one never ends the list).
 function postTilesWithAd(slice) {
   const tiles = slice.map(postTile);
   const ad = adFeedHtml('blogFeed', { shop: false });
-  if (ad && tiles.length >= 8) tiles.splice(6, 0, `<li class="post-ad">${ad}</li>`);
+  if (ad) {
+    const every = Math.max(2, Math.floor(Number(site.adsense.blogEvery) || 3));
+    const spots = [];
+    for (let at = every; at + 2 <= tiles.length; at += every) spots.push(at);
+    for (const at of spots.reverse()) tiles.splice(at, 0, `<li class="post-ad">${ad}</li>`);
+  }
   return tiles.join('');
 }
 
@@ -2261,7 +2311,7 @@ function build() {
           menuActive: isLyric(post) ? '' : (blogMenuTopics.find((t) => post.labels.some((l) => l.toLowerCase() === t.label.toLowerCase())) || {}).slug || '',
           title: post.title,
           meta: postMeta(post, true) + topShareHtml(),
-          html: withMidAd(buttonizeLinks(markdown(post.body, mdOpts)), post),
+          html: withPostAds(buttonizeLinks(markdown(post.body, mdOpts))),
           after: socialHtml(post, urlPath) + adUnit('article') + commentsHtml() + moreToReadHtml(post),
           back: isLyric(post)
             ? `<p class="back"><a href="${u('/lyrics/')}">${esc(ui.allSongs)}</a> · <a href="${u('/')}">${esc(ui.backToShop)}</a></p>`
