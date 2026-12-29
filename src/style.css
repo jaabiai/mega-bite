@@ -360,6 +360,8 @@ body:has(dialog[open]) { overflow: hidden; }
 /* ---------- ads ---------- */
 /* AdSense rule: never put glass, blur, filters, opacity or transforms on .ad or anything around it. Google does not allow ads to be altered. */
 .ad { margin: 16px; overflow: hidden; text-align: center; }
+/* the ad at the foot of a page: a little more air around it, so it does not sit against the last links */
+.ad.ad--foot { margin-top: 28px; margin-bottom: 24px; }
 .ad-label { display: block; margin-bottom: 4px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #a39a8b; }
 .ad-preview { display: grid; place-items: center; min-height: 110px; font-size: 12px; color: #a39a8b; border: 1px dashed #d3c9b6; border-radius: 10px; }
 /* When Google has no ad to show, collapse the slot instead of leaving a blank gap. */

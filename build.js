@@ -353,18 +353,20 @@ function adFeedHtml(placement = 'shopFeed', { shop = true } = {}) {
   return '';
 }
 
-function adUnit(name) {
+// An ad unit in the text. "placement" is the switch in adsense.placements that turns it off; "extra" is an extra CSS class.
+function adUnit(name, placement = '', extra = '') {
+  if (placement && !placementOn(placement)) return '';
   const slot = String((site.adsense.slots || {})[name] || '').trim();
   if (adsOn && /^\d{6,}$/.test(slot)) {
     return (
-      `<aside class="ad" aria-label="${esc(ui.advertisement)}"><span class="ad-label">${esc(ui.advertisement)}</span>` +
+      `<aside class="ad${extra ? ` ${extra}` : ''}" aria-label="${esc(ui.advertisement)}"><span class="ad-label">${esc(ui.advertisement)}</span>` +
       `<ins class="adsbygoogle" style="display:block" data-ad-client="${adsId}" data-ad-slot="${slot}" ` +
       `data-ad-format="auto" data-full-width-responsive="true"></ins>` +
       `<script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></aside>`
     );
   }
   if (SHOW_AD_SLOTS) {
-    return `<aside class="ad" aria-hidden="true"><span class="ad-label">${esc(ui.advertisement)}</span><div class="ad-preview">AdSense slot: ${esc(name)}</div></aside>`;
+    return `<aside class="ad${extra ? ` ${extra}` : ''}" aria-hidden="true"><span class="ad-label">${esc(ui.advertisement)}</span><div class="ad-preview">AdSense slot: ${esc(name)}</div></aside>`;
   }
   return '';
 }
@@ -1864,9 +1866,10 @@ ${moreLikeHtml(p)}
 ${historyHtml(p)}
 </div>
 </div>
+${adUnit('article', 'productMid')}
 ${text}
-${adUnit('article')}
 ${relatedHtml}
+${adUnit('article', 'footer', 'ad--foot')}
 ${stripsHtml()}
 ${related.length ? sheets(related) : ''}
 ${panelsHtml()}
@@ -2312,7 +2315,7 @@ function build() {
           title: post.title,
           meta: postMeta(post, true) + topShareHtml(),
           html: withPostAds(buttonizeLinks(markdown(post.body, mdOpts))),
-          after: socialHtml(post, urlPath) + adUnit('article') + commentsHtml() + moreToReadHtml(post),
+          after: socialHtml(post, urlPath) + commentsHtml() + moreToReadHtml(post) + adUnit('article', 'footer', 'ad--foot'),
           back: isLyric(post)
             ? `<p class="back"><a href="${u('/lyrics/')}">${esc(ui.allSongs)}</a> · <a href="${u('/')}">${esc(ui.backToShop)}</a></p>`
             : `<p class="back"><a href="${u('/blog/')}">${esc(ui.allArticles)}</a> · <a href="${u('/')}">${esc(ui.backToShop)}</a></p>`,
