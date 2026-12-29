@@ -23,6 +23,19 @@ def dam_set(o, night, tower):
     for x, w, h in ((-14, 9, 4.2), (-4, 8, 2.8), (7, 9, 3.6), (17, 8, 4.6)):
         ball((x, 28, -1.6), (w, 2, h), '1d2f3f' if night else '4a7a5a', o, line=0)
     extra = {}
+    if night:
+        # the face of the dam below the walkway: buttresses, spillway gates and falling water
+        box((0, -1.3, -4.6), (34, .5, 5.8), '6f6c80', o, line=0, bevel=0)
+        for i in range(-8, 9):
+            box((i * 2.1, -1.62, -4.4), (.45, .35, 5.6), '8d8a9a', o, line=.02)
+        for i in (-3, -1, 1, 3):
+            box((i * 1.05 * 2, -1.57, -2.55), (1.5, .08, 1.0), '23202f', o, line=.02)
+            for k in range(7):
+                box((i * 2.1 - .6 + k * .2, -1.72, -4.7), (.1, .02, 3.3), 'bfe0ee', o, line=0, flat=True, bevel=0)
+        box((0, -4.0, -7.7), (40, 6, .2), '1c3350', o, line=0, bevel=0, flat=True)
+        for x in (-5.5, -1.8, 2.6, 6.5):
+            limb((x, .55, 0), (x, .55, 2.5), .05, '444a66', o)
+            ball((x, .5, 2.55), (.14, .1, .14), 'ffd97a', o, line=0, flat=True)
     if tower:
         box((1.2, 9, -.1), (2.0, 1.8, 3.2), '9a8a78', o, line=.03)
         for z in (-.9, -.2, .5, 1.2):
@@ -117,9 +130,19 @@ def make_set2(name, idx):
         box((0, 1.08, 2.52), (2.0, .12, .13), '6b4226', o)
         box((0, 2.6, 1.6), (4, .2, 3.4), '6a5a90', o, line=0, bevel=0)
         ball((.6, 2.45, 2.0), (.13, .05, .13), 'ffd27a', o, line=0, flat=True)
-        box((.82, 1.55, 1.2), (.14, .85, 2.35), '7a4a2c', o)
         box((0, .65, .06), (2.4, .8, .12), '9a96a8', o)
+    if name in ('village', 'dam_eve', 'teashop'):
+        add_clouds(o, extra)
     return o, extra
+
+
+def add_clouds(o, extra):
+    cl = empty((0, 0, 0), o)
+    for x, z in ((-9, 5.2), (-3, 6.1), (3.5, 5.0), (10, 5.8), (16, 5.3)):
+        y = 27 if 'figure' in extra else 14
+        for dx, dz, r in ((0, 0, .7), (.7, -.1, .5), (-.7, -.12, .48), (.25, .3, .5)):
+            ball((x + dx, y, z + dz), (r, .2, r * .62), 'ffffff', cl, line=0, flat=True)
+    extra['clouds'] = cl
 
 
 SKY.update({'yard': '8fd6ff', 'teashop': '8fd6ff', 'village': 'ffd9a0', 'dam_eve': 'f59a6a', 'dam_night': '10183a', 'home_room': '7f86d6',
@@ -225,6 +248,42 @@ def make_prop(name):
     elif name == 'pocketboat':
         ball((0, 0, 0), (.1, .05, .05), 'd8282f', o)
         box((.02, -.01, .09), (.07, .012, .08), 'ffffff', o, line=.008, bevel=0)
+    elif name == 'blanket':
+        ball((0, 0, .02), (.62, .56, .62), '5a7fc4', o)
+        ball((0, 0, -.55), (.8, .5, .4), '5a7fc4', o)
+        for x in (-.42, -.2, .2, .42):
+            stroke([(x * .3, -.3, .6), (x * .8, -.56, .25), (x, -.56, -.2), (x * 1.3, -.46, -.6)], .03, '4a6aaa', o)
+        ball((0, -.54, .06), (.3, .05, .17), '141022', o, line=.02, flat=True)
+        for x in (-.11, .11):
+            ball((x, -.6, .07), (.065, .02, .08), 'ffffff', o, line=0, flat=True)
+            ball((x + .02, -.625, .06), (.03, .012, .038), '1b1233', o, line=0, flat=True)
+    elif name == 'drawer':
+        box((0, 0, .3), (.8, .6, .6), '7a4a2c', o)
+        box((.12, -.05, .64), (.8, .56, .1), '8a5a36', o)
+        box((.14, -.08, .71), (.2, .32, .04), '14101f', o)
+        box((.14, -.08, .735), (.16, .26, .012), '7fd8ff', o, line=0, flat=True, bevel=0)
+        ball((.55, -.05, .62), (.03, .06, .03), 'f5c542', o)
+    elif name == 'stone':
+        ball((0, 0, .03), (.3, .24, .09), '8d8a9a', o)
+    elif name == 'tawa':
+        box((0, 0, -.14), (.62, .5, .24), '55505c', o)
+        ball((0, 0, 0), (.3, .26, .03), '23202f', o)
+        ball((0, 0, .035), (.23, .2, .012), 'e8b45a', o, line=.008)
+    elif name == 'rope':
+        stroke([(0, 0, 0), (.08, -.02, -.25), (.02, -.03, -.55), (.16, -.04, -.68)], .022, '8a6a3a', o)
+        _ring(o, .24, -.04, -.68, .09, .022, '8a6a3a')
+    elif name == 'door':
+        box((-.87, 0, 1.25), (1.72, .09, 2.42), '7a4a2c', o)
+        for z in (.7, 1.75):
+            box((-.87, -.06, z), (1.3, .03, .8), '8a5a36', o, line=.012)
+        ball((-1.55, -.09, 1.2), (.06, .04, .06), 'f5c542', o)
+    elif name == 'splash':
+        random.seed(17)
+        for _ in range(40):
+            a, r = random.uniform(0, math.tau), random.uniform(.05, .9)
+            ball((r * math.cos(a), r * .4 * math.sin(a), random.uniform(0, 1.2) * (1.1 - r)), (.045, .045, .09), 'dff4ff', o, line=0, flat=True)
+        for r in (.6, 1.1, 1.6):
+            _ring(o, 0, 0, .02, r, .025, 'bfe0ee', 'z')
     elif name == 'shutter':
         box((0, 0, 0), (1.02, .06, .92), '7a4a2c', o, line=.02)
         box((0, -.04, 0), (.04, .02, .9), '5a3420', o, line=0)
@@ -312,6 +371,11 @@ def camera_for(b, idx, t):
 
     def pt(n, tt):
         return place(n, b['chars'][n], k, tt, b['dur'])
+    if kind == 'track':
+        _, who, dist, lens, dz = b['cam']
+        h = place(who, b['chars'][who], k, t, b['dur'])
+        tgt = Vector((h.x, h.y, max(.8, h.z + dz)))
+        return tgt + Vector((.25, -dist, .55)), tgt, lens, h, .8
     if kind == 'free':
         _, p0, t0, lens, p1, t1, fst = b['cam']
         e = ease(u)
@@ -377,7 +441,11 @@ def set_frame(bi, f):
         show(ob, on)
         rot = Vector(pr.get('rot', (0, 0, 0)))
         sc_ = pr.get('scale', 1)
-        if pr.get('hand'):
+        if pr.get('swing'):
+            a0, a1, s0, s1 = pr['swing']
+            ob.location = origin + Vector(pr.get('pos', (0, 0, 0)))
+            ob.rotation_euler = (0, 0, a0 + (a1 - a0) * ease((t / b['dur'] - s0) / max(.01, s1 - s0)))
+        elif pr.get('hand'):
             who, side = pr['hand']
             m = CH[who].arms[side][2].matrix_world
             ob.location = m.translation + Vector(pr.get('pos', (0, -.02, 0)))
@@ -413,6 +481,10 @@ def set_frame(bi, f):
     if 'pots' in extra:
         for pot, home in extra['pots']:
             pot.location = home
+    for crown in SWAY:
+        crown.rotation_euler = (0, .09 * math.sin((b['t0'] + t) * (2.6 if 'rain' in b['fx'] else 1.3) + crown.location.x), 0)
+    if 'clouds' in extra:
+        extra['clouds'].location.x = ((b['t0'] + t) * .16) % 5 - 2.5
     raining = 'rain' in b['fx']
     show(rain, raining)
     if raining:
@@ -465,8 +537,8 @@ else:
     todo = range(a, min(z, len(index)), step)
     force = False
 for g in todo:
-    path = os.path.join(HERE, 'frames', f'{g:05d}.jpg')
     bi, f = index[g]
+    path = os.path.join(HERE, 'frames', f'b{bi:03d}_{f:04d}.jpg')
     if beats[bi]['card'] or (os.path.exists(path) and not force):
         continue
     set_frame(bi, f)

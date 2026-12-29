@@ -40,8 +40,8 @@ def clip(i):
 BEATS = []
 
 
-def B(set_, cam, line=None, dur=None, pre=.3, post=.45, sfx=(), fx=(), props=(), card=None, cap=None, **chars):
-    BEATS.append(dict(set=set_, cam=cam, line=line, dur=dur, pre=pre, post=post, sfx=list(sfx), fx=list(fx), props=list(props), card=card, cap=cap, chars=chars))
+def B(set_, cam, line=None, dur=None, pre=.3, post=.45, sfx=(), fx=(), props=(), card=None, cap=None, tags=(), **chars):
+    BEATS.append(dict(set=set_, cam=cam, line=line, dur=dur, pre=pre, post=post, sfx=list(sfx), fx=list(fx), props=list(props), card=card, cap=cap, tags=list(tags), chars=chars))
 
 
 def P(x=0, y=0, z=0, yaw=0, emo='neutral', arm='down', to=None, **kw):

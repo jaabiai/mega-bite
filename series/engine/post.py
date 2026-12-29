@@ -186,9 +186,8 @@ if sys.argv[1:] == ['audio']:
     sys.exit()
 
 # ---------- pictures ----------
-F = '/usr/share/fonts/opentype/malayalam/Manjari-Bold.otf'
+F = '/usr/share/fonts/truetype/malayalam/Uroob-Regular.ttf'
 font = lambda s: ImageFont.truetype(F, s, layout_engine=ImageFont.Layout.RAQM)
-CAP = font(40)
 W, H = 1280, 720
 INK = '#1b1233'
 
@@ -197,26 +196,47 @@ def text(im, xy, s, f, fill='white', stroke=5, sfill=INK):
     ImageDraw.Draw(im).multiline_text(xy, s, font=f, fill=fill, anchor='mm', align='center', stroke_width=stroke, stroke_fill=sfill, spacing=14)
 
 
-def chunks(b):
-    d = ImageDraw.Draw(Image.new('RGB', (1, 1)))
-    lines, cur = [], ''
-    for w in b['cap'].split():
-        if d.textlength((cur + ' ' + w).strip(), font=CAP) > 1100 and cur:
-            lines.append(cur)
-            cur = w
-        else:
-            cur = (cur + ' ' + w).strip()
-    lines.append(cur)
-    parts = ['\n'.join(lines[i:i + 2]) for i in range(0, len(lines), 2)]
-    total = sum(map(len, parts))
-    out, t = [], b['pre']
-    adur = b['adur'] or b['dur'] - b['pre'] - .4
-    for p in parts:
-        span = adur * len(p) / total
-        out.append((t, t + span, p))
-        t += span
-    out[-1] = (out[-1][0], out[-1][1] + .35, out[-1][2])
-    return out
+def comic(im, kind, s, t, x=None, y=None):
+    """Comic-book lettering: place box, name tag, sound word, thought cloud."""
+    if t < 0:
+        return
+    pop = min(1, .55 + t * 3)
+    layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    size = {'place': 46, 'name': 50, 'sfx': 76, 'think': 46}[kind]
+    f = font(size)
+    x0, y0, x1, y1 = d.multiline_textbbox((0, 0), s, font=f, align='center', spacing=8, anchor='mm')
+    w, h = x1 - x0 + 56, y1 - y0 + 34
+    x = x if x is not None else {'place': 40 + w / 2, 'name': 44 + w / 2}.get(kind, W / 2)
+    y = y if y is not None else {'place': 36 + h / 2, 'name': H - 44 - h / 2}.get(kind, 150)
+    box_ = [x - w / 2, y - h / 2, x + w / 2, y + h / 2]
+    mid = (x, y - (y0 + y1) / 2)
+    if kind in ('place', 'name'):
+        d.rectangle([box_[0] + 8, box_[1] + 8, box_[2] + 8, box_[3] + 8], fill=(27, 18, 51, 150))
+        d.rectangle(box_, fill='#fff3c4' if kind == 'place' else '#ffd23f', outline=INK, width=5)
+        d.multiline_text(mid, s, font=f, fill=INK, anchor='mm', align='center', spacing=8)
+    elif kind == 'think':
+        for i in range(14):
+            a = i * math.tau / 14
+            cx, cy = x + w * .5 * math.cos(a), y + h * .55 * math.sin(a)
+            d.ellipse([cx - 34, cy - 30, cx + 34, cy + 30], fill='white', outline=INK, width=5)
+        d.ellipse([x - w * .53, y - h * .58, x + w * .53, y + h * .58], fill='white')
+        for i, r in enumerate((18, 12, 7)):
+            d.ellipse([x - w * .3 - i * 34 - r, y + h * .8 + i * 30 - r, x - w * .3 - i * 34 + r, y + h * .8 + i * 30 + r], fill='white', outline=INK, width=4)
+        d.multiline_text(mid, s, font=f, fill=INK, anchor='mm', align='center', spacing=8)
+    else:
+        pts = []
+        for i in range(36):
+            a = i * math.tau / 36
+            k = 1.0 if i % 2 else .72
+            pts.append((x + w * .74 * k * math.cos(a), y + h * 1.05 * k * math.sin(a)))
+        d.polygon(pts, fill='#ffe14d', outline=INK, width=6)
+        d.multiline_text(mid, s, font=f, fill='#d8282f', anchor='mm', align='center', spacing=8, stroke_width=3, stroke_fill=INK)
+    if pop < 1:
+        big = layer.resize((int(W * pop), int(H * pop)))
+        layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        layer.paste(big, (int(x * (1 - pop)), int(y * (1 - pop))))
+    im.paste(layer, (0, 0), layer)
 
 
 def watch_face(d, cx, cy, r, hour, minute, rim='#c9a23a'):
@@ -351,26 +371,25 @@ ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fm
 yy, xx = np.mgrid[0:H, 0:W]
 r = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2)
 vig = Image.fromarray((255 * (1 - .3 * np.clip(r - .6, 0, 1))).astype(np.uint8)).convert('RGB')
-g = 0
-for b in beats:
-    cc = chunks(b) if b['cap'] else []
+for bi, b in enumerate(beats):
     fx = b['fx']
     for f in range(b['n']):
         t = f / FPS
         if b['card']:
             im = card(b, t)
         else:
-            im = Image.open(os.path.join(HERE, 'frames', f'{g:05d}.jpg')).convert('RGB')
+            im = Image.open(os.path.join(HERE, 'frames', f'b{bi:03d}_{f:04d}.jpg')).convert('RGB')
+            if im.size != (W, H):
+                im = im.resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.4, 60, 2))
             if 'night' in fx and 'lights' not in fx and b['set'] not in ('dam_night', 'room_night'):
-                im = ImageChops.multiply(im, Image.new('RGB', im.size, (170, 185, 250)))
+                im = ImageChops.multiply(im, Image.new('RGB', im.size, (215, 225, 255)))
             elif 'night' in fx:
-                im = ImageChops.multiply(im, Image.new('RGB', im.size, (205, 212, 255)))
+                im = ImageChops.multiply(im, Image.new('RGB', im.size, (235, 238, 255)))
             if 'evening' in fx:
-                im = ImageChops.multiply(im, Image.new('RGB', im.size, (205, 210, 235)))
+                im = ImageChops.multiply(im, Image.new('RGB', im.size, (235, 236, 248)))
             if 'tense' in fx:
                 im = ImageEnhance.Color(ImageEnhance.Contrast(im).enhance(1.08)).enhance(.85)
             im = ImageChops.multiply(im, vig)
-        g += 1
         for x in fx:
             if x.startswith('flash@'):
                 q = t - float(x[6:]) * b['dur']
@@ -394,9 +413,13 @@ for b in beats:
             im = ImageEnhance.Brightness(im).enhance(min(1, t / .9))
         if 'dark@.0' in fx:
             im = ImageEnhance.Brightness(im).enhance(min(1, .15 + t / 1.6))
-        for s, e, p in cc:
-            if s <= t < e:
-                text(im, (640, 650), p, CAP)
+        for tag in b['tags']:
+            kind, s = tag[0], tag[1]
+            o = tag[2] if len(tag) > 2 else {}
+            at = o.get('at', .15)
+            at = at * b['dur'] if isinstance(at, float) and at < 1 else at
+            if at <= t < at + o.get('for', 99):
+                comic(im, kind, s, t - at, o.get('x'), o.get('y'))
         ff.stdin.write(im.tobytes())
 ff.stdin.close()
 ff.wait()

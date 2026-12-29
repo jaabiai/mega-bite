@@ -117,3 +117,21 @@ sub("""        self.food = ball((0, -.47, -.17), (.11, .09, .085), '8a4a1f', H)
 head = head.replace("h.kind == 'thief'", "h.kind == 'thief'")
 open('ep1/film.py', 'w').write(head + places + open('world.py').read())
 print('ok')
+
+# ----- later patches: a bare foot after the theft, and palm crowns that sway -----
+s = open('ep1/film.py').read()
+def patch(a, b):
+    global s
+    assert a in s, a[:60]
+    s = s.replace(a, b, 1)
+patch("ball((0, -.07, -.47), (.11, .17, .07), '3a2430', h, line=.018)",
+      "self.__dict__.setdefault('shoes', []).append(ball((0, -.07, -.47), (.11, .17, .07), '3a2430', h, line=.018))\n            self.__dict__.setdefault('bare', []).append(ball((0, -.06, -.47), (.085, .14, .05), skin, h, line=.015))")
+patch("def pose_human(", "def set_feet(h, bare):\n    for k, (shoe, foot) in enumerate(zip(h.shoes, h.bare)):\n        show(shoe, not (bare and k == 0))\n        show(foot, bool(bare and k == 0))\n\n\ndef pose_human(")
+patch("            POSE[name](c, p, pp, b, t, origin, b['who'] == name)\n", "            POSE[name](c, p, pp, b, t, origin, b['who'] == name)\n            if hasattr(c, 'shoes'):\n                set_feet(c, stage(p, t)[0].get('barefoot'))\n")
+patch("def palm(parent, x, y, h=2.6):\n    limb((x, y, 0), (x + .15, y, h), .12, '5a3a26', parent)\n",
+      "SWAY = []\n\n\ndef palm(parent, x, y, h=2.6):\n    limb((x, y, 0), (x + .15, y, h), .12, '5a3a26', parent)\n    crown = empty((x + .15, y, h), parent)\n    SWAY.append(crown)\n")
+patch("""        stroke([(x + .15, y - .05, h), (x + .15 + .6 * math.cos(a), y - .05, h + .15 + .4 * math.sin(a)),
+                (x + .15 + 1.15 * math.cos(a), y - .05, h - .1 + .7 * math.sin(a))], .08, '2e8a57', parent)""",
+      """        stroke([(0, -.05, 0), (.6 * math.cos(a), -.05, .15 + .4 * math.sin(a)),
+                (1.15 * math.cos(a), -.05, -.1 + .7 * math.sin(a))], .08, '2e8a57', crown)""")
+open('ep1/film.py', 'w').write(s)
