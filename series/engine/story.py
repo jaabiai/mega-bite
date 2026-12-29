@@ -1,13 +1,13 @@
 W = ['rain']
 # ===== 1. the dam, ten years ago =====
-B('dam_night', F((-6.0, -1.4, 1.5), (-2.5, -.3, .9), 42, (-3.6, -1.2, 1.3), (-.5, -.3, .9), 4), None, 3.6, fx=W + ['night', 'fadein'],
+B('dam_night', F((-9.0, -2.0, 2.3), (-2.5, -.3, .9), 42, (-6.2, -1.8, 2.0), (-.5, -.3, .9), 5), None, 3.6, fx=W + ['night', 'fadein'],
   suresh=P(-3.8, -.35, 0, 1.57, 'scared', 'torch', to=(-.8, -.35, 0)), props=[Q('torch', (0, 0, -.02), hand=('suresh', 1), rot=(0, 0, -1.57), scale=.7)], sfx=[('thunder', .2, .7), ('steps', 0, .7)])
-B('dam_night', F((-1.6, -2.2, .25), (-.9, -.35, .25), 55, (1.2, -2.2, .25), (1.6, -.35, .25), 2), None, 2.4, fx=W + ['night'],
+B('dam_night', F((-1.6, -4.2, .45), (-.9, -.35, .4), 55, (1.2, -4.2, .45), (1.6, -.35, .4), 2.5), None, 2.4, fx=W + ['night'],
   suresh=P(-1.6, -.35, 0, 1.57, 'scared', 'torch', to=(1.4, -.35, 0)), props=[Q('torch', (0, 0, -.02), hand=('suresh', 1), rot=(0, 0, -1.57), scale=.7)], sfx=[('steps', 0, .9)])
-B('dam_night', F((.4, -3.0, 1.0), (.4, -.35, .98), 110, (.4, -2.7, .98), (.4, -.35, .96), 2.5), None, 2.4, fx=W + ['night'],
+B('dam_night', F((.4, -3.6, 1.0), (.4, -.35, .92), 80, (.4, -3.1, .98), (.4, -.35, .9), 2.5), None, 2.4, fx=W + ['night'],
   suresh=P(.4, -.35, 0, 0, 'scared', 'down'), props=[Q('pocketboat', (.16, -.31, .99), on='suresh')], sfx=[('thunder2', .6, .5)])
 C('watch', 2.2, sfx=[('tick', 0, .6)])
-B('dam_night', F((-1.9, -1.25, 1.95), (.5, -.3, 1.6), 50, (-1.4, -1.0, 1.9), (.5, -.3, 1.65), 1.4), 0, fx=W + ['night'], post=.5,
+B('dam_night', F((-3.4, -2.3, 2.2), (.5, -.3, 1.45), 50, (-2.7, -1.9, 2.1), (.5, -.3, 1.5), 2), 0, fx=W + ['night'], post=.5,
   suresh=P(.4, -.35, 0, 1.75, 'scared', 'ear'), props=[Q('phone', (0, -.02, -.05), hand=('suresh', 1))], cap=None)
 B('dam_night', F((-2.5, -2.6, 1.4), (.4, -.3, .5), 40, (-1.8, -2.1, 1.0), (.5, -.35, .2), 3), None, 4.2, fx=W + ['night', 'flash@0', 'shake@0'],
   props=[Q('torch', (.4, -.5, .1), spin=2.4)], sfx=[('thunder', 0, 1.0), ('howl', 1.6, .5)], post=.5)
@@ -37,7 +37,7 @@ B('dining', ('two', 'appu', 'amma'), 12, appu=P(-.5, .55, 0, .9, 'angry', 'down'
 B('dining', ('med', 'appu'), 13, appu=P(-.5, .55, 0, .2, 'bored', 'chin', sit=True, hz=-.35))
 B('dining', F((-.6, -4.4, 2.0), (-1.9, .8, 1.2), 55, (-1.0, -3.8, 1.8), (-2.2, .9, 1.15), 2), None, 2.4,
   amma=P(1.0, .6, 0, -1.6, 'sad', 'down', to=(-1.9, .95, 0), then=[(.75, dict(yaw=3.0, arm='offer'))]), sfx=[('steps', 0, .3)])
-B('dining', F((-1.0, -.9, 1.55), (-2.2, 1.05, .95), 85, (-1.3, -.5, 1.4), (-2.25, 1.05, .95), 1.0), None, 2.4,
+B('dining', F((-.2, -2.6, 1.7), (-2.0, .95, .95), 65, (-.6, -2.0, 1.55), (-2.1, .95, .95), 1.6), None, 2.4,
   amma=P(-1.9, .95, 0, -1.3, 'scared', 'offer'), props=[Q('key', (-.03, -.06, -.02), hand=('amma', 1), rot=(0, 1.3, 0))], sfx=[('keys', .5, .7)])
 
 # ===== 4. the neighbour =====
@@ -105,19 +105,20 @@ B('drain', ('two', 'appu', 'dog'), 37, fx=R + ['dropped'], appu=P(-.45, -.1, 0, 
   dog=P(.4, 0, -.45, -1.3, 'plead', swim=True, to=(.3, -.08, -.3)), props=[CHN], sfx=[('splash', .5, .5), ('whine', 2.0, .4)])
 B('drain', ('med', 'appu'), 38, fx=R + ['dropped'], appu=P(-.5, -.1, 0, .2, 'happy', 'hold'), dog=P(-.24, -.62, -.08, .7, 'happy', held=True),
   props=[Q('chain', (-.2, -.72, .62), rot=(0, 1.2, 0)), Q('key', (.0, -.74, .16), rot=(0, 1.57, 0))], sfx=[('splash', 0, .7)])
-B('drain', F((.3, -2.6, 1.1), (-.35, -.4, .65), 80, (.1, -2.2, 1.05), (-.4, -.4, .6), 1.2), None, 2.6, fx=R + ['dropped'], appu=P(-.5, -.1, 0, .2, 'happy', 'hold'),
-  dog=P(-.24, -.62, -.08, .7, 'happy', held=True), props=[Q('key', (.0, -.74, .5), to=(-.45, -.42, .5), rot=(0, 1.57, 0), before=.85)], sfx=[('keys', .6, .7)])
+B('drain', F((-1.5, -4.0, 1.4), (-.35, -.5, .65), 75, (-1.3, -3.4, 1.3), (-.45, -.5, .62), 2), None, 2.6, fx=R + ['dropped'], appu=P(-.5, -.1, 0, .2, 'happy', 'hold'),
+  dog=P(-.24, -.62, -.08, .7, 'happy', held=True), props=[Q('key', (-.12, -1.05, .75), to=(-.66, -.5, .5), rot=(0, 1.3, 0), before=.85, scale=1.5)], sfx=[('keys', .6, .7)])
 B('drain', ('wide', -.4, 5.4), None, 3.2, fx=R + ['dropped', 'flash@.45', 'shake@.45', 'whiteout@.7'], appu=P(-.5, -.1, 0, 0, 'happy', 'hold', then=[(.42, dict(emo='shock'))]),
   dog=P(-.24, -.62, -.08, .7, 'happy', held=True, then=[(.45, dict(emo='surprised'))]), sfx=[('thunder', 'at:.45', 1.0), ('heartbeat', 'at:.75', .9)])
 C('black', 2.4, sfx=[('heartbeat', .2, .9)])
 
 # ===== 7. next morning =====
-LIE = P(-.4, 0, 0, 0, 'sleep', 'down', lie=True)
+LIE = P(-.4, 0, 0, 0, 'sleep', 'clutch', lie=True)
+BED = F((-.3, -4.6, 2.9), (-.55, .1, .8), 50, (-.3, -4.1, 2.7), (-.6, .1, .8), 2.5)
 CLOTH = Q('cloth', (-1.14, -.42, .83), rot=(0, 1.45, 0))
-B('room_morning', ('wide', -.2, 5.4), None, 2.8, fx=['fadein'], appu=LIE, amma=P(-.55, .72, 0, -.3, 'sad', 'reach', crouch=True), props=[CLOTH])
-B('room_morning', ('two', 'appu', 'amma'), 39, appu=LIE, amma=P(-.55, .72, 0, -.3, 'emotional', 'reach', crouch=True, then=[('ആ ഒരു', dict(arm='chin', hz=.35))]), props=[CLOTH])
-B('room_morning', ('two', 'appu', 'amma'), 40, appu=P(-.4, 0, 0, 0, 'sleepy', 'down', lie=True), amma=P(-.55, .72, 0, -.3, 'surprised', 'chin', crouch=True), props=[CLOTH])
-B('room_morning', ('med', 'amma'), 41, post=.8, amma=P(-.55, .72, 0, -.3, 'sad', 'down', then=[(.65, dict(yaw=1.4, to=(2.6, .5, 0)))]), appu=LIE, props=[CLOTH], sfx=[('steps', 'at:.7', .3)])
+B('room_morning', BED, None, 2.8, fx=['fadein'], appu=LIE, amma=P(-2.05, .15, 0, 1.15, 'sad', 'reach', crouch=True), props=[CLOTH])
+B('room_morning', BED, 39, appu=LIE, amma=P(-2.05, .15, 0, 1.15, 'emotional', 'reach', crouch=True, then=[('ആ ഒരു', dict(arm='chin', hz=.35))]), props=[CLOTH])
+B('room_morning', BED, 40, appu=P(-.4, 0, 0, 0, 'sleepy', 'clutch', lie=True), amma=P(-2.05, .15, 0, 1.15, 'surprised', 'chin', crouch=True), props=[CLOTH])
+B('room_morning', BED, 41, post=.8, amma=P(-2.05, .15, 0, 1.15, 'sad', 'down', then=[(.65, dict(yaw=1.4, to=(2.6, .5, 0)))]), appu=LIE, props=[CLOTH], sfx=[('steps', 'at:.7', .3)])
 B('room_morning', ('two', 'appu', 'dog'), 42, appu=LIE, dog=P(1.45, .9, .55, -.7, 'happy'), props=[CLOTH], sfx=[('bark', 0, .25)])
 B('room_morning', ('cu', 'appu'), 43, appu=LIE | dict(emo='sleep'), props=[CLOTH], cap=None)
 B('room_morning', ('cu', 'dog'), 44, dog=P(1.45, .9, .55, -.35, 'sad', then=[('അതൊന്നും', dict(emo='bored'))]))
@@ -186,16 +187,16 @@ TRIO = dict(appu=P(-.9, -.35, 0, .5, 'surprised', 'down'), neethu=P(.5, -.35, 0,
 B('dam_eve', F((-5.5, -8.5, 3.6), (.6, 4.0, .6), 38, (-2.4, -7.0, 2.4), (.6, 4.0, .9), 8), None, 4.0, fx=['fadein', 'tense'],
   appu=P(-3.0, -.35, 0, 1.57, 'neutral', 'down', to=(-.9, -.35, 0)), neethu=P(-4.2, -.35, 0, 1.57, 'happy', 'selfie', to=(-2.1, -.35, 0)), dog=P(-1.9, -.6, 0, 1.57, 'happy', to=(.2, -.6, 0)), props=[STICK], sfx=[('boom', .2, .5), ('steps', .5, .4)])
 B('dam_eve', ('wide', -.3, 5.8), 81, neethu=P(.3, -.45, 0, -.2, 'happy', 'selfie', then=[('പത്തിരുപത്', dict(emo='surprised'))]), appu=P(-1.3, -.2, 0, 2.5, 'surprised', 'down'), dog=P(-2.3, -.5, 0, 2.4, 'alert'), props=[STICK])
-B('dam_eve', F((-1.6, -3.4, 2.0), (.4, 3.0, 1.0), 55, (-1.4, -2.9, 1.95), (.6, 4.0, 1.05), 2.4), 82, appu=P(-.9, -.35, 0, 2.3, 'surprised', 'point'))
+B('dam_eve', F((-.5, -4.0, 2.1), (-.2, 3.0, 1.0), 50, (-.3, -3.5, 2.05), (.2, 4.0, 1.05), 2.4), 82, appu=P(-1.7, -.35, 0, 2.3, 'surprised', 'point'))
 B('dam_eve', F((.6, 2.0, .9), (1.2, 8.0, .7), 55, (1.2, 4.4, 1.05), (1.2, 8.0, 1.0), 4), 83, fx=['rec'], sfx=[('zoom', 1.8, .6)])
-B('dam_eve', F((1.2, 5.2, 1.05), TW, 85, (1.2, 5.9, 1.02), TW, 2), 84, pre=.6, post=.9, fx=['tense'], sfx=[('tick', 0, .5)])
+B('dam_eve', F((1.2, 4.4, 1.05), TW, 68, (1.2, 5.2, 1.02), TW, 2), 84, pre=.6, post=.9, fx=['tense'], sfx=[('tick', 0, .5)])
 B('dam_eve', ('med', 'dog'), 85, dog=P(-1.0, -.6, 0, 1.9, 'angry', to=(-1.7, -.75, 0), then=[('പോകാം', dict(yaw=.5, emo='alert'))]), sfx=[('growl', 0, .6)])
 B('dam_eve', ('two', 'appu', 'dog'), 86, appu=P(-.6, -.35, 0, -1.0, 'surprised', 'shrug'), dog=P(-1.8, -.7, 0, .9, 'alert'))
 B('dam_eve', ('cu', 'dog'), 87, dog=P(-1.8, -.7, 0, .3, 'scared', then=[('ആ വഴി', dict(hz=1.0))]), fx=['tense'])
 B('dam_eve', ('two', 'appu', 'neethu'), 88, appu=P(-.9, -.35, 0, .9, 'neutral', 'down'), neethu=P(.5, -.35, 0, -.8, 'scared', 'phone', then=[('ആ ഗോപുര', dict(arm='point', yaw=-2.3))]), props=[Q('phone', (0, -.04, -.02), hand=('neethu', 0))], fx=['tense'])
 B('dam_eve', ('cu', 'appu'), 89, appu=P(-.9, -.35, 0, .7, 'suspicious', 'shrug'), fx=['tense'])
-B('dam_eve', F((1.2, 4.6, .15), (1.2, 8.0, .1), 75, (1.2, 6.0, -.05), (1.2, 8.0, -.12), 2), 90, pre=.6, post=1.2, fx=['rec', 'figure', 'tense'], sfx=[('boom', 'at:.8', .8), ('zoom', .2, .5)])
-B('dam_eve', ('cu', 'appu'), None, 1.6, appu=P(-.9, -.35, 0, 2.2, 'shock', 'down'), fx=['tense'])
+B('dam_eve', F((1.2, 4.0, .25), (1.2, 8.0, .1), 58, (1.2, 5.4, .05), (1.2, 8.0, -.08), 2), 90, pre=.6, post=1.2, fx=['rec', 'figure', 'tense'], sfx=[('boom', 'at:.8', .8), ('zoom', .2, .5)])
+B('dam_eve', F((.5, 1.9, 2.0), (-.9, -.35, 1.4), 62, (.35, 1.6, 1.95), (-.9, -.35, 1.45), 1.4), None, 1.6, appu=P(-.9, -.35, 0, 2.2, 'shock', 'down'), fx=['tense'])
 B('dam_eve', F((1.2, 3.6, .3), (1.2, 8.0, .1), 70, (1.2, 4.0, .25), (1.2, 8.0, .05), 3), None, 1.8, fx=['tense'], sfx=[('bell', 1.2, .8)])
 B('dam_eve', ('wide', .3, 6.4), 91, mash=P(3.0, -.4, 0, -1.3, 'neutral', 'bars', to=(1.8, -.4, 0)), appu=P(-.9, -.35, 0, 1.2, 'shock', 'down'), neethu=P(.3, -.35, 0, 1.2, 'scared', 'phone'), dog=P(-2.0, -.7, 0, 1.2, 'alert'),
   props=[Q('cycle', (2.9, -.4, 0), to=(1.7, -.4, 0)), Q('phone', (0, -.04, -.02), hand=('neethu', 0))])
@@ -206,7 +207,7 @@ C('deleted', 2.6, sfx=[('beep', .5, .7)])
 B('dam_eve', ('two', 'appu', 'neethu'), 94, post=1.4, appu=P(-.9, -.35, 0, .8, 'shock', 'down'), neethu=P(.5, -.35, 0, -.8, 'scared', 'phone'), props=[Q('phone', (0, -.04, -.02), hand=('neethu', 0))], fx=['tense'], sfx=[('heartbeat', 'at:.7', .6)])
 
 # ===== 11. supper =====
-R2 = ['rain', 'night', 'lights']
+R2 = ['rainsnd', 'night', 'lights']
 KT = Q('key', (.05, -.3, .73), rot=(0, 0, .5))
 AS = P(-.5, .55, 0, .8, 'neutral', 'offer', sit=True)
 B('dining_night', F((0, -5.6, 2.3), (0, .4, 1.3), 48, (0, -4.9, 2.1), (0, .4, 1.3), 3), None, 2.6, fx=R2,
@@ -226,7 +227,7 @@ B('dining_night', F((.4, -5.4, 2.2), (.9, .9, 1.6), 45, (.8, -4.4, 2.0), (1.4, 1
 C('clock', 5.0, sfx=[('tick', 0, .9), ('boom', 3.4, .7)])
 B('yard_night', ('wide', 0, 6.6), None, 3.0, fx=['night', 'tense'], dog2=P(1.0, -.3, 0, .9, 'alert'), sfx=[('howl', .1, .7), ('howl', 1.0, .45), ('howl', 1.8, .3)])
 B('yard_night', ('cu', 'dog2'), 101, fx=['night', 'tense'], dog2=P(1.0, -.3, 0, .2, 'alert'), post=.8, sfx=[('howl', 0, .25)])
-B('room_night', ('med', 'appu'), None, 2.0, fx=['night', 'tense'], appu=P(-.4, 0, 0, 0, 'sleep', 'down', lie=True, then=[(.45, dict(lie=False, sit=True, emo='shock', arm='shock'))]), sfx=[('howl', 0, .5)])
+B('room_night', F((-.4, -4.8, 2.3), (-.4, 0, 1.2), 52, (-.4, -4.3, 2.2), (-.4, 0, 1.25), 2), None, 2.0, fx=['night', 'tense'], appu=P(-.4, 0, 0, 0, 'sleep', 'down', lie=True, then=[(.45, dict(lie=False, sit=True, emo='shock', arm='shock'))]), sfx=[('howl', 0, .5)])
 B('yard_night', ('cu', 'dog'), 102, fx=['rain', 'night', 'tense'], dog=P(-.5, -.3, 0, .3, 'scared'), post=.8)
 AN = P(-1.6, -.2, 0, 1.0, 'scared', 'explain', crouch=True)
 B('yard_night', ('wide', -.4, 5.8), None, 2.6, fx=['rain', 'night', 'tense'], dog=P(.0, -.3, 0, 2.5, 'scared', shiver=True), appu=P(-3.6, -.2, 0, 1.3, 'scared', 'torch', to=(-1.6, -.2, 0)), sfx=[('steps', 0, .6), ('whine', 1.4, .5)])
@@ -234,8 +235,8 @@ B('yard_night', ('two', 'appu', 'dog'), 103, fx=['rain', 'night', 'tense'], appu
 B('yard_night', ('cu', 'dog'), 104, pre=.8, fx=['rain', 'night', 'tense'], dog=P(.0, -.3, 0, -.5, 'scared', shiver=True))
 B('yard_night', ('cu', 'appu'), 105, fx=['rain', 'night', 'tense'], appu=P(-1.6, -.2, 0, .9, 'angry', 'explain', crouch=True))
 B('yard_night', ('cu', 'dog'), 106, pre=1.2, post=1.2, fx=['rain', 'night', 'tense'], dog=P(.0, -.3, 0, -.2, 'scared', shiver=True), sfx=[('thunder', 'at:.75', .8), ('heartbeat', .2, .7)])
-B('room_night', F((-.6, -5.0, 2.0), (-1.7, .9, 1.0), 55, (-1.4, -3.6, 1.7), (-2.6, 1.1, .9), 2), None, 2.6, fx=['night', 'tense'],
-  appu=P(.4, -.2, 0, -1.2, 'scared', 'down', to=(-1.9, .5, 0), then=[(.8, dict(arm='reach', crouch=True))]), sfx=[('vibrate', 0, .9), ('vibrate', 1.3, .9), ('steps', .3, .4)])
+B('room_night', F((.2, -4.9, 2.2), (-1.3, .3, 1.0), 52, (-.3, -3.9, 1.9), (-1.7, .1, .95), 2), None, 2.6, fx=['night', 'tense'],
+  appu=P(.4, -.2, 0, -1.2, 'scared', 'down', to=(-1.65, .05, 0), then=[(.8, dict(arm='reach', crouch=True))]), sfx=[('vibrate', 0, .9), ('vibrate', 1.3, .9), ('steps', .3, .4)])
 C('call', None, 107, post=1.6, sfx=[('vibrate', 0, .9), ('vibrate', 1.6, .9), ('vibrate', 3.2, .7)])
 B('room_night', ('cu', 'appu'), 108, pre=1.2, post=1.0, fx=['night', 'tense'], appu=P(-1.2, -.3, 0, .2, 'scared', 'ear'), props=[Q('phone', (0, -.02, -.05), hand=('appu', 1))], sfx=[('static', 0, .5), ('splash', .5, .2)])
 C('call_on', None, 109, pre=.8, post=1.4, sfx=[('static', 0, .7), ('splash', .2, .35)])

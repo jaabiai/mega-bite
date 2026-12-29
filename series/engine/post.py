@@ -146,8 +146,8 @@ for b in beats:
         at_ = float(at[3:]) * b['dur'] if isinstance(at, str) else at
         bn += 1
         add(fxa, synth_steps(max(.6, b['dur'] - at_)) if name == 'steps' else SOUNDS[name](bn), t0 + at_, vol)
-    key = 'silent' if b['card'] in ('clock', 'call', 'call_on', 'black') else 'tense' if 'tense' in b['fx'] else 'rain' if 'rain' in b['fx'] else 'night' if 'night' in b['fx'] else 'day'
-    rain = 'rain' in b['fx']
+    key = 'silent' if b['card'] in ('clock', 'call', 'call_on', 'black') else 'tense' if 'tense' in b['fx'] else 'rain' if 'rain' in b['fx'] or 'rainsnd' in b['fx'] else 'night' if 'night' in b['fx'] else 'day'
+    rain = 'rain' in b['fx'] or 'rainsnd' in b['fx']
     if runs and runs[-1][0] == (key, rain):
         runs[-1][2] += b['dur']
     else:

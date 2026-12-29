@@ -16,7 +16,12 @@ def load(f):
     return _cache[f]
 
 
+PREVIEW = bool(os.environ.get('PREVIEW'))
+
+
 def clip(i):
+    if PREVIEW and not os.path.exists(os.path.join(ROOT, 'voice', f'{i:03d}.wav')):
+        return np.zeros(int((.8 + .075 * len(LINES[i][3])) * SR), np.float32), 0
     a = load(os.path.join(ROOT, 'voice', f'{i:03d}.wav'))
     w = SR // 100
     env = np.array([np.sqrt(np.mean(a[j:j + w] ** 2)) for j in range(0, len(a) - w, w)])
@@ -65,7 +70,7 @@ def when(b, w):
     key = w.replace(' ', '')
     if key in text:
         return b['pre'] + b['chars_t'][text.index(key)][1]
-    print('word not found', b['line'], w)
+    print('word not found', b['line'], w, file=__import__('sys').stderr)
     return .5 * b['dur']
 
 
@@ -75,7 +80,7 @@ def build():
         al = json.load(open(os.path.join(ROOT, 'align1.json')))
     t = 0.0
     # until every take exists, stop at the first beat whose voice is missing
-    for k, b in enumerate(BEATS):
+    for k, b in enumerate([] if PREVIEW else BEATS):
         if b['line'] is not None and b['line'] != 48 and not os.path.exists(os.path.join(ROOT, 'voice', f"{b['line']:03d}.wav")):
             del BEATS[k:]
             break

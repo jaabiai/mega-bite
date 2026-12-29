@@ -1261,7 +1261,7 @@ def set_frame(bi, f):
     raining = 'rain' in b['fx']
     show(rain, raining)
     if raining:
-        rain.location = origin
+        rain.location = origin + Vector((0, -1.5 if sname == 'doorstep' else 0, 0))
         for d, x, y, z in drops:
             d.location = (x, y, (z - (b['t0'] + t) * 5.5) % 4.5)
     if 'ripple' in extra:
