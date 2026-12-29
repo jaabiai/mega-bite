@@ -258,12 +258,21 @@
       }, 5000);
     };
 
+    // an ad is never cut off or covered: if the room reserved for it on this screen cannot hold a 100 px tall ad plus its
+    // label (a very small phone, a short cover), the ad slide is simply skipped
+    const adFits = (slide) => {
+      const room = $('.slide-ad', slide);
+      return !!room && room.clientHeight >= 120 && room.clientWidth >= 280;
+    };
     const show = (n) => {
       const next = (n + slides.length) % slides.length;
       if (next === index) return;
       index = next;
       paint();
-      if (isAd(slides[index])) askAd(slides[index]);
+      if (isAd(slides[index])) {
+        if (adFits(slides[index])) askAd(slides[index]);
+        else dropAd(slides[index]);
+      }
     };
     const stop = () => { clearTimeout(timer); timer = null; };
     const tick = () => {
