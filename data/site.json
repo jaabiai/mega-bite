@@ -82,13 +82,13 @@
   "adsense": {
     "publisherId": "ca-pub-3202834232978026",
     "slots": {
-      "article": "",
-      "slide": "",
-      "feed": ""
+      "article": "8838269615",
+      "slide": "6230977096",
+      "feed": "2272861263"
     },
     "placements": {
-      "blogSlides": true,
-      "shopSlides": true,
+      "blogSlides": false,
+      "shopSlides": false,
       "shopFeed": true
     },
     "slideEvery": 2,
