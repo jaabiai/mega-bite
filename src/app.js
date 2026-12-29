@@ -261,36 +261,59 @@
     // The ad slide has no <ins> until it is shown (see build.js, adSlideHtml). AdSense fills the first unfilled <ins> in the
     // page for each push(), so the <ins> is made, put in and pushed in one go, once the AdSense script is ready and every
     // ad that is part of the page has had its push: then the new one is the only one left to fill.
+    // If Google has no ad for the first ad unit, the same request is made once more with a second unit (data-ad-alt, the
+    // wide-ad unit that fills on the page) before the slide is given up; ?adsdebug shows which unit answered.
+    const libReady = () => {
+      const lib = window.adsbygoogle;
+      return !!(lib && (lib.loaded || lib.push !== Array.prototype.push)); // the script is ready once it has replaced the plain array's push
+    };
     const askAd = (slide) => {
       if (slide.dataset.asked) return;
       slide.dataset.asked = '1';
+      const slots = [slide.dataset.adSlot, slide.dataset.adAlt].filter((v, k, all) => v && all.indexOf(v) === k);
       const giveUp = Date.now() + 4000;
-      const go = () => {
-        if (!slide.isConnected) return;
-        if (!slide.classList.contains('is-active')) { delete slide.dataset.asked; return; } // moved on: ask again when it is next shown
-        const lib = window.adsbygoogle;
-        if (!(lib && (lib.loaded || lib.push !== Array.prototype.push))) { // the script is ready once it has replaced the plain array's push
-          if (Date.now() < giveUp) setTimeout(go, 250); else dropAd(slide, 'AdSense script not ready');
-          return;
-        }
+      const request = (n) => {
+        const slot = slots[n];
+        const tag = '…' + slot.slice(-4);
         const ins = document.createElement('ins');
         ins.className = 'adsbygoogle';
         ins.style.display = 'block';
         ins.setAttribute('data-ad-client', slide.dataset.adClient || '');
-        ins.setAttribute('data-ad-slot', slide.dataset.adSlot || '');
+        ins.setAttribute('data-ad-slot', slot);
         ins.setAttribute('data-ad-format', 'horizontal');
         ins.setAttribute('data-full-width-responsive', 'false');
         $('.ad-box', slide).appendChild(ins);
-        note('ad asked for, room ' + $('.slide-ad', slide).clientWidth + 'x' + $('.slide-ad', slide).clientHeight);
-        try { lib.push({}); } catch { dropAd(slide, 'push failed'); return; }
-        new MutationObserver((_, watch) => {
-          if (ins.getAttribute('data-ad-status') === 'unfilled') { watch.disconnect(); dropAd(slide, 'Google had no ad to show (unfilled)'); }
-          else if (ins.getAttribute('data-ad-status') === 'filled') { watch.disconnect(); note('ad slide filled, ' + ins.clientWidth + 'x' + ins.clientHeight); }
-        }).observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
-        if (ins.getAttribute('data-ad-status') === 'filled') note('ad slide filled, ' + ins.clientWidth + 'x' + ins.clientHeight);
-        setTimeout(() => {
-          if (ins.isConnected && !ins.querySelector('iframe') && ins.getAttribute('data-ad-status') !== 'filled') dropAd(slide, 'no answer in 5 s');
-        }, 5000);
+        note('ad asked for (unit ' + tag + '), room ' + $('.slide-ad', slide).clientWidth + 'x' + $('.slide-ad', slide).clientHeight);
+        try { window.adsbygoogle.push({}); } catch { dropAd(slide, 'push failed'); return; }
+        let over = false;
+        let timer5;
+        const watch = new MutationObserver(() => {
+          const st = ins.getAttribute('data-ad-status');
+          if (st === 'unfilled') end('Google had no ad to show (unfilled)');
+          else if (st === 'filled') end('', true);
+        });
+        const end = (why, ok) => {
+          if (over) return;
+          over = true;
+          watch.disconnect();
+          clearTimeout(timer5);
+          if (ok) { note('ad slide filled (unit ' + tag + '), ' + ins.clientWidth + 'x' + ins.clientHeight); return; }
+          if (n + 1 < slots.length && slide.isConnected) { note('unit ' + tag + ': ' + why + ' — trying the other unit'); ins.remove(); request(n + 1); return; }
+          dropAd(slide, why);
+        };
+        watch.observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
+        if (ins.getAttribute('data-ad-status') === 'filled') end('', true);
+        else if (ins.getAttribute('data-ad-status') === 'unfilled') end('Google had no ad to show (unfilled)');
+        timer5 = setTimeout(() => { if (ins.isConnected && !ins.querySelector('iframe')) end('no answer in 5 s'); }, 5000);
+      };
+      const go = () => {
+        if (!slide.isConnected) return;
+        if (!slide.classList.contains('is-active')) { delete slide.dataset.asked; return; } // moved on: ask again when it is next shown
+        if (!libReady()) {
+          if (Date.now() < giveUp) setTimeout(go, 250); else dropAd(slide, 'AdSense script not ready');
+          return;
+        }
+        request(0);
       };
       go();
     };
@@ -301,9 +324,14 @@
       const room = $('.slide-ad', slide);
       return !!room && room.clientHeight >= 120 && room.clientWidth >= 280;
     };
-    const show = (n) => {
+    const show = (n, hops = 0) => {
       const next = (n + slides.length) % slides.length;
       if (next === index) return;
+      // the AdSense script is not loaded yet (slow connection): pass this ad slide by, it stays in the show for its next turn
+      if (isAd(slides[next]) && !libReady() && hops < slides.length) {
+        note('ad slide skipped for now: AdSense script not loaded yet');
+        return show(next + (n < index ? -1 : 1), hops + 1);
+      }
       index = next;
       paint();
       if (isAd(slides[index])) {
