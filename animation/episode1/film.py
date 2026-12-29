@@ -58,14 +58,25 @@ class Human:
             for z in (-.3, -.14, .02):
                 self._cone((0, 0, z), .355 - (z + .3) * .14, .352 - (z + .3) * .14, .025, 'e9e4f5', T)
         self.arms = []
+        self.hands = []
         for s in (-1, 1):
             sh = joint((s * .31, 0, .5), T)
             seg(sh, .36, .085, c['top'])
             el = joint((0, 0, -.36), sh)
             seg(el, .32, .065, skin)
             hand = joint((0, 0, -.34), el)
-            ball((0, 0, 0), (.095, .085, .105), skin, hand)
+            hand.scale = (1.3, 1.3, 1.3)
+            ball((0, 0, -.028), (.068, .044, .066), skin, hand, line=.012)
+            fingers = []
+            for n in range(4):  # index first, on the body side
+                fj = joint((s * (n - 1.5) * .036, 0, -.072), hand)
+                ln = (.085, .095, .09, .07)[n]
+                limb((0, 0, 0), (0, 0, -ln), .0175, skin, fj, line=.008)
+                fingers.append(fj)
+            th = joint((-s * .058, -.012, -.02), hand)
+            limb((0, 0, 0), (0, 0, -.066), .021, skin, th, line=.008)
             self.arms.append((sh, el, hand, s))
+            self.hands.append((s, fingers, th))
         self.head = joint((0, 0, 1.5), self.body)
         self._face(self.head, skin)
         getattr(self, '_hair_' + kind)(self.head, c['hair'])
@@ -78,6 +89,10 @@ class Human:
             ball((0, -.32, .02), (.075, .04, .075), 'fff6b0', self.torch, flat=True)
             self.snack = empty((0, -.05, .08), self.arms[1][2])
             ball((0, 0, 0), (.09, .09, .08), '8a4a1f', self.snack)
+            self.umbrella = empty((0, 0, 0), self.body)
+            limb((.4, -.36, 1.1), (.12, -.08, 2.5), .02, '444a66', self.umbrella, line=.008)
+            self._cone((.12, -.08, 2.45), 1.0, .05, .34, 'd8404f', self.umbrella)
+            ball((.12, -.08, 2.66), (.05, .05, .08), '444a66', self.umbrella)
         self.cur = None
 
     def _cone(self, loc, r1, r2, depth, color, parent):
@@ -185,8 +200,63 @@ ARMS = {  # hand targets (torso space): left, right
     'rub': ((-.05, -.5, .34), (.05, -.5, .34)),
     'sneak': ((-.42, -.45, .42), (.42, -.45, .42)),
     'hug': ((-.55, -.38, .4), (-.1, -.6, .25)),
-    'bless': ((-.62, -.55, .72), (.45, -.1, -.05)),
+    'bless': ((-.45, -.45, 1.15), (.45, -.1, -.05)),
+    'five': ((-.12, -.52, .4), (.55, -.4, .72)),
+    'one': ((-.45, -.08, -.02), (.5, -.45, .7)),
+    'two': ((-.45, -.08, -.02), (.5, -.45, .7)),
+    'three': ((-.45, -.08, -.02), (.5, -.45, .7)),
+    'umbrella': ((-.14, -.5, .42), (.4, -.36, .6)),
+    'shush': ((-.45, -.08, -.02), (.05, -.6, .76)),
+    'call': ((-.36, -.02, .14), (.3, -.5, .78)),
+    'clutch': ((-.2, -.36, .05), (.2, -.36, .05)),
+    'shrug': ((-.66, -.28, .36), (.66, -.28, .36)),
 }
+HANDS = {  # (left, right) finger shapes
+    'down': ('rest', 'rest'), 'phone': ('hold', 'hold'), 'shock': ('open', 'open'), 'raise': ('open', 'open'),
+    'hips': ('hold', 'hold'), 'point': ('rest', 'one'), 'point_l': ('one', 'rest'), 'reach': ('open', 'open'),
+    'hold': ('hold', 'hold'), 'cover': ('open', 'open'), 'plead': ('open', 'open'), 'explain': ('open', 'open'),
+    'torch': ('rest', 'fist'), 'eat': ('rest', 'hold'), 'stir': ('rest', 'fist'), 'rub': ('open', 'open'),
+    'five': ('hold', 'open'), 'one': ('rest', 'one'), 'two': ('rest', 'two'), 'three': ('rest', 'three'),
+    'behind': ('rest', 'rest'), 'hug': ('open', 'open'), 'sneak': ('open', 'open'), 'bless': ('open', 'rest'), 'call': ('hold', 'open'),
+    'umbrella': ('hold', 'fist'), 'shush': ('rest', 'one'), 'clutch': ('fist', 'fist'), 'shrug': ('open', 'open'),
+}
+
+
+def set_hand(hand, shape):
+    s, fingers, th = hand
+    up = {'open': 4, 'one': 1, 'two': 2, 'three': 3}.get(shape, 0)
+    for n, f in enumerate(fingers):
+        curl = -{'rest': .45 + n * .12, 'hold': 1.3, 'fist': 2.35, 'open': 0}.get(shape, 0 if n < up else 2.5)
+        spread = -s * (n - 1.5) * (.2 if shape in ('open', 'two', 'three') else .03)
+        f.rotation_euler = (curl, spread, 0)
+    th.rotation_euler = (-.35, s * (.95 if shape == 'open' else .55), 0)
+
+
+def stage(p, t):
+    """The pose in force at time t, the arm it came from, and when it began."""
+    q, before, since = dict(p), None, 0
+    for at, change in p.get('then', ()):
+        if t >= at:
+            before, since = q['arm'], at
+            q.update(change)
+    return q, before, since
+
+
+def position(p, t, dur, k):
+    """(position, is walking)"""
+    if p.get('path'):
+        pts = p['path']
+        u = min(1, t / dur)
+        for (a, x), (b, y) in zip(pts, pts[1:]):
+            if u <= b:
+                return Vector(x).lerp(Vector(y), ease((u - a) / (b - a))), False
+        return Vector(pts[-1][1]), False
+    pos = Vector(p['pos'])
+    if p['to']:
+        to = Vector(p['to'])
+        walking = (to - pos).length > .15 and k < .98
+        return pos.lerp(to, k), walking
+    return pos, False
 EMO = {  # lid (0 open..1 shut), brow height, brow tilt (+ = inner end up), mouth curve, eye size
     'neutral': (.12, .19, 0, 1, 1), 'happy': (.18, .21, .05, 1, 1), 'shock': (0, .26, .18, -1, 1.18),
     'surprised': (0, .25, .1, -1, 1.1), 'angry': (.3, .15, -.42, -1, 1), 'bored': (.48, .17, 0, -1, 1),
@@ -234,19 +304,16 @@ def show(obj, on):
 
 def pose_human(h, p, prev, beat, t, origin, talking):
     dur = beat['dur']
-    k = ease(t / dur) if p['to'] is None else ease(t / (dur * .92))
-    pos = Vector(p['pos'])
-    walking = False
-    if p['to']:
-        to = Vector(p['to'])
-        walking = (to - pos).length > .15 and k < .98
-        pos = pos.lerp(to, k)
+    p, before, since = stage(p, t)
+    pos, walking = position(p, t, dur, ease(t / (dur * .92)))
     lid, bz, bt, curve, esize = EMO[p['emo']]
     arm = p['arm']
     A = [Vector(v) for v in ARMS[arm]]
-    if prev is not None and prev['arm'] != arm:
-        B_ = [Vector(v) for v in ARMS[prev['arm']]]
-        a = ease(t / .45)
+    if before is None and prev is not None:
+        before = stage(prev, 1e9)[0]['arm']
+    if before is not None and before != arm:
+        B_ = [Vector(v) for v in ARMS[before]]
+        a = ease((t - since) / .4)
         A = [b.lerp(v, a) for b, v in zip(B_, A)]
     amp = 0
     ms = mouth_shape(beat, t) if talking else None
@@ -260,6 +327,8 @@ def pose_human(h, p, prev, beat, t, origin, talking):
     z = 0
     if walking:
         z = abs(math.sin(t * 8)) * .06
+    if p.get('hop'):
+        z += abs(math.sin(t * 9)) * .13
     lean = .0
     if p.get('crouch'):
         z -= .22
@@ -268,7 +337,7 @@ def pose_human(h, p, prev, beat, t, origin, talking):
         z -= .3
     if arm == 'sneak':
         lean, z = .22, z - .08
-    if arm in ('reach',):
+    if arm in ('reach',) or p.get('lean'):
         lean = .3
     jit = .025 * math.sin(t * 47) if p.get('jitter') else 0
     h.root.location = origin + pos + Vector((jit, 0, 0))
@@ -304,18 +373,21 @@ def pose_human(h, p, prev, beat, t, origin, talking):
             tgt.z += .06 * math.sin(t * 9 + i * math.pi)
         if arm == 'eat' and i == 1:
             tgt.z += .07 * math.sin(t * 5)
+        if p.get('shaking'):
+            tgt.y += .09 * math.sin(t * 14)
         h.reach(a, tgt)
+        set_hand(h.hands[i], HANDS[arm][i])
     nod = amp * .9 * math.sin(t * 9) if talking else 0
     tilt = {'sad': .14, 'emotional': .08, 'suspicious': -.1, 'sly': -.09, 'innocent': .12, 'bored': .05}.get(p['emo'], 0)
     h.head.rotation_euler = (lean * .3 + nod + (.14 if arm == 'phone' else 0) + (.12 if p['emo'] == 'sad' else 0),
-                             tilt, .06 * math.sin(t * 1.3 + seed))
+                             tilt, .06 * math.sin(t * 1.3 + seed) + p.get('hz', 0))
     if p.get('lie'):
-        h.head.rotation_euler = (0, 0, 0)
+        h.head.rotation_euler = (0, 0, p.get('hz', 0))
         h.head.location = (.0, 0, 1.5)
     blink = 1 if ((t + beat['t0'] + seed * .7) % 3.3) < .17 else 0
     lid = max(lid, blink)
     lx, lz = p.get('look', (0, 0))
-    if arm == 'phone':
+    if arm in ('phone', 'umbrella'):
         lz = -1
     for s, ex, white, pup, lido, lash, brow in h.eyes:
         white.scale = (esize, 1, esize)
@@ -343,7 +415,8 @@ def pose_human(h, p, prev, beat, t, origin, talking):
         h.teeth.location = (0, -.443, -.23 + hh * .72)
         h.teeth.scale = (w / .11, 1, 1)
     if h.kind == 'appu':
-        show(h.phone, arm == 'phone')
+        show(h.phone, arm in ('phone', 'umbrella', 'five'))
+        show(h.umbrella, arm == 'umbrella')
         show(h.torch, arm == 'torch')
         show(h.snack, arm == 'eat')
 
@@ -390,48 +463,56 @@ class Dog:
         ball((0, -.03, -.02), (.14, .13, .05), light, self.jaw, line=.015)
         self.mouth = ball((0, -.355, -.19), (.095, .06, .06), '45102c', H, line=0)
         self.tongue = ball((0, -.41, -.21), (.055, .045, .022), 'f2708a', H, line=.01)
+        self.food = ball((0, -.47, -.17), (.11, .09, .085), '8a4a1f', H)
 
 
 def pose_dog(d, p, prev, beat, t, origin, talking):
     dur = beat['dur']
-    k = ease(t / (dur * .92))
-    pos = Vector(p['pos'])
-    walking = False
-    if p['to']:
-        to = Vector(p['to'])
-        walking = (to - pos).length > .15 and k < .98
-        pos = pos.lerp(to, k)
+    p = stage(p, t)[0]
+    pos, walking = position(p, t, dur, ease(t / (dur * .92)))
     lid, bz, bt, curve, esize = EMO[p['emo']]
     ms = mouth_shape(beat, t) if talking else None
     barking = 0
     for name, at, vol in beat['sfx']:
-        if name in ('bark', 'whine') and vol >= .25:
+        if name in ('bark', 'whine') and vol >= .2:
             at_ = float(at[3:]) * dur if isinstance(at, str) else at
             if 0 <= t - at_ < (1.7 if name == 'bark' else 1.2):
                 barking = .5 + .5 * math.sin((t - at_) * 16)
-    op = min(1, ms[1] / .09) if ms else (barking if beat['line'] is None or t < beat['pre'] else 0)
+    op = min(1, ms[1] / .09) if ms else (barking if not talking else 0)
+    if p.get('bite'):
+        op = .12 + .3 * op
     yaw = p['yaw']
     z = 0
-    if p.get('spin_at') is not None:
-        a = ease((t / dur - p['spin_at']) / .3)
-        yaw += a * math.tau * 3
-        z += abs(math.sin(a * math.pi * 3)) * .15
+    for ti in p.get('spins', ()):
+        a = ease((t - ti) / .5)
+        yaw += a * math.tau
+        z += math.sin(a * math.pi) * .22
+    if p.get('swim'):
+        z += .05 * math.sin(t * 6)
     if walking:
         z += abs(math.sin(t * 11)) * .07
     if p.get('pull'):
         pos = pos + Vector((.06 * math.sin(t * 13), 0, 0))
         yaw += .15 * math.sin(t * 11)
     d.root.location = origin + pos + Vector((0, 0, z))
-    d.root.rotation_euler = (0, 0, yaw)
+    d.root.rotation_euler = (-.13 if p.get('bite') else 0, 0, yaw)
     for i, leg in enumerate(d.legs):
-        leg.rotation_euler = (math.sin(t * 11 + (i % 3 > 0) * math.pi) * .6 if walking else 0, 0, 0)
+        sw = math.sin(t * 11 + (i % 3 > 0) * math.pi) * .6 if walking else 0
+        if p.get('swim') and i in (0, 2):
+            sw = -1.1 + .5 * math.sin(t * 9 + i)
+        if p.get('bite'):
+            sw = -.35 + .12 * math.sin(t * 13 + i)
+        leg.rotation_euler = (sw, 0, 0)
     happy = p['emo'] in ('happy', 'sly', 'surprised')
     d.tail.rotation_euler = (0, math.sin(t * (13 if happy else 3)) * (.55 if happy else .15), 0)
     droop = p['emo'] in ('sad', 'plead')
-    d.head.location = (0, -.17, .98 - (.08 if droop else 0))
+    d.head.location = (0, -.17, .98 - (.08 if droop else 0) - (.22 if p.get('bite') else 0))
     d.head.rotation_euler = (-op * .16 + (.12 if droop else 0) - (.15 if p['emo'] == 'alert' else 0),
                              (.2 if p['emo'] in ('plead', 'surprised') else 0) + .04 * math.sin(t * 1.7),
-                             .08 * math.sin(t * 1.1))
+                             .08 * math.sin(t * 1.1) + p.get('hz', 0))
+    if p.get('bite'):
+        d.head.rotation_euler = (.1 + .12 * math.sin(t * 13), .1 * math.sin(t * 9), 0)
+    show(d.food, bool(p.get('food')))
     for s, e in zip((-1, 1), d.ears):
         e.rotation_euler = (0, -s * (.3 + (.45 if p['emo'] in ('alert', 'shock', 'surprised') else 0)) - s * .06 * op, 0)
     blink = 1 if ((t + beat['t0'] + 1.9) % 2.9) < .17 else 0
@@ -446,7 +527,7 @@ def pose_dog(d, p, prev, beat, t, origin, talking):
     d.jaw.location = (0, -.3, -.19 - .1 * op)
     d.mouth.hide_render = op < .08
     d.mouth.scale = (1, 1, .4 + op)
-    d.tongue.hide_render = not (op > .35 or p['emo'] == 'happy')
+    d.tongue.hide_render = bool(p.get('food') or p.get('bite')) or not (op > .35 or p['emo'] == 'happy')
 
 
 # ---------- the cat ----------
@@ -605,6 +686,35 @@ def make_set(name, idx):
         box((.9, 1.6, 2.2), (1.2, .08, 1.0), 'bfe6ff', o, line=.03, flat=True)
         for dx in (-.3, 0, .3):
             box((.9 + dx, 1.52, 2.2), (.05, .05, 1.05), '8a5a36', o, line=0)
+    if name == 'amma_room':
+        box((0, 1.7, 2), (12, .2, 6), '4a3f7c', o, line=0, bevel=0)
+        box((0, 0, -.15), (12, 8, .3), '7a5346', o, line=0, bevel=0)
+        box((1.9, 1.56, 1.7), (1.2, .06, 1.1), '14204a', o, line=0, flat=True, bevel=0)
+        ball((2.1, 1.5, 1.95), (.14, .02, .14), 'fff2b0', o, line=0, flat=True)
+        for dx in (-.62, 0, .62):
+            box((1.9 + dx, 1.46, 1.7), (.08, .1, 1.2), 'd99b5b', o)
+        for dz in (-.6, .6):
+            box((1.9, 1.46, 1.7 + dz), (1.35, .12, .09), 'd99b5b', o)
+        box((-2.8, 1.3, 1.0), (1.1, .5, 2.0), '6b4a3a', o)
+        box((-.4, .12, .14), (2.9, 1.0, .3), '6b4a3a', o, bevel=.05)
+        box((-.4, .12, .33), (2.8, .95, .14), '4fb3a9', o, bevel=.07)
+        box((-1.45, .15, .5), (.6, .7, .18), 'f7f0ff', o, bevel=.08)
+    if name == 'peek':
+        outdoors(o, '3f5a4a')
+        wall = 'b8936a'
+        for x, z, w, hh in ((-3.6, 1.6, 4.5, 3.2), (2.6, 1.6, 3.7, 3.2), (-.3, .375, 2.1, .75), (-.3, 2.65, 2.1, 1.1)):
+            box((x, 1.0, z), (w, .25, hh), wall, o, line=.012, bevel=0)
+        box((0, 3.2, 1.6), (9, .2, 3.4), '7a5a66', o, line=0, bevel=0)
+        box((-.3, 1.95, .66), (2.3, .9, .26), 'e8a24a', o, bevel=.07)
+        box((-1.15, 1.95, .9), (.55, .7, .2), 'f7f0ff', o, bevel=.08)
+        ball((.55, 3.05, 2.0), (.12, .05, .12), 'ffd27a', o, line=0, flat=True)
+        for x, w in ((-1.35, .12), (-.3, .07), (.75, .12)):
+            box((x, .84, 1.42), (w, .1, 1.4), '6b4226', o)
+        for z in (.75, 2.1):
+            box((-.3, .84, z), (2.25, .2, .12), '6b4226', o)
+        box((0, .7, 3.25), (10, 1.0, .18), '8a3f34', o)
+        for x in (-2.35, -2.0):
+            bush(o, x, -.55, 1.15)
     if name in ('wall_night', 'lane', 'gran_yard', 'end_road'):
         outdoors(o, '3f5a4a')
         wy = 2.6 if name != 'end_road' else 1.4
@@ -632,13 +742,28 @@ def make_set(name, idx):
                 ball((0, 0, r * .72), (r * .7, r * .7, r * .18), '8e97a8', pot, line=.015)
                 pots.append((pot, Vector((x, 1.25, z))))
             extra['pots'] = pots
+    if name == 'drain':
+        down = empty((-1.6, -.75, .12), o)
+        bpy.ops.mesh.primitive_cone_add(vertices=40, radius1=.62, radius2=.04, depth=.3, location=(0, 0, .2), rotation=(1.9, .35, 0))
+        finish(bpy.context.object, 'umb', 'd8404f', down, .022, False, smooth=False)
+        limb((0, 0, .2), (.5, -.1, -.05), .02, '444a66', down, line=.008)
+        extra['dropped'] = down
+        bolt = empty((0, 0, 0), o)
+        stroke([(1.6, 2.0, 4.2), (1.0, 2.0, 3.0), (1.5, 2.0, 2.9), (.7, 2.0, 1.6), (1.1, 2.0, 1.55), (.5, 1.6, .5)], .05, 'fff9c0', bolt)
+        extra['bolt'] = bolt
+    if name == 'end_road':
+        eyes = empty((-1.9, 1.75, 1.6), o)
+        for x in (-.13, .13):
+            ball((x, 0, 0), (.075, .03, .05), 'fff27a', eyes, line=0, flat=True)
+            ball((x, -.035, 0), (.022, .01, .03), '14101f', eyes, line=0, flat=True)
+        extra['eyes2'] = eyes
     if name == 'black':
         box((0, 2, 0), (30, .2, 20), '000000', o, line=0, flat=True, bevel=0)
     return o, extra
 
 
 SKY = {'street_day': '8fd6ff', 'drain': '55627f', 'room_day': '7f86d6', 'room_morning': 'e3a6a0', 'room_night': '3f4390',
-       'kitchen': 'f2d7a0', 'wall_night': '182558', 'lane': '182558', 'gran_yard': '182558', 'end_road': '182558', 'black': '000000'}
+       'kitchen': 'f2d7a0', 'amma_room': '4a3f7c', 'peek': '182558', 'wall_night': '182558', 'lane': '182558', 'gran_yard': '182558', 'end_road': '182558', 'black': '000000'}
 
 # ---------- build the world ----------
 beats, TOTAL = TL.build()
@@ -649,6 +774,36 @@ for b in beats:
 SETS = {n: make_set(n, i) for i, n in enumerate(names)}
 CH = {'appu': Human('appu'), 'amma': Human('amma'), 'gran': Human('gran'), 'thief': Human('thief'), 'dog': Dog(), 'cat': Cat()}
 POSE = {'appu': pose_human, 'amma': pose_human, 'gran': pose_human, 'thief': pose_human, 'dog': pose_dog, 'cat': pose_cat}
+
+cloth = []
+for width, col, lift in ((1.0, '3b6ea5', 0), (.1, 'e9e4f5', .45), (.1, 'e9e4f5', -.45)):
+    me = bpy.data.meshes.new('cloth')
+    n = 9
+    me.from_pydata([(i * .1, 0, j * .1) for i in range(n) for j in range(2)], [],
+                   [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n - 1)])
+    ob = bpy.data.objects.new('cloth', me)
+    ob.data.materials.append(toon(col, True))
+    sc.collection.objects.link(ob)
+    cloth.append((ob, width, lift))
+
+
+def drape(t):
+    bpy.context.view_layer.update()
+    hip = CH['thief'].torso.matrix_world @ Vector((-.12, -.3, -.08))
+    mouth = CH['dog'].mouth.matrix_world.translation + Vector((0, -.06, 0))
+    for ob, width, lift in cloth:
+        n = len(ob.data.vertices) // 2
+        for i in range(n):
+            u = i / (n - 1)
+            c = hip.lerp(mouth, u)
+            c.z -= .09 * math.sin(u * math.pi) - .015 * math.sin(u * 9 + t * 13)
+            half = (.2 * (1 - u) + .05 * u)
+            mid = c.z + lift * half
+            front = c.y - (.004 if width < 1 else 0)
+            ob.data.vertices[2 * i].co = (c.x, front, mid - half * width)
+            ob.data.vertices[2 * i + 1].co = (c.x, front, mid + half * width)
+        ob.data.update()
+
 
 # rain
 rain = empty()
@@ -676,10 +831,9 @@ cam.dof.use_dof = True
 HEAD_Z = {'appu': 1.5, 'amma': 1.6, 'gran': 1.47, 'thief': 1.66, 'dog': .9, 'cat': .5}
 
 
-def place(name, p, k):
-    pos = Vector(p['pos'])
-    if p['to']:
-        pos = pos.lerp(Vector(p['to']), k)
+def place(name, p, k, t, dur):
+    p = stage(p, t)[0]
+    pos = position(p, t, dur, k)[0]
     z = HEAD_Z[name]
     if p.get('sit'):
         z -= .3
@@ -690,13 +844,13 @@ def place(name, p, k):
     return pos + Vector((0, 0, z))
 
 
-def point_of(b, what, k):
+def point_of(b, what, k, t):
     if what in b['chars']:
-        return place(what, b['chars'][what], k)
+        return place(what, b['chars'][what], k, t, b['dur'])
     if what == 'dogwin':
-        return place('dog', b['chars']['dog'], k)
+        return place('dog', b['chars']['dog'], k, t, b['dur'])
     if what == 'ricebin':
-        return Vector((-1.5, 1.1, .6))
+        return Vector((-1.45, 1.25, .75))
     if what == 'pots':
         return Vector((.2, 1.25, .7))
     raise KeyError(what + str(b['cam']))
@@ -713,22 +867,22 @@ def camera_for(b, idx, t):
         cx, dist = b['cam'][1], b['cam'][2]
         tgt = Vector((cx, .2, 1.05))
         speaker = b['who'] if b['who'] in b['chars'] else next(iter(b['chars']), None)
-        focus = place(speaker, b['chars'][speaker], k) if speaker else tgt
+        focus = place(speaker, b['chars'][speaker], k, t, b['dur']) if speaker else tgt
         d = dist * (1.04 - .09 * u)
         pos = tgt + Vector((side * (.7 - .5 * u), -d, .75))
         return pos, tgt, 45, focus, .9
     if kind == 'two':
-        a, c = point_of(b, b['cam'][1], k), point_of(b, b['cam'][2], k)
+        a, c = point_of(b, b['cam'][1], k, 0), point_of(b, b['cam'][2], k, 0)
         tgt = (a + c) / 2
         tgt.z = max(tgt.z - .15, .75)
         span = abs(a.x - c.x)
         d = 2.9 + span * 1.25
         d *= 1.03 - .08 * u
         pos = tgt + Vector((side * .45, -d, .4))
-        focus = point_of(b, b['who'], k) if b['who'] in b['chars'] else tgt
+        focus = point_of(b, b['who'], k, t) if b['who'] in b['chars'] else tgt
         return pos, tgt, 52, focus, .55
     what = b['cam'][1]
-    h = point_of(b, what, k)
+    h = point_of(b, what, k, 0)
     p = b['chars'].get('dog' if what == 'dogwin' else what)
     yaw = p['yaw'] if p else 0
     off = max(-.45, min(.45, yaw * .55))
@@ -737,9 +891,11 @@ def camera_for(b, idx, t):
     else:
         d, lens, dz = (3.5 if kind == 'cu' else 5.0), 62, (-.12 if kind == 'cu' else -.35)
     if what == 'ricebin':
-        d, dz = 3.6, .1
+        d, dz = 3.4, .0
     tgt = h + Vector((0, 0, dz))
     d *= 1.04 - .1 * ease(u)
+    if what == 'ricebin':
+        off = .6
     pos = tgt + Vector((math.sin(off) * d + side * .12 * (u - .5), -math.cos(off) * d, .18 if what != 'ricebin' else .9))
     return pos, tgt, lens, h + Vector((0, -.3, 0)), .35
 
@@ -760,6 +916,18 @@ def set_frame(bi, f):
             pp = prev['chars'].get(name) if prev else None
             POSE[name](c, b['chars'][name], pp, b, t, origin, b['who'] == name)
     extra = SETS[sname][1]
+    biting = 'bite' in b['fx']
+    for ob, *_ in cloth:
+        ob.hide_render = not biting
+    if biting:
+        drape(b['t0'] + t)
+    if 'dropped' in extra:
+        show(extra['dropped'], 'dropped' in b['fx'])
+    if 'bolt' in extra:
+        on = any(x.startswith('flash@') and 0 <= t - float(x[6:]) * b['dur'] < .45 for x in b['fx'])
+        show(extra['bolt'], on)
+    if 'eyes2' in extra:
+        show(extra['eyes2'], 'eyes2' in b['fx'] and t > b['pre'] + .6 and int(t * 12) % 30 > 1)
     raining = 'rain' in b['fx']
     show(rain, raining)
     if raining:
