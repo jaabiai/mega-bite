@@ -161,7 +161,7 @@ def text(im, xy, s, f, fill='white', stroke=5):
 nframes = sum(b['n'] for b in beats)
 ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                        '-i', os.path.join(HERE, 'mix.wav'), '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p',
-                       '-r', '24', '-c:a', 'aac', '-b:a', '160k', '-t', str(nframes / FPS), '-movflags', '+faststart',
+                       '-r', '24', '-af', 'volume=-1.5dB', '-c:a', 'aac', '-b:a', '160k', '-t', str(nframes / FPS), '-movflags', '+faststart',
                        os.path.join(HERE, 'appu-kuttan-episode1.mp4')], stdin=subprocess.PIPE)
 # vignette
 yy, xx = np.mgrid[0:H, 0:W]
@@ -198,13 +198,12 @@ for b in beats:
             j = 6 if f % 2 else -6
             text(im, (640 + j, 140), 'ഠേ! ഠണാർ!', font(120), '#ffd93b', 10)
         for s, e, p in cc:
-            if s <= t < e:
+            if s <= t < e and not ('endcard' in fx and t > b['pre'] + b['adur']):
                 text(im, (640, 650), p, CAP)
         if 'endcard' in fx and t > b['pre'] + b['adur'] * .25:
             text(im, (640, 120), 'തുടരും...', BIG, '#ffe36b', 8)
             if t > b['pre'] + b['adur']:
                 text(im, (640, 560), 'നീ ആയിരുന്നെങ്കിൽ എന്ത് ചെയ്യുമായിരുന്നു?\nകമന്റിൽ പറയൂ', MID, 'white', 7)
-                cc = []
         ff.stdin.write(im.tobytes())
 ff.stdin.close()
 ff.wait()
