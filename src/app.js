@@ -243,19 +243,38 @@
       play();
     };
 
+    // The ad slide has no <ins> until it is shown (see build.js, adSlideHtml). AdSense fills the first unfilled <ins> in the
+    // page for each push(), so the <ins> is made, put in and pushed in one go, once the AdSense script is ready and every
+    // ad that is part of the page has had its push: then the new one is the only one left to fill.
     const askAd = (slide) => {
-      const ins = $('ins.adsbygoogle', slide);
-      if (!ins || ins.dataset.asked) return;
-      ins.dataset.asked = '1';
-      requestAnimationFrame(() => {
-        try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch { /* blocked */ }
-      });
-      new MutationObserver((_, watch) => {
-        if (ins.getAttribute('data-ad-status') === 'unfilled') { watch.disconnect(); dropAd(slide); }
-      }).observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
-      setTimeout(() => {
-        if (!ins.querySelector('iframe') && ins.getAttribute('data-ad-status') !== 'filled') dropAd(slide);
-      }, 5000);
+      if (slide.dataset.asked) return;
+      slide.dataset.asked = '1';
+      const giveUp = Date.now() + 4000;
+      const go = () => {
+        if (!slide.isConnected) return;
+        if (!slide.classList.contains('is-active')) { delete slide.dataset.asked; return; } // moved on: ask again when it is next shown
+        const lib = window.adsbygoogle;
+        if (!(lib && (lib.loaded || lib.push !== Array.prototype.push))) { // the script is ready once it has replaced the plain array's push
+          if (Date.now() < giveUp) setTimeout(go, 250); else dropAd(slide);
+          return;
+        }
+        const ins = document.createElement('ins');
+        ins.className = 'adsbygoogle';
+        ins.style.display = 'block';
+        ins.setAttribute('data-ad-client', slide.dataset.adClient || '');
+        ins.setAttribute('data-ad-slot', slide.dataset.adSlot || '');
+        ins.setAttribute('data-ad-format', 'horizontal');
+        ins.setAttribute('data-full-width-responsive', 'false');
+        $('.ad-box', slide).appendChild(ins);
+        try { lib.push({}); } catch { dropAd(slide); return; }
+        new MutationObserver((_, watch) => {
+          if (ins.getAttribute('data-ad-status') === 'unfilled') { watch.disconnect(); dropAd(slide); }
+        }).observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
+        setTimeout(() => {
+          if (ins.isConnected && !ins.querySelector('iframe') && ins.getAttribute('data-ad-status') !== 'filled') dropAd(slide);
+        }, 5000);
+      };
+      go();
     };
 
     // an ad is never cut off or covered: if the room reserved for it on this screen cannot hold a 100 px tall ad plus its
