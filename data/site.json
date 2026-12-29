@@ -91,7 +91,9 @@
       "shopSlides": true,
       "shopFeed": true,
       "blogFeed": true,
-      "articleMid": true
+      "articleMid": true,
+      "productMid": true,
+      "footer": true
     },
     "slideEvery": 2,
     "slideMax": 3,
