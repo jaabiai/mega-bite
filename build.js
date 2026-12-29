@@ -304,9 +304,10 @@ function adSlotId(...names) {
 function adSlideHtml(placement) {
   if (!placementOn(placement)) return '';
   const slot = adSlotId('slide', 'article');
+  const alt = adSlotId('feed', 'article'); // second try if Google has no ad for the slide unit (see src/app.js, askAd)
   if (adsOn && slot) {
     return (
-      `<div class="slide slide--ad" data-ad-slide data-ad-client="${adsId}" data-ad-slot="${slot}" aria-hidden="true"><div class="slide-ad"><aside class="ad ad--slide" aria-label="${esc(ui.advertisement)}">` +
+      `<div class="slide slide--ad" data-ad-slide data-ad-client="${adsId}" data-ad-slot="${slot}"${alt && alt !== slot ? ` data-ad-alt="${alt}"` : ''} aria-hidden="true"><div class="slide-ad"><aside class="ad ad--slide" aria-label="${esc(ui.advertisement)}">` +
       `<span class="ad-label">${esc(ui.advertisement)}</span><div class="ad-box"></div>` +
       `</aside></div></div>`
     );
