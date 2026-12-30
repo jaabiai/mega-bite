@@ -1,0 +1,4 @@
+# Short links: vcshopy.com/<short name> opens the page on the right.
+# One per line:  /short-name  /full/path/of/the/page/  302
+# (302 on purpose: the long address stays the main one for Google, and a short link can be pointed somewhere else later.)
+/wifi  /blog/wifi-calling-malayalam/  302
