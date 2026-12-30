@@ -83,6 +83,8 @@ const UI_DEFAULTS = {
   sortNew: 'Newest first',
   sortLow: 'Price: low to high',
   sortHigh: 'Price: high to low',
+  sortOff: 'Biggest discount',
+  offersCount: '{n} offers, biggest discount first',
   storeFilter: 'Store',
   allStores: 'All stores',
   productCount: '{n} products',
@@ -205,6 +207,8 @@ const UI_DEFAULTS = {
   olderPosts: 'Older posts →',
   pageOf: 'Page {n} of {total}',
   sections: 'Sections',
+  toTop: 'Back to top',
+  switchSection: 'Switch section',
   notFoundTitle: 'Page not found',
   notFoundText: 'The page you are looking for does not exist.',
 };
@@ -486,6 +490,7 @@ function prepareDist() {
   fs.copyFileSync(path.join(ROOT, 'src/app.js'), path.join(DIST, 'app.js'));
   fs.copyFileSync(path.join(ROOT, 'src/glass.js'), path.join(DIST, 'glass.js'));
   fs.copyFileSync(path.join(ROOT, 'src/social.js'), path.join(DIST, 'social.js'));
+  fs.copyFileSync(path.join(ROOT, 'src/dock.js'), path.join(DIST, 'dock.js'));
   fs.copyFileSync(path.join(ROOT, 'src/lang.js'), path.join(DIST, 'lang.js'));
   fs.copyFileSync(path.join(ROOT, 'src/blogsearch.js'), path.join(DIST, 'blogsearch.js'));
   fs.copyFileSync(path.join(ROOT, 'src/stats.js'), path.join(DIST, 'stats.js'));
@@ -1124,15 +1129,17 @@ function authorHtml(section) {
   const a = site.author || {};
   const t = a[section];
   if (!a.name || !t || !t.text) return '';
+  const photo = a.cardPhoto || a.photo;
+  const yt = t.youtube || (site.social && site.social.youtube) || '';
   return (
     `<section class="author" aria-label="${esc(a.name)}">` +
-    (a.photo ? `<img class="author-photo" src="${u(a.photo)}" alt="${esc(a.name)}" width="96" height="96" loading="lazy" decoding="async">` : '') +
+    (photo ? `<div class="author-media"><img src="${u(photo)}" alt="${esc(a.name)}" width="960" height="720" loading="lazy" decoding="async"></div>` : '') +
     `<div class="author-txt"><h2 class="author-name">${a.hi ? `<span class="author-hi">${esc(a.hi)}</span> ` : ''}<span translate="no">${esc(a.name)}</span></h2>` +
     (t.role ? `<p class="author-role" translate="no">${esc(t.role)}</p>` : '') +
     `<p class="author-bio">${esc(t.text)}</p>` +
     (t.note ? `<p class="author-note">${esc(t.note)}</p>` : '') +
-    (site.social.youtube
-      ? `<p class="author-links"><a class="author-yt" href="${esc(site.social.youtube)}" target="_blank" rel="noopener">${YT_ICON}<span>${esc(a.youtubeLabel || 'YouTube')}</span></a></p>`
+    (yt
+      ? `<p class="author-links"><a class="author-yt" href="${esc(yt)}" target="_blank" rel="noopener">${YT_ICON}<span>${esc(t.youtubeLabel || a.youtubeLabel || 'YouTube')}</span></a></p>`
       : '') +
     `</div></section>`
   );
@@ -1322,9 +1329,11 @@ ${LENS_DEFS}
 ${body}
 ${footerHtml(section, ['is-home', 'is-product', 'is-blog', 'is-post'].includes(bodyClass))}
 </div>
+${['is-home', 'is-product', 'is-blog', 'is-post'].includes(bodyClass) ? dockHtml(section) : ''}
 ${languageSheetHtml()}
 <script src="${u('/glass.js')}?v=${fileHash('src/glass.js')}" defer></script>
 <script src="${u('/lang.js')}?v=${fileHash('src/lang.js')}" defer></script>
+${['is-home', 'is-product', 'is-blog', 'is-post'].includes(bodyClass) ? `<script src="${u('/dock.js')}?v=${fileHash('src/dock.js')}" defer></script>` : ''}
 ${bodyClass === 'is-post' || bodyClass === 'is-product' || bodyClass === 'is-home' ? `<script src="${u('/social.js')}?v=${fileHash('src/social.js')}" defer></script>` : ''}
 ${bodyClass === 'is-blog' ? `<script src="${u('/blogsearch.js')}?v=${fileHash('src/blogsearch.js')}" defer></script>` : ''}
 ${needsJs || bodyClass === 'is-blog' ? `<script src="${u('/app.js')}?v=${fileHash('src/app.js')}" defer></script>` : ''}
@@ -1661,7 +1670,7 @@ function card(p, index) {
   const badge = p.family && p.isLead && p.sizes.length > 1 ? `<span class="card-badge">${esc(fill2(ui.sizesCount, { n: p.sizes.length }))}</span>` : '';
   // "52% off": how far the store's price is below its MRP (shown from "cover.minOffer" % up, see offPct)
   const off = p.offPct >= OFFER_MIN ? p.offPct : 0;
-  const offChip = off ? `<span class="card-off">${esc(fill2(ui.offMrp, { n: off }))}</span>` : '';
+  const offChip = off ? `<span class="card-off" role="img" aria-label="${esc(fill2(ui.offMrp, { n: off }))}"><b>${off}<sup>%</sup></b><i>${esc(ui.off)}</i></span>` : '';
   // Plain card: picture + name only. Prices, store buttons and the reel live in the popup.
   // It is a real link, so it still works (and can be opened in a new tab) without JavaScript.
   return (
@@ -1814,10 +1823,10 @@ ${SEARCH_ICON}
 ${chips}
 <div class="kindbar js-only" id="kindbar" data-tpl="${esc(ui.moreLikeBar)}" hidden><p class="kindbar-text" id="kindbar-text"></p><button type="button" class="btn btn-outline btn-sm" id="kindbar-clear">${lt(esc(ui.showAll))}</button></div>
 <div class="toolbar">
-<p class="count" id="count" data-one="${esc(ui.productCountOne)}" data-many="${esc(ui.productCount)}">${esc(shopProducts.length === 1 ? ui.productCountOne : fill2(ui.productCount, { n: shopProducts.length }))}</p>
+<p class="count" id="count" data-one="${esc(ui.productCountOne)}" data-many="${esc(ui.productCount)}" data-offers="${esc(ui.offersCount)}">${esc(shopProducts.length === 1 ? ui.productCountOne : fill2(ui.productCount, { n: shopProducts.length }))}</p>
 <div class="tools js-only">
 <select id="store" aria-label="${esc(ui.storeFilter)}"><option value="">${esc(ui.allStores)}</option>${storeOptions}</select>
-<select id="sort" aria-label="${esc(ui.sortBy)}"><option value="new">${esc(ui.sortNew)}</option><option value="low">${esc(ui.sortLow)}</option><option value="high">${esc(ui.sortHigh)}</option></select>
+<select id="sort" aria-label="${esc(ui.sortBy)}"><option value="new">${esc(ui.sortNew)}</option><option value="low">${esc(ui.sortLow)}</option><option value="high">${esc(ui.sortHigh)}</option><option value="off">${esc(ui.sortOff)}</option></select>
 </div>
 </div>
 <div class="grid" id="grid">
@@ -1845,9 +1854,17 @@ function plainText(md, max) {
 }
 
 // "Shop | Blog": the two halves of the site
-function tabsHtml(active, cls = 'tabs') {
+function tabsHtml(active, cls = 'tabs', label = ui.sections) {
   const tab = (id, href, label) => `<a href="${href}"${active === id ? ' aria-current="page"' : ''}>${lt(esc(label))}</a>`;
-  return `<nav class="${cls}" aria-label="${esc(ui.sections)}">${tab('shop', u('/'), ui.shop)}${blogPosts.length ? tab('blog', u('/blog/'), ui.blog) : ''}${lyricPosts.length ? tab('lyrics', u('/lyrics/'), ui.lyrics) : ''}</nav>`;
+  return `<nav class="${cls}" aria-label="${esc(label)}">${tab('shop', u('/'), ui.shop)}${blogPosts.length ? tab('blog', u('/blog/'), ui.blog) : ''}${lyricPosts.length ? tab('lyrics', u('/lyrics/'), ui.lyrics) : ''}</nav>`;
+}
+
+// The switch that floats at the bottom of the screen once a visitor has scrolled (src/dock.js): Shop | Blog | Lyrics and "back to top"
+function dockHtml(active) {
+  return (
+    `<div class="dock is-away js-only" id="dock">${tabsHtml(active, 'bar-nav dock-tabs', ui.switchSection)}` +
+    `<button type="button" class="dock-up" aria-label="${esc(ui.toTop)}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>`
+  );
 }
 
 function topBar(active = '', menuActive = '') {

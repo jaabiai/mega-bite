@@ -52,6 +52,7 @@
     "_note": "The 'who is behind this' card at the bottom of every shop, blog and lyrics page. Change the words or the photo here.",
     "name": "Jabir Varikkodan",
     "photo": "/images/jabir-varikkodan.webp",
+    "cardPhoto": "/images/jabir-varikkodan-card.webp",
     "hi": "ഞാൻ",
     "youtubeLabel": "YouTube-ൽ കാണാം",
     "shop": {
@@ -64,6 +65,8 @@
     },
     "lyrics": {
       "role": "Miraya Studio",
+      "youtube": "https://youtube.com/@miraya-studio",
+      "youtubeLabel": "Miraya Studio YouTube-ൽ കാണാം",
       "text": "എന്റെ മനസ്സിൽ നിന്ന് വരുന്ന nasheed വരികളാണ് ഇവിടെ. ചില വരികൾ മെച്ചപ്പെടുത്താൻ AI സഹായവും ഉപയോഗിക്കാറുണ്ട്. ഹൃദയത്തിന് സമാധാനം തരുന്ന വരികൾ.",
       "note": "വരികൾ © Miraya Studio. അനുമതിയില്ലാതെ പകർത്തുകയോ പുനഃപ്രസിദ്ധീകരിക്കുകയോ ചെയ്യരുത്."
     }

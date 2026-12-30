@@ -709,6 +709,7 @@
       if (pa === pb) return byOrder(a, b);
       return pa < pb ? -1 : 1; // products without a price go last
     },
+    off: (a, b) => Number(b.dataset.off) - Number(a.dataset.off) || byOrder(a, b), // biggest discount first
     high: (a, b) => {
       const pa = priceOf(a);
       const pb = priceOf(b);
@@ -741,12 +742,11 @@
     }
 
     if (sorters[sort]) grid.append(...cards.slice().sort(sorters[sort]));
-    else if (offersOnly) grid.append(...cards.slice().sort((x, y) => Number(y.dataset.off) - Number(x.dataset.off) || byOrder(x, y)));
     else grid.append(...original);
 
 
     if (count) {
-      count.textContent = shown === 1 ? count.dataset.one : count.dataset.many.replace('{n}', String(shown));
+      count.textContent = offersOnly && count.dataset.offers ? count.dataset.offers.replace('{n}', String(shown)) : shown === 1 ? count.dataset.one : count.dataset.many.replace('{n}', String(shown));
     }
     if (empty) empty.hidden = shown !== 0;
   }
@@ -761,6 +761,9 @@
   function selectChip(chip) {
     category = chip.dataset.cat || '';
     offersOnly = chip.hasAttribute('data-offers');
+    // "Top offers" sorts by discount (and says so in the sort box); leaving it puts the sorting back
+    if (sortSel && offersOnly) sortSel.value = 'off';
+    else if (sortSel && sortSel.value === 'off' && chip.dataset.fromChip) sortSel.value = 'new';
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
   }
 
@@ -770,9 +773,13 @@
   chips.forEach((chip) => {
     chip.addEventListener('click', () => {
       setKind('');
+      chip.dataset.fromChip = '1';
       selectChip(chip);
+      delete chip.dataset.fromChip;
       apply();
       chip.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+      // so the change is seen at once: the chips go to the top of the screen with the first (biggest) offers right below
+      if (offersOnly) { const wrap = chip.closest('.chips-wrap'); if (wrap) wrap.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
     });
   });
 
