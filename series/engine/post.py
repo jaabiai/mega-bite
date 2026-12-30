@@ -367,7 +367,7 @@ nframes = sum(b['n'] for b in beats)
 ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                        '-i', os.path.join(HERE, 'mix.wav'), '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-pix_fmt', 'yuv420p', '-r', '24',
                        '-af', 'volume=-1dB', '-c:a', 'aac', '-b:a', '160k', '-t', str(nframes / FPS), '-movflags', '+faststart',
-                       os.path.join(HERE, '217-episode1.mp4')], stdin=subprocess.PIPE)
+                       os.environ.get('OUT') or os.path.join(HERE, '217-episode1.mp4')], stdin=subprocess.PIPE)
 yy, xx = np.mgrid[0:H, 0:W]
 r = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2)
 vig = Image.fromarray((255 * (1 - .3 * np.clip(r - .6, 0, 1))).astype(np.uint8)).convert('RGB')
@@ -378,7 +378,7 @@ for bi, b in enumerate(beats):
         if b['card']:
             im = card(b, t)
         else:
-            im = Image.open(os.path.join(HERE, 'frames', f'b{bi:03d}_{f:04d}.jpg')).convert('RGB')
+            im = Image.open(os.path.join(os.environ.get('FRAMES') or os.path.join(HERE, 'frames'), f'b{bi:03d}_{f:04d}.jpg')).convert('RGB')
             if im.size != (W, H):
                 im = im.resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.4, 60, 2))
             if 'night' in fx and 'lights' not in fx and b['set'] not in ('dam_night', 'room_night'):
