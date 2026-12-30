@@ -2,6 +2,7 @@
 title: എൻ ഉയിരേ… എൻ പ്രിയരേ… | Yen Uyire Yen Priyare Lyrics | Ya Rasool Allah ﷺ | Malayalam Nasheed | Miraya Studio
 date: 2026-10-20
 description: ❤️ يا رسول الله ﷺ ❤️ "എൻ ഉയിരേ… എൻ പ്രിയരേ…" — റസൂലുല്ലാഹ് ﷺ യോടുള്ള സ്നേഹവും ആദരവും മദീനയോടുള്ള കൊതിയും നിറഞ്ഞ ഒരു ഹൃദയാർപ്പണമായ മലയാളം നശീദ്. 🤍 ▶️…
+image: /images/blog/yen-uyire-yen-priyare-lyrics-ya-rasool-1.webp
 labels: ISLAMIC SONG LYRICS
 source: https://raabso.blogspot.com/2026/10/yen-uyire-yen-priyare-lyrics-ya-rasool.html
 ---

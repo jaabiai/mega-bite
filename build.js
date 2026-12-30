@@ -238,6 +238,8 @@ const DEFAULT_SITE = {
   // slots: one AdSense ad unit id per place ("article" is used wherever a more specific one is empty).
   // placements: switch a place off with false. slideEvery / slideMax: an ad slide after every N slides, at most M times.
   adsense: { publisherId: '', slots: {}, placements: {}, slideEvery: 2, slideMax: 1 },
+  // Google Search Console: the code from "HTML tag" verification (only the content="..." part). Leave empty when the site is verified by DNS.
+  googleVerification: '',
   ui: UI_DEFAULTS,
 };
 
@@ -675,13 +677,14 @@ const lyricsTagline = site.lyrics.tagline || ui.lyricsIntro;
 const blogName = site.blog.name || ui.blog;
 const blogTagline = site.blog.tagline || ui.blogIntro;
 
-/* ---- short links: vcshopy.com/<name> opens a post ----
-   data/shortlinks.json keeps one name per post for good: a name that was pasted into a YouTube description must never change.
-   A new post without a name gets one made from its file name, and the name is added to that file (commit it with the post).
-   public/_redirects holds the hand-made ones (anything that is not a post). */
+/* ---- short links: vcshopy.com/<name> opens a post or a product ----
+   data/shortlinks.json keeps one name per page for good: a name that was pasted into a YouTube description must never change.
+   Keys: a post's file name ("wifi-calling-malayalam"), or "p/" + a product's page name ("p/pink-heart-print-baby-blanket-...").
+   A new post or product without a name gets one made from its name, and the name is added to that file (commit it with the page).
+   public/_redirects holds the hand-made ones (anything that is neither a post nor a product). */
 const SHORT_FILE = path.join(ROOT, 'data/shortlinks.json');
 const manualRedirects = fs.existsSync(path.join(ROOT, 'public/_redirects')) ? fs.readFileSync(path.join(ROOT, 'public/_redirects'), 'utf8') : '';
-const shortOf = (() => {
+function makeShortLinks(items) {
   let saved = {};
   try { saved = JSON.parse(fs.readFileSync(SHORT_FILE, 'utf8')); } catch { /* no file yet */ }
   const reserved = new Set(['about', 'contact', 'privacy', 'terms', 'disclosure', 'blog', 'lyrics', 'p', 'api', 'stats', 'moderate', 'images', 'shortlinks', 'search', 'sitemap', 'robots', '404']);
@@ -694,31 +697,31 @@ const shortOf = (() => {
   const valid = (n) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(n) && n.length <= 30 && !reserved.has(n);
   const used = new Set();
   const out = {};
-  for (const post of posts) {
-    const n = saved[post.slug];
-    if (n && valid(n) && !used.has(n)) { out[post.slug] = n; used.add(n); }
+  for (const it of items) {
+    const n = saved[it.key];
+    if (n && valid(n) && !used.has(n)) { out[it.key] = n; used.add(n); }
   }
   const STOP = new Set('malayalam lyrics lyric song songs how to a an the for in of and with your you is are what this that on at by from it will can do does best new ultimate complete guide must know now check using use'.split(' '));
   let added = 0;
-  for (const post of [...posts].sort((x, y) => (x.slug < y.slug ? -1 : 1))) {
-    if (out[post.slug]) continue;
-    const words = post.slug.split('-').filter((w) => w && !STOP.has(w));
+  for (const it of [...items].sort((x, y) => (x.key < y.key ? -1 : 1))) {
+    if (out[it.key]) continue;
+    const words = it.slug.split('-').filter((w) => w && !STOP.has(w));
     let base = words.slice(0, 2).join('-');
     if (base.length > 16) base = words[0] || '';
-    base = base.slice(0, 16).replace(/-+$/, '') || 'post';
+    base = base.slice(0, 16).replace(/-+$/, '') || 'page';
     let n = base;
     for (let i = 2; !valid(n) || used.has(n); i++) n = `${base}-${i}`;
-    out[post.slug] = n;
+    out[it.key] = n;
     used.add(n);
     added++;
-    console.log(`  short link: /${n} -> ${post.slug} (new, saved in data/shortlinks.json)`);
+    console.log(`  short link: /${n} -> ${it.key} (new, saved in data/shortlinks.json)`);
   }
   if (added) {
     const all = { ...saved, ...out };
     fs.writeFileSync(SHORT_FILE, `${JSON.stringify(Object.fromEntries(Object.entries(all).sort(([x], [y]) => (x < y ? -1 : 1))), null, 2)}\n`);
   }
   return out;
-})();
+}
 const blogMenuTopics = [];
 for (const name of site.blog.menu && site.blog.menu.length ? site.blog.menu : topicList.filter((t) => t.posts.length >= 4).slice(0, 6).map((t) => t.label)) {
   const t = topicOf(String(name));
@@ -1075,6 +1078,9 @@ for (const members of families.values()) {
 }
 const inShop = (p) => !p.family || p.isLead;
 const shopProducts = products.filter(inShop);
+// short names for every post and every product (see makeShortLinks)
+const shortOf = makeShortLinks([...posts.map((x) => ({ key: x.slug, slug: x.slug })), ...products.map((p) => ({ key: `p/${p.slug}`, slug: p.slug }))]);
+const shortAbs = (key) => (shortOf[key] ? absolute(`/${shortOf[key]}`) || u(`/${shortOf[key]}`) : '');
 // "More like this": products of the same kind ("type" in data/products.json, e.g. "Baby bottles"). A product gets the
 // button when at least one other product in the shop has the same type.
 const typeCount = new Map();
@@ -1140,6 +1146,7 @@ function head({ title, description, urlPath, type = 'website', noindex = false, 
     `<title>${esc(title)}</title>`,
     description && `<meta name="description" content="${esc(description)}">`,
     noindex && '<meta name="robots" content="noindex">',
+    site.googleVerification && `<meta name="google-site-verification" content="${esc(site.googleVerification)}">`,
     canonical && `<link rel="canonical" href="${esc(canonical)}">`,
     `<meta name="theme-color" content="${accent}">`,
     `<meta property="og:title" content="${esc(title)}">`,
@@ -1295,7 +1302,7 @@ function shareSheetHtml(post, url, heading = ui.sharePost, extraAttrs = '') {
 
 // the bar after the article: Like · Comment · Share, then the share buttons, then the floating button and the popup
 function socialHtml(post, urlPath) {
-  const url = absolute(urlPath) || u(urlPath);
+  const url = shortAbs(post.slug) || absolute(urlPath) || u(urlPath); // the short link is what people copy and share
   const text = {
     copied: ui.linkCopied, liked: ui.liked, thanks: ui.commentThanks, live: ui.commentLive, name: ui.errName, text: ui.errText,
     links: ui.errLinks, slow: ui.errSlow, fail: ui.errFail, none: ui.noComments, comments: ui.commentsTitle,
@@ -1326,7 +1333,7 @@ function socialHtml(post, urlPath) {
 // Share on a product page: the same popup as on blog posts, opened from a round button on the photo and from the button row.
 // The link that is shared is the product page itself (never a store link), so it is the one to paste into a video or a bio.
 // One popup per page. Every Share button names the product it is for (data-share-*), and src/social.js points the popup at it.
-const productUrlAbs = (p) => absolute(p.url) || u(p.url);
+const productUrlAbs = (p) => shortAbs(`p/${p.slug}`) || absolute(p.url) || u(p.url);
 const shareAttrs = (p) => `data-share-product data-share-title="${esc(p.title)}" data-share-url="${esc(productUrlAbs(p))}" aria-haspopup="dialog"`;
 function productShareSheetHtml(p) {
   const text = { copied: ui.linkCopied };
@@ -2384,10 +2391,11 @@ const markArabic = (html) =>
 function shortLinksHtml() {
   const host = (BASE || '').replace(/^https?:\/\//, '');
   const row = (post) => {
-    const full = `${BASE}/${shortOf[post.slug]}`;
+    const key = post.url && /^\/p\//.test(post.url) ? `p/${post.slug}` : post.slug;
+    const full = `${BASE}/${shortOf[key]}`;
     return (
-      `<li data-s="${esc(`${post.title} ${shortOf[post.slug]}`.toLowerCase())}"><a class="sl-title" href="${u(`/blog/${post.slug}/`)}">${esc(post.title)}</a>` +
-      `<span class="sl-row"><code>${esc(`${host}/${shortOf[post.slug]}`)}</code><button type="button" class="btn btn-outline btn-sm" data-copy="${esc(full)}">Copy</button></span></li>`
+      `<li data-s="${esc(`${post.title} ${shortOf[key]}`.toLowerCase())}"><a class="sl-title" href="${u(post.url && /^\/p\//.test(post.url) ? post.url : `/blog/${post.slug}/`)}">${esc(post.title)}</a>` +
+      `<span class="sl-row"><code>${esc(`${host}/${shortOf[key]}`)}</code><button type="button" class="btn btn-outline btn-sm" data-copy="${esc(full)}">Copy</button></span></li>`
     );
   };
   const block = (name, list) => (list.length ? `<h2>${esc(name)} (${list.length})</h2><ul class="sl">${list.map(row).join('')}</ul>` : '');
@@ -2396,6 +2404,7 @@ function shortLinksHtml() {
     `<div class="search"><input id="sl-q" type="search" autocomplete="off" placeholder="Search…" aria-label="Search"></div>` +
     block('Blog', blogPosts) +
     block('Lyrics', lyricPosts) +
+    block('Products', [...products].sort((x, y) => (x.title < y.title ? -1 : 1))) +
     `<script>(function(){var q=document.getElementById('sl-q');var items=[].slice.call(document.querySelectorAll('.sl li'));` +
     `q.addEventListener('input',function(){var t=q.value.trim().toLowerCase();items.forEach(function(li){li.hidden=!!t&&li.dataset.s.indexOf(t)<0;});});` +
     `document.addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(!b)return;var v=b.dataset.copy;` +
@@ -2585,6 +2594,8 @@ function build() {
     '_redirects',
     `${manualRedirects.trimEnd()}\n\n# Short links for every post (made by build.js from data/shortlinks.json)\n` +
       posts.map((p) => `/${shortOf[p.slug]}  /blog/${p.slug}/  302`).join('\n') +
+      '\n\n# Short links for every product\n' +
+      products.map((p) => `/${shortOf[`p/${p.slug}`]}  ${p.url}  302`).join('\n') +
       '\n',
   );
   write('catalog.json', catalogJson());
