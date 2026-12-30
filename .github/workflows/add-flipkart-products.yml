@@ -113,6 +113,7 @@ jobs:
         run: |
           pip install --quiet pillow
           python3 scripts/square-images.py
+          python3 scripts/make-thumbs.py
 
       - name: Save the new products
         if: always()

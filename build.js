@@ -42,6 +42,9 @@ const UI_DEFAULTS = {
   offer: 'Offer',
   off: 'OFF',
   offMrp: '{n}% off',
+  readTime: '{n} min read',
+  updatedOn: 'Updated {date}',
+  topOffers: 'Top offers',
   featured: 'Featured',
   wishlist: 'Wishlist',
   addWish: 'Save to wishlist',
@@ -555,6 +558,7 @@ function loadMdDir(dir) {
         title: fill(meta.title || slug, label),
         description: fill(meta.description || '', label),
         date: meta.date || '',
+        updated: /^\d{4}-\d{2}-\d{2}$/.test(String(meta.updated || '')) ? String(meta.updated) : '', // optional "updated: 2027-01-05" in the post's header
         image: meta.image || '',
         labels: (meta.labels || '').split(',').map((l) => l.trim()).filter(Boolean),
         source: meta.source || '',
@@ -1097,6 +1101,7 @@ function head({ title, description, urlPath, type = 'website', noindex = false, 
     '<meta name="twitter:card" content="summary">',
     `<link rel="icon" href="${u('/favicon.png')}" type="image/png" sizes="64x64">`,
     `<link rel="apple-touch-icon" href="${u('/apple-touch-icon.png')}">`,
+    `<link rel="manifest" href="${u('/manifest.webmanifest')}">`,
     '<link rel="preconnect" href="https://fonts.googleapis.com">',
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
     // Chrome-based browsers on a phone or computer that can take it get the glass-bending filters (class "lg-refract")
@@ -1112,11 +1117,33 @@ function head({ title, description, urlPath, type = 'website', noindex = false, 
     .join('\n');
 }
 
-function footerHtml() {
+const YT_ICON =
+  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="1.5" y="4.5" width="21" height="15" rx="4.5" fill="#e1251b"/><path d="M10 9l5.5 3L10 15z" fill="#fff"/></svg>';
+// The "who is behind this" card, first thing in the footer of every shop, blog and lyrics page (words and photo: "author" in data/site.json)
+function authorHtml(section) {
+  const a = site.author || {};
+  const t = a[section];
+  if (!a.name || !t || !t.text) return '';
+  return (
+    `<section class="author" aria-label="${esc(a.name)}">` +
+    (a.photo ? `<img class="author-photo" src="${u(a.photo)}" alt="${esc(a.name)}" width="96" height="96" loading="lazy" decoding="async">` : '') +
+    `<div class="author-txt"><h2 class="author-name">${a.hi ? `<span class="author-hi">${esc(a.hi)}</span> ` : ''}<span translate="no">${esc(a.name)}</span></h2>` +
+    (t.role ? `<p class="author-role" translate="no">${esc(t.role)}</p>` : '') +
+    `<p class="author-bio">${esc(t.text)}</p>` +
+    (t.note ? `<p class="author-note">${esc(t.note)}</p>` : '') +
+    (site.social.youtube
+      ? `<p class="author-links"><a class="author-yt" href="${esc(site.social.youtube)}" target="_blank" rel="noopener">${YT_ICON}<span>${esc(a.youtubeLabel || 'YouTube')}</span></a></p>`
+      : '') +
+    `</div></section>`
+  );
+}
+
+function footerHtml(section, withAuthor) {
   // The blog is reached only through the Shop | Blog switch at the top, not from the shop pages.
   const links = pages.map((p) => [p.slug, ui[p.slug] || p.title]);
   return (
     '<footer class="foot">' +
+    (withAuthor ? authorHtml(section) : '') +
     `<nav aria-label="Footer">${links.map(([s, l]) => `<a href="${u(`/${s}/`)}">${esc(l)}</a>`).join('')}</nav>` +
     (storeNames.length ? `<p>${esc(ui.compareAt)}: ${esc(storeNames.join(' · '))}</p>` : '') +
     (site.affiliate.disclosure ? `<p>${esc(site.affiliate.disclosure)}</p>` : '') +
@@ -1293,7 +1320,7 @@ ${LENS_DEFS}
 <a class="skip" href="#main">Skip to content</a>
 <div class="page${wide ? ' page--wide' : ''}">
 ${body}
-${footerHtml()}
+${footerHtml(section, ['is-home', 'is-product', 'is-blog', 'is-post'].includes(bodyClass))}
 </div>
 ${languageSheetHtml()}
 <script src="${u('/glass.js')}?v=${fileHash('src/glass.js')}" defer></script>
@@ -1590,17 +1617,45 @@ function sheetHtml(p) {
   );
 }
 
+// The shop grid shows a small copy of the first photo (public/images/products/thumbs/, made by scripts/make-thumbs.py);
+// a product without a thumbnail yet simply uses the full photo.
+const OFFER_MIN = Math.max(5, Number(site.cover && site.cover.minOffer) || 10);
+const thumbOf = (src) => {
+  const m = /^\/images\/products\/([^/]+)\.(?:jpe?g|png|webp)$/i.exec(String(src || ''));
+  return m && fs.existsSync(path.join(ROOT, 'public/images/products/thumbs', `${m[1]}.webp`)) ? `/images/products/thumbs/${m[1]}.webp` : src;
+};
+
+// Structured data for a product page: what it is and, when a store price is shown on the page, the lowest and highest of them
+function productJsonLd(p, desc) {
+  const prices = p.offers.map((o) => o.price).filter((x) => typeof x === 'number' && x > 0);
+  const images = p.images.filter((s) => !/\.svg$/i.test(s)).slice(0, 6).map(absolute).filter(Boolean);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: p.title,
+    description: desc,
+    ...(images.length ? { image: images } : {}),
+    ...(p.brand ? { brand: { '@type': 'Brand', name: p.brand } } : {}),
+    ...(prices.length
+      ? { offers: { '@type': 'AggregateOffer', priceCurrency: 'INR', lowPrice: Math.min(...prices), highPrice: Math.max(...prices), offerCount: prices.length } }
+      : {}),
+  };
+}
+
 function card(p, index) {
   const sizeText = p.family && p.isLead ? p.sizes.flatMap((q) => [q.title, q.variant]) : [];
   const search = [p.title, p.category, p.type, p.brand, p.summary, ...p.tags, ...p.offers.map((o) => o.store), ...sizeText].join(' ').toLowerCase();
   const badge = p.family && p.isLead && p.sizes.length > 1 ? `<span class="card-badge">${esc(fill2(ui.sizesCount, { n: p.sizes.length }))}</span>` : '';
+  // "52% off": how far the store's price is below its MRP (shown from "cover.minOffer" % up, see offPct)
+  const off = p.offPct >= OFFER_MIN ? p.offPct : 0;
+  const offChip = off ? `<span class="card-off">${esc(fill2(ui.offMrp, { n: off }))}</span>` : '';
   // Plain card: picture + name only. Prices, store buttons and the reel live in the popup.
   // It is a real link, so it still works (and can be opened in a new tab) without JavaScript.
   return (
     `<article class="card" data-cat="${esc(p.category)}" data-type="${esc(p.typeSlug)}" data-type-label="${esc(p.type)}" data-search="${esc(search)}" data-price="${p.lowest ?? ''}" ` +
-    `data-stores="${esc(p.offers.map((o) => o.key).join(' '))}" data-order="${p.order}">` +
+    `data-stores="${esc(p.offers.map((o) => o.key).join(' '))}" data-order="${p.order}" data-off="${off}">` +
     `<a class="card-open" href="${u(p.url)}" data-open="${p.id}" data-slug="${esc(p.slug)}" aria-haspopup="dialog">` +
-    `<span class="card-media"><img src="${u(p.images[0])}" alt="" width="600" height="600" decoding="async"${index > 3 ? ' loading="lazy"' : ''}>${badge}</span>` +
+    `<span class="card-media"><img src="${u(thumbOf(p.images[0]))}" alt="" width="480" height="480" decoding="async"${index > 3 ? ' loading="lazy"' : ''}>${badge}${offChip}</span>` +
     `<span class="card-title">${esc(p.title)}</span></a>` +
     `<button type="button" class="fav js-only" data-fav="${esc(p.slug)}" aria-pressed="false" aria-label="${esc(ui.addWish)}" title="${esc(ui.addWish)}">${HEART_ICON}</button>` +
     '</article>'
@@ -1719,6 +1774,7 @@ function homeBody() {
   const chips = chipCategories.length
     ? `<div class="chips-wrap js-only"><div class="chips" id="chips" role="group" aria-label="${esc(ui.categories)}">` +
       `<button type="button" class="chip" data-cat="" aria-pressed="true">${lt(esc(ui.all))}</button>` +
+      (shopProducts.some((p) => p.offPct >= OFFER_MIN) ? `<button type="button" class="chip chip--offers" data-cat="" data-offers aria-pressed="false">${lt(esc(ui.topOffers))}</button>` : '') +
       chipCategories.map((c) => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="false">${lt(esc(c))}</button>`).join('') +
       `</div><button type="button" class="chips-next" id="chips-next" aria-label="${esc(ui.scrollCategories)}">${CHEVRON}</button></div>`
     : '';
@@ -1885,6 +1941,11 @@ const imgSrc = (p) => (/^https?:\/\//i.test(p) ? p : u(p));
 function postMeta(post, withTopics) {
   const bits = [];
   if (post.date && fmtDate(post.date)) bits.push(esc(fmtDate(post.date)));
+  if (withTopics && post.updated && post.updated > post.date && fmtDate(post.updated)) bits.push(esc(fill2(ui.updatedOn, { date: fmtDate(post.updated) })));
+  if (withTopics && !isLyric(post)) {
+    const words = post.body.replace(/!?\[[^\]]*\]\([^)]*\)|@\[[^\]]*\]\([^)]*\)|<[^>]+>|[#*_`>|]/g, ' ').split(/\s+/).filter(Boolean).length;
+    bits.push(esc(fill2(ui.readTime, { n: Math.max(1, Math.round(words / 160)) })));
+  }
   if (withTopics) {
     for (const l of post.labels) {
       const t = topicOf(l);
@@ -2201,10 +2262,26 @@ ${tabsHtml('lyrics')}
 
 /* ---- inner pages ---- */
 
-function innerBody({ title, meta = '', html, after = '', back = '', section = '', menuActive = '' }) {
+// Malayalam / Arabic text is marked with its own language (lang="ml" on the article, lang="ar" dir="rtl" on a purely Arabic
+// paragraph), so screen readers, search engines and the phone's text-to-speech know which language they are reading.
+const letterCount = (s, re) => (s.match(re) || []).length;
+const ML = /[\u0D00-\u0D7F]/g;
+const AR = /[\u0600-\u06FF\u0750-\u077F]/g;
+const langOf = (text) => {
+  const letters = letterCount(text, /\p{L}/gu);
+  return letters && letterCount(text, ML) / letters > 0.3 ? 'ml' : '';
+};
+const markArabic = (html) =>
+  html.replace(/<p>([^]*?)<\/p>/g, (all, inner) => {
+    const text = inner.replace(/<[^>]+>/g, '');
+    const letters = letterCount(text, /\p{L}/gu);
+    return letters && letterCount(text, AR) / letters > 0.7 ? `<p lang="ar" dir="rtl">${inner}</p>` : all;
+  });
+
+function innerBody({ title, meta = '', html, after = '', back = '', section = '', menuActive = '', lang = '' }) {
   return `${topBar(section, menuActive)}
 <main id="main" class="prose-wrap">
-<article class="prose">
+<article class="prose"${lang ? ` lang="${lang}"` : ''}>
 <h1>${esc(title)}</h1>
 ${meta}
 ${html}
@@ -2235,6 +2312,16 @@ function build() {
       urlPath: '/',
       body: homeBody(),
       bodyClass: 'is-home',
+      jsonLd: BASE
+        ? {
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            name: site.name,
+            url: `${BASE}/`,
+            inLanguage: 'en',
+            potentialAction: { '@type': 'SearchAction', target: `${BASE}/?q={search_term_string}`, 'query-input': 'required name=search_term_string' },
+          }
+        : null,
     }),
   );
 
@@ -2255,6 +2342,7 @@ function build() {
         slug: p.slug,
         noindex: hidden,
         image: img,
+        jsonLd: BASE ? productJsonLd(p, desc) : null,
       });
     }, { listed: !hidden });
   }
@@ -2304,6 +2392,7 @@ function build() {
               '@type': 'BlogPosting',
               headline: post.title,
               ...(post.date ? { datePublished: post.date } : {}),
+              ...(post.updated ? { dateModified: post.updated } : {}),
               ...(cover ? { image: [cover] } : {}),
               author: { '@type': 'Organization', name: site.name },
               publisher: { '@type': 'Organization', name: site.name },
@@ -2315,7 +2404,8 @@ function build() {
           menuActive: isLyric(post) ? '' : (blogMenuTopics.find((t) => post.labels.some((l) => l.toLowerCase() === t.label.toLowerCase())) || {}).slug || '',
           title: post.title,
           meta: postMeta(post, true) + topShareHtml(),
-          html: withPostAds(buttonizeLinks(markdown(post.body, mdOpts))),
+          lang: langOf(`${post.title} ${post.body}`),
+          html: withPostAds(markArabic(buttonizeLinks(markdown(post.body, mdOpts)))),
           after: socialHtml(post, urlPath) + commentsHtml() + moreToReadHtml(post) + adUnit('article', 'footer', 'ad--foot'),
           back: isLyric(post)
             ? `<p class="back"><a href="${u('/lyrics/')}">${esc(ui.allSongs)}</a> · <a href="${u('/')}">${esc(ui.backToShop)}</a></p>`

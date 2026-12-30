@@ -695,6 +695,7 @@
   const cards = $$('.card', grid);
   const feedAds = $$('[data-feed-ad]', grid);
   let category = '';
+  let offersOnly = false; // the "Top offers" chip: only products with a discount, biggest first
   let kind = ''; // "More like this": only the products of this type (data-type on the cards)
   const kindbar = $('#kindbar');
   const kindText = $('#kindbar-text');
@@ -724,7 +725,7 @@
     const sort = sortSel ? sortSel.value : 'new';
 
     // ads between the products only make sense in the normal order
-    const plain = !term && !store && !category && !kind && !sorters[sort];
+    const plain = !term && !store && !category && !kind && !offersOnly && !sorters[sort];
     for (const ad of feedAds) ad.hidden = !plain;
 
     let shown = 0;
@@ -732,6 +733,7 @@
       const match =
         (!category || card.dataset.cat === category) &&
         (!kind || card.dataset.type === kind) &&
+        (!offersOnly || Number(card.dataset.off) > 0) &&
         (!store || card.dataset.stores.split(' ').includes(store)) &&
         (!term || card.dataset.search.includes(term));
       card.hidden = !match;
@@ -739,6 +741,7 @@
     }
 
     if (sorters[sort]) grid.append(...cards.slice().sort(sorters[sort]));
+    else if (offersOnly) grid.append(...cards.slice().sort((x, y) => Number(y.dataset.off) - Number(x.dataset.off) || byOrder(x, y)));
     else grid.append(...original);
 
 
@@ -757,6 +760,7 @@
 
   function selectChip(chip) {
     category = chip.dataset.cat || '';
+    offersOnly = chip.hasAttribute('data-offers');
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
   }
 
