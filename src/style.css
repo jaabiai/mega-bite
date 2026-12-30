@@ -1547,23 +1547,52 @@ body:has(.dock) .foot { padding-bottom: 96px; }
 /* =====================================================================
    Big screens (laptop 1000px+, desktop 1240px+): use the width.
    - the page grows to 1600px (it was 1240px, which left wide empty strips on a big monitor)
-   - the cover is as wide as the page; the whole photo stays visible in the middle and a soft blurred copy of the same photo
-     fills the sides (the blur is only on the picture layer, never on a box that holds an ad)
+   - the cover is a rounded card, up to 1280px wide. Nothing is cropped, blurred or stretched:
+     blog and lyrics pictures are 16:9 and the card is 16:9, so each picture shows whole;
+     in the shop the whole (square) product photo sits on the left and its name, price and a button on the right
    - 5 product columns / 4 post columns on a really wide screen
    - the search box on the blog and lyrics pages sits in the middle, like in the shop
    ===================================================================== */
 .blog-search .search { margin-inline: auto; }
+.slide-info { display: none; }
 
 @media (min-width: 1000px) {
-  .cover { max-width: none; }
-  .cover .cover-img, .cover:not(.cover--blog) .cover-img, .cover--blog .cover-img { aspect-ratio: 16 / 5; }
-  .slide-fg img { object-fit: contain; }
-  .slide-fg::before {
-    content: ""; position: absolute; inset: -48px; background: var(--bg) center / cover no-repeat;
-    filter: blur(32px) saturate(1.3); opacity: .9; pointer-events: none;
+  .cover { width: min(calc(100% - 48px), 1280px); max-width: none; margin: 18px auto 0; }
+  .cover--blog { width: min(calc(100% - 48px), 1280px, max(760px, calc((100vh - 90px) * 16 / 9))); } /* the whole card fits on the screen */
+  .cover .cover-img { border-radius: 24px; }
+  .cover .slide.is-active .slide-fg img { animation: none; } /* no slow zoom: the picture is always shown whole */
+  /* the round logo sits under the picture instead of over its bottom edge, so it hides nothing */
+  .cover > .photo { width: 100px; height: 100px; transform: translate(-50%, calc(100% + 12px)); }
+  .cover + .id, .cover + .id--blog { padding-top: 128px; }
+  .cover--blog .cover-img { aspect-ratio: 16 / 9; }
+
+  /* shop: photo on the left (a whole, square tile), words on the right */
+  .cover:not(.cover--blog) .cover-img { aspect-ratio: 5 / 2; background: linear-gradient(120deg, #fff 0%, #eef3ff 55%, #dfe8ff 100%); }
+  .cover:not(.cover--blog) .banner::before, .cover:not(.cover--blog) .banner::after { display: none; }
+  .cover:not(.cover--blog) .slide:not(.slide--ad)::after { display: none; }
+  .cover:not(.cover--blog) .slide-fg { inset: 0 auto 0 76px; width: 40%; padding: 22px; }
+  .cover:not(.cover--blog) .slide-fg img { border-radius: 26px; object-fit: contain; background: #fff; box-shadow: 0 10px 30px rgba(40, 50, 90, .16); }
+  .cover:not(.cover--blog) .slide.is-active .slide-fg img { animation: none; }
+  .cover:not(.cover--blog) .slide-tag:not(.is-drop) { display: none; } /* the same words are in .slide-info */
+  .cover:not(.cover--blog) .slide-tag.is-drop { left: 16px; top: 8px; }
+  .cover:not(.cover--blog) .slide-dots { left: calc(40% + 116px); bottom: 24px; }
+  .cover:not(.cover--blog) .slide-dot { background: rgba(23, 18, 13, .28); box-shadow: none; }
+  .cover:not(.cover--blog) .slide-dot[aria-current="true"] { background: #17120d; }
+  .slide-info {
+    position: absolute; inset: 0 0 0 calc(40% + 76px); z-index: 1;
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 14px;
+    padding: 24px 104px 24px 40px; color: var(--ink);
   }
-  .slide-fg img { position: relative; } /* the photo stays above its blurred copy */
+  .si-tag { padding: 5px 12px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); background: rgba(23, 18, 13, .08); border-radius: 999px; }
+  .si-tag.is-trending { color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .si-name { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: clamp(22px, 2.5vw, 34px); font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+  .si-sum { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 560px; font-size: 16px; line-height: 1.55; color: var(--muted); }
+  .si-price { display: flex; align-items: baseline; gap: 10px; }
+  .si-price b { font-size: clamp(22px, 2.3vw, 30px); font-weight: 800; color: var(--good); }
+  .si-price s { font-size: 17px; color: var(--muted); }
+  .si-cta { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; font-size: 15px; font-weight: 600; color: #fff; background: #17120d; border-radius: 999px; }
 }
+@media (min-width: 1000px) and (max-width: 1240px) { .si-sum { display: none; } } /* a short laptop cover has no room for it */
 @media (min-width: 1241px) {
   .page, .page--wide { max-width: 1600px; }
 }

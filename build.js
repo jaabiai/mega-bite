@@ -1778,6 +1778,23 @@ const galNavHtml = (count) =>
       `<span class="gal-count js-only" aria-hidden="true">1 / ${count}</span>`
     : '';
 
+// Big screens only (hidden below 1000px by CSS): next to the whole product photo the shop cover shows the name, the price and a button,
+// so the wide cover is not an empty frame around a square photo.
+function slideInfo(pick) {
+  const p = pick.p;
+  const tag =
+    pick.why === 'trending' ? ui.trending : pick.why === 'drop' ? `${ui.priceDrop} −${p.drop}%` : pick.why === 'new' ? ui.newArrival : ui.featured;
+  const mrp = (p.offers.find((o) => o.price === p.lowest && o.mrp > o.price) || {}).mrp;
+  const price =
+    p.lowest > 0
+      ? `<span class="si-price"><b>${esc(money(p.lowest))}</b>${mrp ? ` <s>${esc(money(mrp))}</s>` : ''}</span>`
+      : '';
+  return (
+    `<span class="slide-info" aria-hidden="true"><span class="si-tag${pick.why === 'trending' ? ' is-trending' : ''}">${lt(esc(tag))}</span>` +
+    `<span class="si-name">${esc(p.title)}</span>${p.summary ? `<span class="si-sum">${esc(p.summary)}</span>` : ''}${price}<span class="si-cta">${lt(esc(ui.viewProduct))} ${ARROW}</span></span>`
+  );
+}
+
 function coverHtml() {
   // Full-width slideshow, "coverSlides" long. The products are chosen automatically (pickCoverItems).
   const n = Math.max(0, Math.min(10, Math.floor(Number(site.coverSlides) || 0)));
@@ -1795,7 +1812,8 @@ function coverHtml() {
       const offerSeal = pick.why !== 'drop' && p.offPct >= minOffer;
       return (
         `<a class="slide${wide ? ' slide--wide' : ''}${offerSeal ? ' has-seal' : ''}${i === 0 ? ' is-active' : ''}" href="${u(p.url)}" data-open="${p.id}" data-slug="${esc(p.slug)}" aria-haspopup="dialog" aria-label="${esc(p.title)}"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
-        `<span class="slide-fg" style="--bg:url('${esc(src)}')">${img}</span>` +
+        `<span class="slide-fg">${img}</span>` +
+        slideInfo(pick) +
         (offerSeal ? offerBadge(p) : '') +
         (pick.why === 'drop' ? dropBadge(p) : `<span class="slide-tag${pick.why === 'trending' ? ' is-trending' : ''}">${lt(esc(tagOf(pick)))}</span>`) +
         `</a>`
@@ -2141,7 +2159,7 @@ function blogCoverHtml({ lyrics = false } = {}) {
     const img = `<img src="${src}" alt="" width="1200" height="675" decoding="async"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
     return (
       `<a class="slide${i === 0 ? ' is-active' : ''}" href="${u(`/blog/${post.slug}/`)}" data-slug="${esc(post.slug)}" data-kind="${kind}"${kind === 'trend' ? ' data-swap' : ''} aria-label="${esc(post.title)}"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
-      `<span class="slide-fg" style="--bg:url('${src}')">${img}</span>` +
+      `<span class="slide-fg">${img}</span>` +
       `<span class="slide-tag${kind === 'trend' && tag === ui.featured ? ' is-trending' : ''}">${lt(esc(tag))}</span></a>`
     );
   });
