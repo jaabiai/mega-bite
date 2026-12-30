@@ -1112,11 +1112,26 @@ function head({ title, description, urlPath, type = 'website', noindex = false, 
     .join('\n');
 }
 
-function footerHtml() {
+// The "who is behind this" card, first thing in the footer of every shop, blog and lyrics page (words and photo: "author" in data/site.json)
+function authorHtml(section) {
+  const a = site.author || {};
+  const t = a[section];
+  if (!a.name || !t || !t.text) return '';
+  return (
+    `<section class="author" aria-label="${esc(a.name)}">` +
+    (a.photo ? `<img class="author-photo" src="${u(a.photo)}" alt="${esc(a.name)}" width="96" height="96" loading="lazy" decoding="async">` : '') +
+    `<div class="author-txt"><h2 class="author-name">${a.hi ? `<span class="author-hi">${esc(a.hi)}</span> ` : ''}<span translate="no">${esc(a.name)}</span></h2>` +
+    (t.role ? `<p class="author-role" translate="no">${esc(t.role)}</p>` : '') +
+    `<p class="author-bio">${esc(t.text)}</p></div></section>`
+  );
+}
+
+function footerHtml(section, withAuthor) {
   // The blog is reached only through the Shop | Blog switch at the top, not from the shop pages.
   const links = pages.map((p) => [p.slug, ui[p.slug] || p.title]);
   return (
     '<footer class="foot">' +
+    (withAuthor ? authorHtml(section) : '') +
     `<nav aria-label="Footer">${links.map(([s, l]) => `<a href="${u(`/${s}/`)}">${esc(l)}</a>`).join('')}</nav>` +
     (storeNames.length ? `<p>${esc(ui.compareAt)}: ${esc(storeNames.join(' · '))}</p>` : '') +
     (site.affiliate.disclosure ? `<p>${esc(site.affiliate.disclosure)}</p>` : '') +
@@ -1293,7 +1308,7 @@ ${LENS_DEFS}
 <a class="skip" href="#main">Skip to content</a>
 <div class="page${wide ? ' page--wide' : ''}">
 ${body}
-${footerHtml()}
+${footerHtml(section, ['is-home', 'is-product', 'is-blog', 'is-post'].includes(bodyClass))}
 </div>
 ${languageSheetHtml()}
 <script src="${u('/glass.js')}?v=${fileHash('src/glass.js')}" defer></script>

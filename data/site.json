@@ -48,6 +48,24 @@
   },
   "accent": "#141210",
   "accent2": "#8a6b45",
+  "author": {
+    "_note": "The 'who is behind this' card at the bottom of every shop, blog and lyrics page. Change the words or the photo here.",
+    "name": "Jabir Varikkodan",
+    "photo": "/images/jabir-varikkodan.webp",
+    "hi": "ഞാൻ",
+    "shop": {
+      "role": "V Create",
+      "text": "ഞാൻ ഉപയോഗിച്ച് നല്ലതെന്ന് തോന്നിയ, ദിവസവും ഉപകാരപ്പെടുന്ന സാധനങ്ങളാണ് ഇവിടെ വെക്കുന്നത്. വില താരതമ്യം ചെയ്ത് ഏറ്റവും കുറഞ്ഞ വിലയുള്ള കടയിലേക്ക് link കൊടുക്കുന്നു."
+    },
+    "blog": {
+      "role": "V Create",
+      "text": "ലളിതമായ മലയാളത്തിൽ tech പഠിക്കാം. Phone tricks, AI tools, scam alerts — എല്ലാം എളുപ്പത്തിൽ മനസ്സിലാകുന്ന രീതിയിൽ."
+    },
+    "lyrics": {
+      "role": "Miraya Studio",
+      "text": "എന്റെ മനസ്സിൽ നിന്ന് വരുന്ന nasheed വരികളാണ് ഇവിടെ. ചില വരികൾ മെച്ചപ്പെടുത്താൻ AI സഹായവും ഉപയോഗിക്കാറുണ്ട്. ഹൃദയത്തിന് സമാധാനം തരുന്ന വരികൾ."
+    }
+  },
   "social": {
     "youtube": "https://youtube.com/@vcreate1",
     "instagram": "",
