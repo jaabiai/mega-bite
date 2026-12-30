@@ -1,4 +1,3 @@
-# Short links: vcshopy.com/<short name> opens the page on the right.
+# Hand-made short links (for anything that is not a post): vcshopy.com/<short name> opens the page.
 # One per line:  /short-name  /full/path/of/the/page/  302
-# (302 on purpose: the long address stays the main one for Google, and a short link can be pointed somewhere else later.)
-/wifi  /blog/wifi-calling-malayalam/  302
+# Every post already has a short link of its own: see data/shortlinks.json (all of them are listed on vcshopy.com/shortlinks/).
