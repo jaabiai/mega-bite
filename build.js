@@ -1625,6 +1625,19 @@ const thumbOf = (src) => {
   return m && fs.existsSync(path.join(ROOT, 'public/images/products/thumbs', `${m[1]}.webp`)) ? `/images/products/thumbs/${m[1]}.webp` : src;
 };
 
+// The writer of a post for Google: the person from "author" in data/site.json (else the site itself)
+function authorJsonLd() {
+  const a = site.author || {};
+  if (!a.name) return { '@type': 'Organization', name: site.name };
+  return {
+    '@type': 'Person',
+    name: a.name,
+    ...(BASE ? { url: `${BASE}/about/` } : {}),
+    ...(a.photo && BASE ? { image: absolute(a.photo) } : {}),
+    ...(site.social && site.social.youtube ? { sameAs: [site.social.youtube] } : {}),
+  };
+}
+
 // Structured data for a product page: what it is and, when a store price is shown on the page, the lowest and highest of them
 function productJsonLd(p, desc) {
   const prices = p.offers.map((o) => o.price).filter((x) => typeof x === 'number' && x > 0);
@@ -1938,8 +1951,16 @@ ${productShareSheetHtml(p)}
 
 const imgSrc = (p) => (/^https?:\/\//i.test(p) ? p : u(p));
 
+// "Jabir Varikkodan" with a small round photo, first in the line under a post's title (name and photo: "author" in data/site.json)
+function bylineHtml() {
+  const a = site.author || {};
+  if (!a.name) return '';
+  return `<span class="by">${a.photo ? `<img src="${u(a.photo)}" alt="" width="24" height="24" loading="lazy" decoding="async">` : ''}<span translate="no">${esc(a.name)}</span></span>`;
+}
+
 function postMeta(post, withTopics) {
   const bits = [];
+  if (withTopics && bylineHtml()) bits.push(bylineHtml());
   if (post.date && fmtDate(post.date)) bits.push(esc(fmtDate(post.date)));
   if (withTopics && post.updated && post.updated > post.date && fmtDate(post.updated)) bits.push(esc(fill2(ui.updatedOn, { date: fmtDate(post.updated) })));
   if (withTopics && !isLyric(post)) {
@@ -2394,7 +2415,7 @@ function build() {
               ...(post.date ? { datePublished: post.date } : {}),
               ...(post.updated ? { dateModified: post.updated } : {}),
               ...(cover ? { image: [cover] } : {}),
-              author: { '@type': 'Organization', name: site.name },
+              author: authorJsonLd(),
               publisher: { '@type': 'Organization', name: site.name },
               mainEntityOfPage: `${BASE}${urlPath}`,
             }
