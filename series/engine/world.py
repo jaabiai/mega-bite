@@ -43,7 +43,7 @@ def dam_set(o, night, tower):
         for s in (-1, 1):
             box((1.2 + s * .58, 8.9, 1.85), (1.4, 2.1, .14), 'a8503c', o, line=.03, rot=(0, s * .5, 0))
         face_disc(o, 1.2, 8.02, 1.02, .5)
-        box((1.2, 8.08, -.08), (.62, .06, .8), '141022', o, line=.03, bevel=0, flat=True)
+        box((1.2, 8.035, -.08), (.62, .06, .8), '141022', o, line=.03, bevel=0, flat=True)
         fig = empty((1.2, 7.98, -.2), o)
         ball((0, 0, .2), (.12, .02, .13), '8d86a8', fig, line=0, flat=True)
         ball((0, 0, -.1), (.19, .02, .22), '8d86a8', fig, line=0, flat=True)
@@ -115,8 +115,8 @@ def make_set2(name, idx):
         box((-1.15, 1.77, 2.15), (.78, .05, .92), 'c9a23a', o, line=.02)
         box((-1.15, 1.73, 2.15), (.62, .03, .76), 'cfc6b0', o, line=.008, bevel=0)
         ball((-1.15, 1.7, 2.0), (.2, .01, .22), '5d86b0', o, line=0, flat=True)
-        ball((-1.15, 1.69, 2.28), (.12, .01, .13), 'b97f55', o, line=0, flat=True)
-        ball((-1.09, 1.66, 2.32), (.19, .01, .17), 'fff6e0', o, line=0, flat=True)
+        ball((-1.15, 1.69, 2.28), (.12, .01, .13), '4a3830', o, line=0, flat=True)
+        ball((-1.15, 1.675, 2.36), (.135, .01, .08), '241c24', o, line=0, flat=True)
         ball((0, .9, 3.0), (.16, .16, .13), 'ffe9a0', o, flat=True)
         stroke([(0, .9, 3.1), (0, .9, 4.2)], .01, '1b1233', o)
         extra['lamp'] = None

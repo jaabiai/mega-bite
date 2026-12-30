@@ -287,7 +287,8 @@ for _b in BEATS:
         if _n in SOUND_WORDS and _v >= .4 and _n not in _seen:
             _seen.add(_n)
             _at = float(_at[3:]) * (_b['dur'] or 3) if isinstance(_at, str) else _at
-            tags.append(('sfx', SOUND_WORDS[_n], {'at': max(.05, _at) if _at >= 1 else max(.05, _at), 'for': 1.4, 'x': 1010, 'y': 170}))
+            _w = 'ഢണം! ഢണം!' if _n == 'bell' and _b['set'].startswith('dam') else SOUND_WORDS[_n]
+            tags.append(('sfx', _w, {'at': max(.05, _at) if _at >= 1 else max(.05, _at), 'for': 1.4, 'x': 1010, 'y': 170}))
     _seen.clear()
     if _b['line'] == 48:
         tags.append(('sfx', 'ബൗ! ബൗ ബൗ!', {'at': .15, 'x': 900, 'y': 150}))
