@@ -1795,7 +1795,7 @@ function coverHtml() {
       const offerSeal = pick.why !== 'drop' && p.offPct >= minOffer;
       return (
         `<a class="slide${wide ? ' slide--wide' : ''}${offerSeal ? ' has-seal' : ''}${i === 0 ? ' is-active' : ''}" href="${u(p.url)}" data-open="${p.id}" data-slug="${esc(p.slug)}" aria-haspopup="dialog" aria-label="${esc(p.title)}"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
-        `<span class="slide-fg">${img}</span>` +
+        `<span class="slide-fg" style="--bg:url('${esc(src)}')">${img}</span>` +
         (offerSeal ? offerBadge(p) : '') +
         (pick.why === 'drop' ? dropBadge(p) : `<span class="slide-tag${pick.why === 'trending' ? ' is-trending' : ''}">${lt(esc(tagOf(pick)))}</span>`) +
         `</a>`
@@ -2141,7 +2141,7 @@ function blogCoverHtml({ lyrics = false } = {}) {
     const img = `<img src="${src}" alt="" width="1200" height="675" decoding="async"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
     return (
       `<a class="slide${i === 0 ? ' is-active' : ''}" href="${u(`/blog/${post.slug}/`)}" data-slug="${esc(post.slug)}" data-kind="${kind}"${kind === 'trend' ? ' data-swap' : ''} aria-label="${esc(post.title)}"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
-      `<span class="slide-fg">${img}</span>` +
+      `<span class="slide-fg" style="--bg:url('${src}')">${img}</span>` +
       `<span class="slide-tag${kind === 'trend' && tag === ui.featured ? ' is-trending' : ''}">${lt(esc(tag))}</span></a>`
     );
   });

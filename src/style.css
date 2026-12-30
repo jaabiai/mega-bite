@@ -1543,3 +1543,34 @@ body:has(.dock) .foot { padding-bottom: 96px; }
 .sl .btn { flex: none; }
 .prose ul.sl { padding-left: 0; margin-left: 0; }
 .prose ul.sl li { margin: 0; }
+
+/* =====================================================================
+   Big screens (laptop 1000px+, desktop 1240px+): use the width.
+   - the page grows to 1600px (it was 1240px, which left wide empty strips on a big monitor)
+   - the cover is as wide as the page; the whole photo stays visible in the middle and a soft blurred copy of the same photo
+     fills the sides (the blur is only on the picture layer, never on a box that holds an ad)
+   - 5 product columns / 4 post columns on a really wide screen
+   - the search box on the blog and lyrics pages sits in the middle, like in the shop
+   ===================================================================== */
+.blog-search .search { margin-inline: auto; }
+
+@media (min-width: 1000px) {
+  .cover { max-width: none; }
+  .cover .cover-img, .cover:not(.cover--blog) .cover-img, .cover--blog .cover-img { aspect-ratio: 16 / 5; }
+  .slide-fg img { object-fit: contain; }
+  .slide-fg::before {
+    content: ""; position: absolute; inset: -48px; background: var(--bg) center / cover no-repeat;
+    filter: blur(32px) saturate(1.3); opacity: .9; pointer-events: none;
+  }
+  .slide-fg img { position: relative; } /* the photo stays above its blurred copy */
+}
+@media (min-width: 1241px) {
+  .page, .page--wide { max-width: 1600px; }
+}
+@media (min-width: 1241px) and (max-width: 1600px) { .page { border-inline: 0; } }
+@media (min-width: 1500px) {
+  .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .post-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .product { max-width: 1320px; }
+  .prose-wrap { max-width: 880px; }
+}
