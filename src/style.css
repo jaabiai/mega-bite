@@ -1489,3 +1489,7 @@ body > .skiptranslate, .goog-te-banner-frame, iframe.VIpgJd-ZVi9od-ORHb-OEVmcd, 
 
 /* Arabic lines inside a song or post: written right to left, a little larger so the vowel marks stay readable */
 .prose p[lang="ar"] { font-size: 1.18em; line-height: 2.1; }
+
+/* the writer's name and small photo, first in the line under a post's title */
+.meta .by { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: var(--ink); vertical-align: middle; }
+.meta .by img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px rgba(var(--t3), .6); }
