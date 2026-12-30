@@ -1735,8 +1735,15 @@ const sheets = (list) => `<div class="sheets">${list.map(sheetHtml).join('')}</d
 /* ---- home ---- */
 
 // The price drop badge on the shop cover: a big scalloped seal ("28% OFF"), like the stickers on a shop brochure.
-// (a scalloped shape cut out with CSS clip-path, see .burst-bg in style.css: it is drawn as liquid glass, not as a flat picture)
-const BURST_SVG = '<span class="burst-bg" aria-hidden="true"><span class="burst-in"></span></span>';
+const BURST_SVG = (() => {
+  const pts = [];
+  for (let i = 0; i < 44; i++) {
+    const a = (Math.PI * i) / 22 - Math.PI / 2;
+    const r = i % 2 ? 44.5 : 50;
+    pts.push(`${(50 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)}`);
+  }
+  return `<svg class="burst-bg" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><polygon points="${pts.join(' ')}"/><circle cx="50" cy="50" r="38"/></svg>`;
+})();
 const dropBadge = (p) =>
   `<span class="slide-tag is-drop">${BURST_SVG}<span class="burst-txt"><small>${lt(esc(ui.priceDrop))}</small><b>${p.drop}<sup>%</sup></b><i>${lt(esc(ui.off))}</i></span></span>`;
 // the same seal for "x% below the store's MRP" (a real price drop wins when a product has both)
