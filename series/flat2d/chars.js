@@ -3,19 +3,19 @@ const EMO={neutral:[0,0,0,.3,1],happy:[.3,-.2,0,.8,1],sad:[.1,-1,.25,-.7,1],angr
  sly:[0,.7,.35,.7,1],innocent:[.6,-.5,0,.5,1.12],suspicious:[-.3,.8,.4,-.25,1],determined:[-.3,1,.12,.1,1],plead:[.7,-1.2,0,-.3,1.2],sleep:[0,0,1,.1,1],sleepy:[-.1,0,.65,0,1],emotional:[.3,-1,.3,-.35,1],effort:[-.5,1,.85,-.6,1],alert:[.5,0,0,0,1.15]};
 function hand(x,y,a,skin,pose,flip=1,s=1){g.save();g.translate(x,y);g.rotate(a);g.scale(s,s*flip);
   const F={open:[[-.55,62],[-.19,74],[.17,71],[.55,55]],point:[[-.45,76],[.0,18],[.28,18],[.55,17]],fist:[[-.4,20],[-.1,22],[.2,21],[.5,18]],relax:[[-.42,48],[-.13,55],[.17,52],[.48,42]],
-    one:[[-.3,74],[0,18],[.3,18],[.55,16]],two:[[-.3,72],[.05,72],[.3,18],[.55,16]],three:[[-.35,70],[-.02,74],[.3,66],[.55,16]]}[pose]||[];
-  const parts=F.map(([an,l])=>[[14*Math.cos(an),14*Math.sin(an)*1.6],[(14+l*.75)*Math.cos(an*.7),(14+l*.75)*Math.sin(an*.7)+an*14]]);parts.push(pose=='fist'?[[0,-14],[22,-24]]:[[0,-14],[29,-39]]);
+    grip:[],one:[[-.3,74],[0,18],[.3,18],[.55,16]],two:[[-.3,72],[.05,72],[.3,18],[.55,16]],three:[[-.35,70],[-.02,74],[.3,66],[.55,16]]}[pose]||[];
+  const parts=F.map(([an,l])=>[[14*Math.cos(an),14*Math.sin(an)*1.6],[(14+l*.75)*Math.cos(an*.7),(14+l*.75)*Math.sin(an*.7)+an*14]]);if(pose!='grip')parts.push(pose=='fist'?[[0,-14],[22,-24]]:[[0,-14],[29,-39]]);else parts.length=0;
   for(const p of parts)line(p,14+OL*1.5);ell(6,0,23,22,INK,OL*1.7);for(const p of parts)line(p,14,skin);ell(6,0,23,22,skin,0);g.restore();}
 
 const PEOPLE={
- appu:{s:.9,skin:'#d99566',top:'#ffc52e',sleeve:'#ffc52e',bottom:'#3b6bb0',hair:'curly',hc:'#2a1a2e'},
- amma:{s:1,skin:'#cf8a5e',top:'#14877a',sleeve:'#14877a',bottom:'#0f6a62',hair:'bun',hc:'#241428',skirt:true,bindi:true,ear:true,lash:true},
+ appu:{s:.88,skin:'#d99566',top:'#ffc52e',sleeve:'#ffc52e',bottom:'#3b6bb0',hair:'curly',hc:'#2a1a2e'},
+ amma:{s:1.04,tall:58,skin:'#cf8a5e',top:'#14877a',sleeve:'#14877a',bottom:'#0f6a62',hair:'bun',hc:'#241428',skirt:true,bindi:true,ear:true,lash:true},
  gran:{s:.9,skin:'#c2865c',top:'#f4efe2',sleeve:'#f4efe2',bottom:'#e9e2d0',hair:'gran',hc:'#e8e4ee',skirt:true,glasses:true,wrinkle:true,lash:true},
  neethu:{s:.9,skin:'#e0a072',top:'#ee4f8f',sleeve:'#ee4f8f',bottom:'#7a4ab0',hair:'pony',hc:'#2a1622',skirt:true,ear:true,lash:true},
- maniyan:{s:.98,skin:'#b9764a',top:'#4f9a4a',sleeve:'#4f9a4a',bottom:'#8a3f7a',hair:'band',hc:'#20121a',skirt:true,stache:1},
- mash:{s:1.02,skin:'#cc9270',top:'#f7f7fb',sleeve:'#f7f7fb',bottom:'#efe8d2',hair:'mash',hc:'#d9d6e2',skirt:true,glasses:true,stache:.8,wrinkle:true},
+ maniyan:{s:.98,tall:36,skin:'#b9764a',top:'#4f9a4a',sleeve:'#4f9a4a',bottom:'#8a3f7a',hair:'band',hc:'#20121a',skirt:true,stache:1},
+ mash:{s:1.04,tall:44,skin:'#cc9270',top:'#f7f7fb',sleeve:'#f7f7fb',bottom:'#efe8d2',hair:'mash',hc:'#d9d6e2',skirt:true,glasses:true,stache:.8,wrinkle:true},
  chaya:{s:.95,skin:'#b9774e',top:'#f1ece4',sleeve:'#b9774e',bottom:'#8a6a3a',hair:'bald',hc:'#4a3a44',skirt:true,stache:.9},
- suresh:{s:1.03,skin:'#8a5a46',top:'#35549a',sleeve:'#35549a',bottom:'#27304f',hair:'short',hc:'#140c16',shadow:true}};
+ suresh:{s:1.04,tall:44,skin:'#8a5a46',top:'#35549a',sleeve:'#35549a',bottom:'#27304f',hair:'short',hc:'#140c16',shadow:true}};
 
 function eyes(st,d){const[br,tilt,lid0,,wide]=EMO[st.emo]||EMO.neutral,lid=Math.max(lid0,st.blink);
   for(const s of[-1,1]){const x=s*42,y=2,w=23,h=28*wide;
@@ -62,21 +62,22 @@ const POSES={down:[62,165,'relax',-62,165,'relax'],phone:[52,72,'relax',-6,86,'r
  raise:[105,-150,'open',-62,165,'relax'],hips:[72,128,'fist',-72,128,'fist'],bars:[120,100,'fist',62,108,'fist'],selfie:[165,-75,'fist',-62,165,'relax'],both_up:[125,-165,'open',-125,-165,'open'],behind:[20,135,'fist',-20,135,'fist'],
  broom:[62,70,'fist',5,135,'fist'],torch:[170,45,'fist',-62,165,'relax'],umbrella:[55,30,'fist',-62,165,'relax'],reach:[170,175,'open',95,190,'open'],clutch:[14,70,'fist',-14,76,'fist'],plead:[40,35,'open',20,38,'open'],
  cover:[62,-20,'open',-62,-20,'open'],shush:[10,-40,'one',-62,165,'relax'],one:[105,5,'one',-62,165,'relax'],two:[105,5,'two',-62,165,'relax'],three:[105,5,'three',-62,165,'relax'],sackhold:[-70,-20,'fist',60,150,'relax'],shock:[120,-35,'open',-120,-35,'open'],sleep:[62,150,'relax',-62,150,'relax']};
-function human(st){const d=PEOPLE[st.who],f=st.f,hips=-150;const A=POSES[st.arm0]||POSES.down,B=POSES[st.arm]||POSES.down,u=st.au;
+function human(st){const d=PEOPLE[st.who],f=st.f,hips=-150,tall=d.tall||0;const A=POSES[st.arm0]||POSES.down,B=POSES[st.arm]||POSES.down,u=st.au;
   const tgt=i=>[A[i]+(B[i]-A[i])*u,A[i+1]+(B[i+1]-A[i+1])*u,(u>.5?B:A)[i+2]];
   g.save();if(st.sit)g.translate(0,62);const crouch=st.crouch?1:0;
   // legs
   if(!st.sit&&!st.lie){for(const s of[-1,1]){const sw=st.walk?Math.sin(st.walk+(s>0?0:Math.PI)):0,fx=s*42+sw*46*f,lift=st.walk?Math.max(0,Math.cos(st.walk+(s>0?0:Math.PI)))*22:0;
-      limb([[s*34,hips+10],[s*38+sw*20*f+crouch*60*f,hips+80-crouch*10],[fx,-16-lift]],40,d.skirt?d.skin:d.bottom);const bare=st.barefoot&&s==f;ell(fx+f*14,-10-lift,34,15,bare?d.skin:(st.who=='appu'?'#d8382f':'#5a3a2a'));
+      limb([[s*34,hips+10-tall],[s*38+sw*20*f+crouch*60*f,hips+80-crouch*10-tall*.5],[fx,-16-lift]],40,d.skirt?d.skin:d.bottom);const bare=st.barefoot&&s==f;ell(fx+f*14,-10-lift,34,15,bare?d.skin:(st.who=='appu'?'#d8382f':'#5a3a2a'));
       if(bare)for(let k=0;k<3;k++)ell(fx+f*(30+k*5),-16+k*4-lift,5,5,d.skin,3);else line([[fx+f*4,-20-lift],[fx+f*24,-12-lift]],6,'#f4f0ff');}}
   if(st.sit&&!st.table){for(const s of[-1,1]){limb([[s*34,hips+10],[s*52+f*40,hips+20],[s*46+f*52,-50]],40,d.skirt?d.skin:d.bottom);ell(s*46+f*66,-44,32,15,st.who=='appu'?'#d8382f':'#5a3a2a');}}
-  g.translate(0,crouch*70+st.bob);
-  if(d.skirt&&!st.sit&&!st.lie){poly([[-68,hips-20],[68,hips-20],[88-crouch*10,-42],[-88,-42]],d.bottom);line([[-86,-55],[86,-55]],9,'#f2b92c');}
+  g.translate(0,crouch*(70+tall*.6)+st.bob-(st.sit?tall*.55:tall));
+  const hem=-42+(st.sit?tall*.55:tall);
+  if(d.skirt&&!st.sit&&!st.lie){poly([[-68,hips-20],[68,hips-20],[88-crouch*10,hem],[-88,hem]],d.bottom);line([[-86,hem-13],[86,hem-13]],9,'#f2b92c');}
   else if(!d.skirt)rr(-62,hips-30,124,58,18,d.bottom);else rr(-70,hips-30,140,60,20,d.bottom);
   const sy=-262,lean=(st.arm=='reach'?.28:st.who=='gran'?.07:0)*f;g.translate(0,hips);g.rotate(lean);g.translate(0,-hips);
   const fa=tgt(0),ba=tgt(3);if(st.table){fa[1]=Math.min(fa[1],78);ba[1]=Math.min(ba[1],78);}
   const arm=(sh,t,flip)=>{const S=[sh*66,sy+12],Hn=[f*t[0],sy+t[1]];const mx=(S[0]+Hn[0])/2,my=(S[1]+Hn[1])/2,E=[mx+sh*(Math.abs(Hn[0]-S[0])<90?42:12),my+(Hn[1]<S[1]?40:22)];
-    limb([S,E],40,d.sleeve);limb([E,Hn],29,d.skin);limb([E,[E[0]+(Hn[0]-E[0])*.18,E[1]+(Hn[1]-E[1])*.18]],36,d.sleeve);hand(Hn[0],Hn[1],Math.atan2(Hn[1]-E[1],Hn[0]-E[0]),d.skin,t[2],flip,1);return Hn;};
+    limb([S,E],40,d.sleeve);limb([E,Hn],29,d.skin);limb([E,[E[0]+(Hn[0]-E[0])*.18,E[1]+(Hn[1]-E[1])*.18]],36,d.sleeve);const ph=(st.props||[]).some(p=>p.name=='phone'&&sh==((p.i==0||st.arm=='ear'||st.arm=='call')?f:-f));hand(Hn[0],Hn[1],Math.atan2(Hn[1]-E[1],Hn[0]-E[0]),d.skin,ph?'grip':t[2],flip,1);return Hn;};
   const behind=st.arm=='behind';let hb;if(behind||st.back){hb=arm(-f,ba,-f);}
   rr(-24,-312,48,44,16,d.skin);
   const body=()=>{g.moveTo(-72,hips+4);g.quadraticCurveTo(-92,-270,-30,-284);g.quadraticCurveTo(0,-268,30,-284);g.quadraticCurveTo(92,-270,72,hips+4);g.closePath();};
@@ -94,7 +95,8 @@ function human(st){const d=PEOPLE[st.who],f=st.f,hips=-150;const A=POSES[st.arm0
   g.restore();}
 
 function held(p,h,f,st){const[x,y]=h;const n=p.name;
-  if(n=='phone'){g.save();g.translate(x+f*6,y-14);g.rotate(st.arm=='ear'||st.arm=='call'?-f*.3:0);rr(-24,-42,48,82,9,'#1b1730',6);rr(-18,-35,36,66,5,'#9fe0ff',0);g.restore();}
+  if(n=='phone'){const sk=PEOPLE[st.who].skin;g.save();g.translate(x,y-30);g.rotate(st.arm=='ear'||st.arm=='call'?-f*.3:f*.08);rr(-25,-48,50,90,10,'#1b1730',6);rr(-19,-41,38,72,5,st.arm=='ear'||st.arm=='call'?'#3a3560':'#9fe0ff',0);
+    for(let k=0;k<3;k++){limb([[-f*34,2+k*17],[-f*17,6+k*17]],13,sk);}limb([[f*20,44],[f*27,22],[f*14,10]],15,sk);ell(f*4,48,22,14,sk,5);g.restore();}
   else if(n=='torch'){rr(x-f*5-(f<0?70:0),y-16,75,32,8,'#c9c3d4',6);const q=g.createLinearGradient(x+f*70,0,x+f*520,0);q.addColorStop(0,'rgba(255,240,170,.65)');q.addColorStop(1,'rgba(255,240,170,0)');g.fillStyle=q;path(()=>{g.moveTo(x+f*68,y-14);g.lineTo(x+f*520,y-110);g.lineTo(x+f*520,y+150);g.lineTo(x+f*68,y+14);});g.fill();}
   else if(n=='ladle'){limb([[x,y+20],[x+f*30,y-60]],10,'#8a5a34');ell(x+f*36,y-72,22,16,'#c9d2de',6);}
   else if(n=='brush'){limb([[x-f*10,y+12],[x+f*44,y-30]],9,'#3aa0e0');rr(x+f*40-10,y-48,22,16,4,'#fff',5);}

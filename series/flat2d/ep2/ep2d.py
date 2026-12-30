@@ -15,7 +15,8 @@ def wx(set_,who,x):
         if who=='amma' and x>.9: return 240
     return x*U
 def depth(y): return clamp(1/(1+y*.07),.75,1.1)
-SC={'appu':.9,'amma':1,'gran':.9,'neethu':.9,'maniyan':.98,'mash':1.02,'chaya':.95,'suresh':1.03}
+SC={'appu':.88,'amma':1.04,'gran':.9,'neethu':.9,'maniyan':.98,'mash':1.04,'chaya':.95,'suresh':1.04}
+TALL={'amma':58,'mash':44,'maniyan':36,'suresh':44}
 def vis(b,t):
     a=b['audio']; rel=t-b['pre']
     if a is None or not 0<=rel<b['adur']: return 0,'mid'
@@ -61,7 +62,7 @@ def entity(b,who,p,t,gt,k):
     emo=d['emo']
     st=dict(who=who,x=x,y=y,s=s,clip=clip,f=f,turn=clamp(side+d['hz']*.8,-1.2,1.2),back=bool(math.cos(yaw)<-.55 and who!='suresh' or (who=='suresh' and math.cos(yaw)<-.9)),
         emo=emo,arm=d['arm'],arm0=d['arm0'],au=d['au'],sit=bool(d['sit']),lie=bool(d['lie']),crouch=bool(d['crouch']),hop=bool(d['hop']),barefoot=bool(d['barefoot']),
-        walk=(t*10 if d['moving'] else 0),table=set_ in TABLE,lx=clamp(side*.9,-1,1),ly=0,tiltH=0,open=0,shape='mid',tear=emo=='emotional',props=[])
+        walk=(t*math.pi/.52 if d['moving'] else 0),table=set_ in TABLE,lx=clamp(side*.9,-1,1),ly=0,tiltH=0,open=0,shape='mid',tear=emo=='emotional',props=[])
     if d['look']: st['lx'],st['ly']=d['look'][0]*.9,-d['look'][1]*.6
     if b['who']==who:
         st['open'],st['shape']=vis(b,t)
@@ -71,12 +72,15 @@ def entity(b,who,p,t,gt,k):
     q=(gt+ph)%3.4; st['blink']=1 if q<.1 else .5 if q<.18 else 0
     st['bob']=3*math.sin(gt*2.1+ph)
     if emo=='scared': st['x']+=2.5*math.sin(gt*31)
+    st['swim']=bool(p.get('swim'))
+    if set_=='room_morning' and who=='dog' and y0>.5:
+        st.update(win=True,f=-1,turn=-.6 if st['turn']<0 else st['turn']*.5,x=640+82,y=705,s=1,clip=0,walk=0); st['lx']=-.7
     for pr in b['props']:
         h=pr.get('hand')
         if h and h[0]==who: st['props'].append(dict(name=pr['name'],i=h[1]))
     return st
 def head(e): 
-    h={'dog':190,'dog2':190,'cat':175,'rooster':150}.get(e['who'],366*SC.get(e['who'],1))
+    h={'dog':190,'dog2':190,'cat':175,'rooster':150}.get(e['who'],(366+TALL.get(e['who'],0)*(.55 if e['sit'] else 1))*SC.get(e['who'],1))
     if e['lie']: return e['x']-130,e['y']-170
     return e['x']+(e['f']*82*e['s'] if e['who'].startswith('dog') else 0), e['y']-h*e['s']+(62*e['s'] if e['sit'] else 0)
 TOWER=282
@@ -119,6 +123,7 @@ def props_world(b,t,u,k):
         x,y,z=pr['pos']; 
         if pr.get('to'): e=ease(u/.85); x+=(pr['to'][0]-x)*e; y+=(pr['to'][1]-y)*e
         it=dict(name=n,x=x*U,y=GY-y*55-z*230,s=depth(y)*pr.get('scale',1) if n!='pocketboat' else .5,roll=x*4)
+        if n=='chain' and b['set']=='drain' and b['chars'].get('dog',{}).get('swim'): it.update(x=150,y=805,s=1)
         if n=='cloth': it.update(x=-397,y=728,s=1)
         if n=='splash' and b['set']=='dam_night': it.update(y=1740,s=1.4)
         if n=='pocketboat': it.update(x=36,y=705)
@@ -132,7 +137,7 @@ def props_world(b,t,u,k):
         if n=='steps_wet': it.update(y=880)
         if n in ('boat',) and b['set']=='doorstep': it.update(y=880,x=0,s=1.1)
         if n=='sandal' and b['set']=='yard': it.update(y=900-200,x=x*U-60)
-        fr=(y<=-.26 or n in ('blanket','drawer','key','shards','cloth','boat') or b['set'] in TABLE) and n!='steps_wet'
+        fr=((y<=-.26 or (n=='chain' and b['set']=='drain')) or n in ('blanket','drawer','key','shards','cloth','boat') or b['set'] in TABLE) and n!='steps_wet'
         (front if fr else back).append(it)
     return back,front,door
 states=[]; gt_frames=0
@@ -143,6 +148,9 @@ for k,b in enumerate(beats):
         ents=[entity(b,w,p,t,gt,k) for w,p in b['chars'].items()]
         ents.sort(key=lambda e:e['y'])
         cam,blur=camera(k,b,ents,t,u)
+        focus=None
+        if any(e.get('win') for e in ents) and b['cam'][0]!='wide' and b['who'] in ('dog','appu','amma'):
+            focus=b['who']; blur=4
         back,front,door=props_world(b,t,u,k)
         shake=0
         for x in b['fx']:
@@ -158,7 +166,7 @@ for k,b in enumerate(beats):
                 d=next(e for e in ents if e['who']=='dog')
                 if t>b['dur']*.42: p.update(x=d['x']+d['f']*90,y=d['y']-140)
                 else: p.update(x=-9999)
-        states.append(dict(file=f'b{k:03d}_{f:04d}',mid=f==int(b['n']*.6),set=b['set'],cam=cam,blur=blur,ch=ents,back=back,front=front,door=door,
+        states.append(dict(file=f'b{k:03d}_{f:04d}',mid=f==int(b['n']*.6),set=b['set'],cam=cam,blur=blur,focus=focus,ch=ents,back=back,front=front,door=door,
             figure=ease((u-.25)*2.5) if 'figure' in b['fx'] else 0,rain='rain' in b['fx'],night='night' in b['fx'] and b['set'] not in DARK,t=t,gt=gt))
 if __name__=='__main__':
     mode=sys.argv[1] if len(sys.argv)>1 else 'all'

@@ -115,13 +115,54 @@ SOUNDS = {
 }
 
 
-def synth_steps(dur):
+def onsets(name, length, gap=.34):
+    """cut single hits (one footstep, one knock) out of a longer recording"""
+    x = TL.load(os.path.join(HERE, 'sfx', name + '.mp3'))
+    env = lowpass(np.abs(x), int(.012 * SR))
+    thr, hits, last = np.percentile(env, 99) * .35, [], -10 ** 9
+    for i in np.flatnonzero(env > thr):
+        if i - last > gap * SR:
+            clip = x[max(0, i - int(.015 * SR)):i + int(length * SR)].copy()
+            m = int(.05 * SR)
+            clip[-m:] *= np.linspace(1, 0, m)
+            hits.append(clip / (np.abs(clip).max() + 1e-6))
+        if env[i] > thr:
+            last = i if i - last > gap * SR else last
+    return hits
+
+
+STEPS = {k: onsets('step_' + k, .3) for k in ('gravel', 'grass', 'wood', 'concrete')}
+SURFACE = {'yard': 'gravel', 'drain': 'gravel', 'teashop': 'gravel', 'yard_night': 'gravel', 'village': 'grass', 'dam_night': 'concrete',
+           'dam_eve': 'concrete', 'doorstep': 'concrete'}
+
+
+def steps(dur, set_):
+    """a soft, unhurried walk on the surface of this set"""
+    hits = STEPS[SURFACE.get(set_, 'wood')]
     out = np.zeros(int(dur * SR), np.float32)
-    for t in np.arange(.1, dur - .1, .39):
-        n = int(.07 * SR)
-        x = lowpass(rng.standard_normal(n), 40) * np.exp(-np.arange(n) / (.015 * SR))
-        out[int(t * SR):int(t * SR) + n] += x.astype(np.float32) * .9
+    for k, t in enumerate(np.arange(.12, dur - .3, .52)):
+        x = lowpass(hits[(k * 3 + 1) % len(hits)], 4)
+        i = int((t + rng.uniform(-.02, .02)) * SR)
+        n = min(len(x), len(out) - i)
+        out[i:i + n] += x[:n] * (.13 + .03 * (k % 2))
     return out
+
+
+def rec(name, start=0.0, length=None, gain=1.0):
+    return sfx(name, start, length) * gain
+
+
+def knocks():
+    hits = onsets('knock', .25, .2)
+    return seq(.8, [(a, hits[i % len(hits)] * .45) for i, a in enumerate((0, .24, .48))])
+
+
+SOUNDS.update({
+    'splash': lambda i: rec('splash_b' if i % 2 else 'splash_s', 0, 2.2, 1.1), 'bell': lambda i: rec('bikebell', 0, 1.8, .8),
+    'knock': lambda i: knocks(), 'glass': lambda i: rec('glass', 0, 1.6), 'keys': lambda i: rec('keys', 0, 1.0, .8),
+    'vibrate': lambda i: rec('vibrate', 0, 1.0, .7), 'tick': lambda i: rec('ticking', 0, 2.8, .8), 'heartbeat': lambda i: rec('heart', 0, 2.0, 1.2),
+    'crow': lambda i: rec('rooster', 0, 2.6, .8), 'howl': lambda i: rec('howl', 0, 3.0, .6), 'whine': lambda i: rec('whine', 0, 1.6, .55),
+})
 
 
 def pad(dur, notes, vol):
@@ -145,7 +186,9 @@ for b in beats:
     for name, at, vol in b['sfx']:
         at_ = float(at[3:]) * b['dur'] if isinstance(at, str) else at
         bn += 1
-        add(fxa, synth_steps(max(.6, b['dur'] - at_)) if name == 'steps' else SOUNDS[name](bn), t0 + at_, vol)
+        add(fxa, steps(min(2.8, max(.8, b['dur'] - at_)), b['set']) if name == 'steps' else SOUNDS[name](bn), t0 + at_, min(vol, .7) if name == 'steps' else vol)
+        if name == 'bell' and b['set'].startswith('dam'):
+            add(fxa, sfx('churchbell', 0, 5), t0 + at_, vol)
     key = 'silent' if b['card'] in ('clock', 'call', 'call_on', 'black') else 'tense' if 'tense' in b['fx'] else 'rain' if 'rain' in b['fx'] or 'rainsnd' in b['fx'] else 'night' if 'night' in b['fx'] else 'day'
     rain = 'rain' in b['fx'] or 'rainsnd' in b['fx']
     if runs and runs[-1][0] == (key, rain):
@@ -175,6 +218,14 @@ for (key, rain), t0, d in runs:
     elif key in ('night', 'tense', 'silent'):
         add(amb, loop(crick, d), t0, .1 if key != 'silent' else .04)
 
+water, birds = sfx('water', 3, 50), sfx('birds', 20, 60)
+for b in beats:
+    if b['card']:
+        continue
+    if b['set'] in ('dam_night', 'dam_eve', 'drain'):
+        add(amb, loop(water, b['dur'] + .2), b['t0'], .15)
+    elif b['set'] in ('yard', 'teashop', 'village', 'room_morning') and 'rain' not in b['fx']:
+        add(amb, loop(birds, b['dur'] + .2), b['t0'], .1)
 env = lowpass(np.abs(voice), SR // 5)
 duck = 1 - .55 * np.clip(env / .03, 0, 1)
 mix = voice * 1.15 + (fxa + amb) * duck
