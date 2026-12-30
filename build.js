@@ -674,6 +674,51 @@ const lyricsName = site.lyrics.name || ui.lyrics;
 const lyricsTagline = site.lyrics.tagline || ui.lyricsIntro;
 const blogName = site.blog.name || ui.blog;
 const blogTagline = site.blog.tagline || ui.blogIntro;
+
+/* ---- short links: vcshopy.com/<name> opens a post ----
+   data/shortlinks.json keeps one name per post for good: a name that was pasted into a YouTube description must never change.
+   A new post without a name gets one made from its file name, and the name is added to that file (commit it with the post).
+   public/_redirects holds the hand-made ones (anything that is not a post). */
+const SHORT_FILE = path.join(ROOT, 'data/shortlinks.json');
+const manualRedirects = fs.existsSync(path.join(ROOT, 'public/_redirects')) ? fs.readFileSync(path.join(ROOT, 'public/_redirects'), 'utf8') : '';
+const shortOf = (() => {
+  let saved = {};
+  try { saved = JSON.parse(fs.readFileSync(SHORT_FILE, 'utf8')); } catch { /* no file yet */ }
+  const reserved = new Set(['about', 'contact', 'privacy', 'terms', 'disclosure', 'blog', 'lyrics', 'p', 'api', 'stats', 'moderate', 'images', 'shortlinks', 'search', 'sitemap', 'robots', '404']);
+  for (const pg of pages) reserved.add(pg.slug.toLowerCase());
+  for (const f of fs.readdirSync(path.join(ROOT, 'public'))) reserved.add(f.replace(/\.[^.]+$/, '').toLowerCase());
+  for (const line of manualRedirects.split('\n')) {
+    const m = line.trim().match(/^\/([^\s*:]+)\s/);
+    if (m) reserved.add(m[1].toLowerCase());
+  }
+  const valid = (n) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(n) && n.length <= 30 && !reserved.has(n);
+  const used = new Set();
+  const out = {};
+  for (const post of posts) {
+    const n = saved[post.slug];
+    if (n && valid(n) && !used.has(n)) { out[post.slug] = n; used.add(n); }
+  }
+  const STOP = new Set('malayalam lyrics lyric song songs how to a an the for in of and with your you is are what this that on at by from it will can do does best new ultimate complete guide must know now check using use'.split(' '));
+  let added = 0;
+  for (const post of [...posts].sort((x, y) => (x.slug < y.slug ? -1 : 1))) {
+    if (out[post.slug]) continue;
+    const words = post.slug.split('-').filter((w) => w && !STOP.has(w));
+    let base = words.slice(0, 2).join('-');
+    if (base.length > 16) base = words[0] || '';
+    base = base.slice(0, 16).replace(/-+$/, '') || 'post';
+    let n = base;
+    for (let i = 2; !valid(n) || used.has(n); i++) n = `${base}-${i}`;
+    out[post.slug] = n;
+    used.add(n);
+    added++;
+    console.log(`  short link: /${n} -> ${post.slug} (new, saved in data/shortlinks.json)`);
+  }
+  if (added) {
+    const all = { ...saved, ...out };
+    fs.writeFileSync(SHORT_FILE, `${JSON.stringify(Object.fromEntries(Object.entries(all).sort(([x], [y]) => (x < y ? -1 : 1))), null, 2)}\n`);
+  }
+  return out;
+})();
 const blogMenuTopics = [];
 for (const name of site.blog.menu && site.blog.menu.length ? site.blog.menu : topicList.filter((t) => t.posts.length >= 4).slice(0, 6).map((t) => t.label)) {
   const t = topicOf(String(name));
@@ -1750,7 +1795,7 @@ function coverHtml() {
       const offerSeal = pick.why !== 'drop' && p.offPct >= minOffer;
       return (
         `<a class="slide${wide ? ' slide--wide' : ''}${offerSeal ? ' has-seal' : ''}${i === 0 ? ' is-active' : ''}" href="${u(p.url)}" data-open="${p.id}" data-slug="${esc(p.slug)}" aria-haspopup="dialog" aria-label="${esc(p.title)}"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
-        `<span class="slide-fg">${img}</span>` +
+        `<span class="slide-fg" style="--bg:url('${esc(src)}')">${img}</span>` +
         (offerSeal ? offerBadge(p) : '') +
         (pick.why === 'drop' ? dropBadge(p) : `<span class="slide-tag${pick.why === 'trending' ? ' is-trending' : ''}">${lt(esc(tagOf(pick)))}</span>`) +
         `</a>`
@@ -2096,7 +2141,7 @@ function blogCoverHtml({ lyrics = false } = {}) {
     const img = `<img src="${src}" alt="" width="1200" height="675" decoding="async"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
     return (
       `<a class="slide${i === 0 ? ' is-active' : ''}" href="${u(`/blog/${post.slug}/`)}" data-slug="${esc(post.slug)}" data-kind="${kind}"${kind === 'trend' ? ' data-swap' : ''} aria-label="${esc(post.title)}"${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
-      `<span class="slide-fg">${img}</span>` +
+      `<span class="slide-fg" style="--bg:url('${src}')">${img}</span>` +
       `<span class="slide-tag${kind === 'trend' && tag === ui.featured ? ' is-trending' : ''}">${lt(esc(tag))}</span></a>`
     );
   });
@@ -2317,6 +2362,31 @@ const markArabic = (html) =>
     return letters && letterCount(text, AR) / letters > 0.7 ? `<p lang="ar" dir="rtl">${inner}</p>` : all;
   });
 
+// /shortlinks/ (not linked anywhere, hidden from Google): every post with its short link and a Copy button, for YouTube descriptions
+function shortLinksHtml() {
+  const host = (BASE || '').replace(/^https?:\/\//, '');
+  const row = (post) => {
+    const full = `${BASE}/${shortOf[post.slug]}`;
+    return (
+      `<li data-s="${esc(`${post.title} ${shortOf[post.slug]}`.toLowerCase())}"><a class="sl-title" href="${u(`/blog/${post.slug}/`)}">${esc(post.title)}</a>` +
+      `<span class="sl-row"><code>${esc(`${host}/${shortOf[post.slug]}`)}</code><button type="button" class="btn btn-outline btn-sm" data-copy="${esc(full)}">Copy</button></span></li>`
+    );
+  };
+  const block = (name, list) => (list.length ? `<h2>${esc(name)} (${list.length})</h2><ul class="sl">${list.map(row).join('')}</ul>` : '');
+  return (
+    `<p>ഒരു ലിങ്കിന്റെ Copy അമർത്തി YouTube ഡിസ്ക്രിപ്ഷനിൽ പേസ്റ്റ് ചെയ്യുക. ഈ പേരുകൾ ഒരിക്കലും മാറില്ല.</p>` +
+    `<div class="search"><input id="sl-q" type="search" autocomplete="off" placeholder="Search…" aria-label="Search"></div>` +
+    block('Blog', blogPosts) +
+    block('Lyrics', lyricPosts) +
+    `<script>(function(){var q=document.getElementById('sl-q');var items=[].slice.call(document.querySelectorAll('.sl li'));` +
+    `q.addEventListener('input',function(){var t=q.value.trim().toLowerCase();items.forEach(function(li){li.hidden=!!t&&li.dataset.s.indexOf(t)<0;});});` +
+    `document.addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(!b)return;var v=b.dataset.copy;` +
+    `function done(){var o=b.textContent;b.textContent='Copied ✓';setTimeout(function(){b.textContent=o;},1500);}` +
+    `if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,function(){fb();});}else{fb();}` +
+    `function fb(){var a=document.createElement('textarea');a.value=v;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(x){}document.body.removeChild(a);done();}});})();</script>`
+  );
+}
+
 function innerBody({ title, meta = '', html, after = '', back = '', section = '', menuActive = '', lang = '' }) {
   return `${topBar(section, menuActive)}
 <main id="main" class="prose-wrap">
@@ -2455,6 +2525,20 @@ function build() {
   }
 
   emit(
+    '/shortlinks/',
+    () =>
+      shell({
+        title: `Short links — ${site.name}`,
+        description: '',
+        urlPath: '/shortlinks/',
+        noindex: true,
+        section: 'blog',
+        body: innerBody({ title: 'Short links', html: shortLinksHtml(), section: 'blog' }),
+      }),
+    { listed: false },
+  );
+
+  emit(
     '/404.html',
     () =>
       shell({
@@ -2477,6 +2561,13 @@ function build() {
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
       sitemap.map((p) => `  <url><loc>${esc(base + p)}</loc></url>`).join('\n') +
       '\n</urlset>\n',
+  );
+  // one 302 per post: /<short name> -> the post (302: the long address stays the main one for Google)
+  write(
+    '_redirects',
+    `${manualRedirects.trimEnd()}\n\n# Short links for every post (made by build.js from data/shortlinks.json)\n` +
+      posts.map((p) => `/${shortOf[p.slug]}  /blog/${p.slug}/  302`).join('\n') +
+      '\n',
   );
   write('catalog.json', catalogJson());
   if (blogPosts.length) write('blog-index.json', blogIndexJson());
