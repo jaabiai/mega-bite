@@ -1,62 +1,70 @@
 /* The floating switch at the bottom of the screen: Shop | Blog | Lyrics and a "back to top" arrow, so a visitor deep down a page
    never has to scroll up to change section (markup: dockHtml in build.js, looks: ".dock" in style.css).
-   It appears after the first screen of scrolling and steps aside (like the Share button) while an ad is passing the strip where
-   it sits, while a form field has the keyboard, and when the page is short. */
+   It appears after a little scrolling and steps aside while a filled ad is passing the strip where it sits, while the keyboard is
+   open for a text field, and when the page is short.
+   Add ?dockdebug to a page's address to see a line at the top with what it is thinking. */
 (function () {
   'use strict';
   var dock = document.getElementById('dock');
   if (!dock) return;
   var up = dock.querySelector('.dock-up');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var busy = new Set(); // ads inside the strip the dock sits in
-  var typing = false;
-  var past = false;
-  var io = null;
   var queued = false;
+  var info = {};
+  var dbg = null;
 
   if (document.querySelector('.share-fab')) dock.classList.add('has-fab'); // posts have a Share button in the right corner
+  if (/[?&]dockdebug\b/.test(location.search)) { dbg = document.createElement('div'); dbg.className = 'dock-debug'; document.body.appendChild(dbg); }
+
+  // a filled ad crossing the strip the switch sits in (collapsed / unfilled ads have no height and do not count)
+  function adInStrip() {
+    var h = window.innerHeight;
+    var top = h - Math.max(70, dock.offsetHeight + 40);
+    var ads = document.querySelectorAll('.ad');
+    for (var i = 0; i < ads.length; i++) {
+      var r = ads[i].getBoundingClientRect();
+      if (r.height > 30 && r.bottom > top && r.top < h) return true;
+    }
+    return false;
+  }
+
+  // the keyboard is open for a text field (iPhone keeps the focus after a tap elsewhere, so the keyboard itself is the test)
+  function typing() {
+    var el = document.activeElement;
+    if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName)) return false;
+    if (el.tagName === 'INPUT' && /^(button|submit|checkbox|radio|range|color|file|image|reset)$/.test(el.type)) return false;
+    var vv = window.visualViewport;
+    return !!(vv && vv.height < window.innerHeight - 120);
+  }
 
   function paint() {
-    var tall = document.documentElement.scrollHeight > window.innerHeight * 1.6;
-    dock.classList.toggle('is-away', !(past && tall) || busy.size > 0 || typing);
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var tall = document.documentElement.scrollHeight > window.innerHeight * 1.4;
+    var past = y > 240;
+    var ad = past ? adInStrip() : false;
+    var kb = typing();
+    dock.classList.toggle('is-away', !(past && tall) || ad || kb);
+    if (dbg) dbg.textContent = 'dock: y=' + Math.round(y) + ' past=' + past + ' tall=' + tall + ' ad=' + ad + ' keyboard=' + kb + ' shown=' + !dock.classList.contains('is-away');
   }
 
-  function onScroll() {
+  function schedule() {
     if (queued) return;
     queued = true;
-    requestAnimationFrame(function () {
-      queued = false;
-      var now = window.pageYOffset > 360;
-      if (now !== past) { past = now; paint(); }
-    });
+    requestAnimationFrame(function () { queued = false; paint(); });
   }
 
-  function watchAds() {
-    if (!('IntersectionObserver' in window)) return;
-    if (io) io.disconnect();
-    busy.clear();
-    // the root is only the bottom strip of the screen (as tall as the dock plus some air), so an ad counts when it crosses that strip
-    var strip = Math.max(70, dock.offsetHeight + 40);
-    io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { en.isIntersecting ? busy.add(en.target) : busy.delete(en.target); });
-      paint();
-    }, { rootMargin: '-' + Math.max(0, window.innerHeight - strip) + 'px 0px 0px 0px' });
-    Array.prototype.forEach.call(document.querySelectorAll('.ad'), function (el) { io.observe(el); });
-  }
-
-  window.addEventListener('scroll', onScroll, { passive: true });
-  var rz;
-  window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { watchAds(); paint(); }, 200); });
-  document.addEventListener('focusin', function (e) {
-    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { typing = true; paint(); }
-  });
-  document.addEventListener('focusout', function () { typing = false; paint(); });
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  window.addEventListener('load', schedule);
+  window.addEventListener('pageshow', schedule);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', schedule);
+  document.addEventListener('focusin', schedule);
+  document.addEventListener('focusout', schedule);
+  setInterval(paint, 1500); // ads fill in a little after the page is ready, and a missed event must never leave it stuck
 
   if (up) up.addEventListener('click', function () {
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   });
 
-  past = window.pageYOffset > 360;
-  watchAds();
   paint();
 })();

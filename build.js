@@ -1129,19 +1129,20 @@ function authorHtml(section) {
   const a = site.author || {};
   const t = a[section];
   if (!a.name || !t || !t.text) return '';
-  const photo = a.cardPhoto || a.photo;
   const yt = t.youtube || (site.social && site.social.youtube) || '';
+  // small, like a review card: round photo and name in one line, the words below
   return (
-    `<section class="author" aria-label="${esc(a.name)}">` +
-    (photo ? `<div class="author-media"><img src="${u(photo)}" alt="${esc(a.name)}" width="960" height="720" loading="lazy" decoding="async"></div>` : '') +
-    `<div class="author-txt"><h2 class="author-name">${a.hi ? `<span class="author-hi">${esc(a.hi)}</span> ` : ''}<span translate="no">${esc(a.name)}</span></h2>` +
+    `<section class="author" aria-label="${esc(a.name)}"><div class="author-head">` +
+    (a.photo ? `<img class="author-photo" src="${u(a.photo)}" alt="${esc(a.name)}" width="60" height="60" loading="lazy" decoding="async">` : '') +
+    `<div class="author-who"><h2 class="author-name">${a.hi ? `<span class="author-hi">${esc(a.hi)}</span> ` : ''}<span translate="no">${esc(a.name)}</span></h2>` +
     (t.role ? `<p class="author-role" translate="no">${esc(t.role)}</p>` : '') +
+    `</div></div>` +
     `<p class="author-bio">${esc(t.text)}</p>` +
     (t.note ? `<p class="author-note">${esc(t.note)}</p>` : '') +
     (yt
       ? `<p class="author-links"><a class="author-yt" href="${esc(yt)}" target="_blank" rel="noopener">${YT_ICON}<span>${esc(t.youtubeLabel || a.youtubeLabel || 'YouTube')}</span></a></p>`
       : '') +
-    `</div></section>`
+    `</section>`
   );
 }
 
