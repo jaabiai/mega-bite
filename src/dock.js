@@ -44,7 +44,17 @@
     var ad = past ? adInStrip() : false;
     var kb = typing();
     dock.classList.toggle('is-away', !(past && tall) || ad || kb);
-    if (dbg) dbg.textContent = 'dock: y=' + Math.round(y) + ' past=' + past + ' tall=' + tall + ' ad=' + ad + ' keyboard=' + kb + ' shown=' + !dock.classList.contains('is-away');
+    if (dbg) {
+      var r = dock.getBoundingClientRect();
+      var cs = window.getComputedStyle(dock);
+      var vv = window.visualViewport;
+      var hit = document.elementFromPoint(window.innerWidth / 2, r.top + r.height / 2);
+      dbg.textContent =
+        'dock: y=' + Math.round(y) + ' past=' + past + ' tall=' + tall + ' ad=' + ad + ' keyboard=' + kb + ' shown=' + !dock.classList.contains('is-away') +
+        '\nwin=' + window.innerWidth + 'x' + window.innerHeight + ' vv=' + (vv ? Math.round(vv.height) : '-') +
+        ' dockTop=' + Math.round(r.top) + ' dockBottom=' + Math.round(r.bottom) + ' op=' + cs.opacity + ' vis=' + cs.visibility +
+        ' hit=' + (hit ? hit.tagName + '.' + String(hit.className).slice(0, 18) : '-');
+    }
   }
 
   function schedule() {
