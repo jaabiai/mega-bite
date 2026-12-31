@@ -31,7 +31,7 @@ def vis(b,t):
     return v,sh
 def state_of(p,t,dur,set_,who):
     """pose of one character at time t, applying its timed changes"""
-    d=dict(emo=p['emo'],arm=p['arm'],yaw=p['yaw'],arm0=p['arm'],au=1,hz=p.get('hz',0),look=p.get('look'),sit=p.get('sit',False),lie=p.get('lie',False),crouch=p.get('crouch',False),hop=p.get('hop',False),barefoot=p.get('barefoot',False))
+    d=dict(shaking=p.get('shaking',False),emo=p['emo'],arm=p['arm'],yaw=p['yaw'],arm0=p['arm'],au=1,hz=p.get('hz',0),look=p.get('look'),sit=p.get('sit',False),lie=p.get('lie',False),crouch=p.get('crouch',False),hop=p.get('hop',False),barefoot=p.get('barefoot',False))
     pos=list(p['pos']); moving=False; start=0; frm=list(p['pos']); to=p.get('to')
     for w,c in p.get('then',[]):
         if t>=w:
@@ -43,7 +43,16 @@ def state_of(p,t,dur,set_,who):
         u=ease((t-start)/max(.4,(dur-start)*.85)); tz=(to[0],to[1],0)
         dist=math.hypot(tz[0]-frm[0],tz[1]-frm[1])
         pos=[frm[0]+(tz[0]-frm[0])*u,frm[1]+(tz[1]-frm[1])*u,0]; moving=0<u<.99 and dist>.15
-    d['pos']=pos; d['moving']=moving; d['dx']=(to[0]-frm[0]) if to else 0
+    d['dx']=(to[0]-frm[0]) if to else 0; d['z']=0
+    path=p.get('path')
+    if path:
+        u=clamp(t/dur,0,1); prev=path[0]; nxt=path[-1]
+        for i in range(len(path)-1):
+            if path[i][0]<=u<=path[i+1][0]: prev,nxt=path[i],path[i+1]; break
+        else: prev=nxt
+        q=(u-prev[0])/max(1e-3,nxt[0]-prev[0]); a,c=prev[1],nxt[1]
+        pos=[a[i]+(c[i]-a[i])*q for i in range(3)]; d['dx']=c[0]-a[0]; moving=math.hypot(c[0]-a[0],c[1]-a[1])>.2; d['z']=pos[2]
+    d['pos']=pos; d['moving']=moving
     return d
 def entity(b,who,p,t,gt,k):
     set_=b['set']; d=state_of(p,t,b['dur'],set_,who)
@@ -73,6 +82,25 @@ def entity(b,who,p,t,gt,k):
     st['bob']=3*math.sin(gt*2.1+ph)
     if emo=='scared': st['x']+=2.5*math.sin(gt*31)
     st['swim']=bool(p.get('swim'))
+    z=d['z']
+    if p.get('path') and who=='cat': y=592-(z-1.37)*230 if z>.3 else GY
+    if p.get('path') and who=='dog' and y0>2:
+        y=655+(clamp((1-z/.72) if y0>2.5 else 1,0,1))*120-max(0,z-.72)*400
+        clip=588 if (y0>2.5 and z<.73) else 0
+    if p.get('fly'): y-=max(0,z)*230; st['fly']=z>.3
+    if p.get('path') or p.get('to'):
+        if d['moving']: st['f']=1 if d['dx']>0 else -1; st['turn']=st['f']*.9; st['lx']=st['f']*.8
+    st.update(y=y,clip=clip,run=bool(p.get('path') and d['moving']))
+    if p.get('path') and d['moving']: st['walk']=t*math.pi/.2
+    if p.get('ride'): st.update(ride=True,walk=t*7 if d['moving'] else .01,arm='bars',arm0='bars',f=1 if (p['to'][0]>p['pos'][0]) else -1); st['turn']=st['f']*.8
+    if d['hop'] is False and p.get('hopping'): st['hop']=True
+    if d.get('shaking') or p.get('shiver'): st['x']+=5*math.sin(gt*47)
+    st['jitter']=math.sin(gt*31) if p.get('jitter') or (who=='maniyan' and b['set']=='teashop' and b['line'] in (71,74,75,76)) else 0
+    st['sniff']=bool(p.get('sniff'))
+    for ts in p.get('spins',[]):
+        q=(t-(ts-.1))/.7
+        if 0<=q<1: st['spin']=q
+    if b['set']=='teashop' and b['line'] in (22,23) and who=='maniyan': st['x']=-285
     if set_=='room_morning' and who=='dog' and y0>.5:
         st.update(win=True,f=-1,turn=-.6 if st['turn']<0 else st['turn']*.5,x=640+82,y=705,s=1,clip=0,walk=0); st['lx']=-.7
     for pr in b['props']:
@@ -124,10 +152,15 @@ def props_world(b,t,u,k):
         if pr.get('to'): e=ease(u/.85); x+=(pr['to'][0]-x)*e; y+=(pr['to'][1]-y)*e
         it=dict(name=n,x=x*U,y=GY-y*55-z*230,s=depth(y)*pr.get('scale',1) if n!='pocketboat' else .5,roll=x*4)
         if n=='chain' and b['set']=='drain' and b['chars'].get('dog',{}).get('swim'): it.update(x=150,y=805,s=1)
+        if n=='key' and b['set']=='drain': it.update(x=-190+10*math.sin(u*6),y=790+min(1,u*1.2)*60,s=.75)
         if n=='cloth': it.update(x=-397,y=728,s=1)
         if n=='splash' and b['set']=='dam_night': it.update(y=1740,s=1.4)
         if n=='pocketboat': it.update(x=36,y=705)
         if n=='glass': continue
+        if n=='bananas' and b['set']=='teashop': continue
+        if n=='cycle' and 'mash' in b['chars']: continue
+        if b['set']=='drain' and b['chars'].get('dog',{}).get('held'):
+            if n=='chain': continue
         if n in ('tawa',): it.update(y=632,x=-330,s=1)
         if n=='bananas' and b['set']=='teashop' and z>1.5: it.update(x=-390,y=430)
         if n=='drawer': it.update(x=-605,y=875)
@@ -147,6 +180,22 @@ for k,b in enumerate(beats):
         if b['card']: continue
         ents=[entity(b,w,p,t,gt,k) for w,p in b['chars'].items()]
         ents.sort(key=lambda e:e['y'])
+        by={x['who']:x for x in ents}
+        if 'cycle' in [q['name'] for q in b['props']] and 'mash' in by:
+            m=by['mash']; m['cycle']=True
+            if not m.get('ride') and m['arm']!='bars': m['cyc_at']=m['x']+m['f']*150
+        if b['set']=='drain' and 'appu' in by:
+            a=by['appu']
+            if a['arm']=='reach' and 'dog' in by and by['dog']['swim']:
+                g_=by['dog']; near=ease((t/b['dur']-.55)*3) if b['line'] is None else 1
+                if b['line']==37: a['x']=g_['x']-250; a['y']=GY
+                a['f']=1; a['turn']=.7; a['lx']=.8
+                if near>0 and (b['line']==37 or near>.5): a['grab']=[g_['x']+g_['f']*62, g_['y']-112+ (5*math.sin(gt*23) if b['line']==37 else 0), g_['x']+g_['f']*128, g_['y']-135]
+        if 'appu' in by and 'dog' in by and b['chars']['dog'].get('held'):
+            a,g_=by['appu'],by['dog']; a.update(arm='hold',arm0='hold',f=1,turn=.3,held_dog=dict(g_)); a['x']=-400; a['y']=GY
+            ents=[x for x in ents if x['who']!='dog']
+            back_extra=True
+        if b['line']==9 and 'appu' in by: by['appu']['props'].append(dict(name='paper',i=1))
         cam,blur=camera(k,b,ents,t,u)
         focus=None
         if any(e.get('win') for e in ents) and b['cam'][0]!='wide' and b['who'] in ('dog','appu','amma'):

@@ -48,13 +48,30 @@ window.draw=function(st){g=X;X.setTransform(1,0,0,1,0,0);X.fillStyle='#000';X.fi
     for(const[x0,y0,x1,y1,x2,y2]of[[110,690,160,760,135,850],[240,700,255,770,300,848],[385,688,370,760,395,858],[500,718,470,775,478,845],[180,745,260,790,360,775],[430,760,500,800,590,780]]){g.beginPath();g.moveTo(hx+x0,y0);g.quadraticCurveTo(hx+x1,y1,hx+x2,y2);g.lineWidth=7;g.strokeStyle='rgba(10,45,65,.5)';g.stroke();g.beginPath();g.moveTo(hx+x0+13,y0);g.quadraticCurveTo(hx+x1+13,y1,hx+x2+13,y2);g.lineWidth=5;g.strokeStyle='rgba(215,250,250,.4)';g.stroke();}
     g.restore();g.beginPath();g.moveTo(hx+62,724+br);g.bezierCurveTo(hx+95,678+br,hx+130,668+br,hx+160,664+br);g.bezierCurveTo(hx+140,705,hx+128,750,hx+118,794);g.lineTo(hx+58,790);g.closePath();fs('#e9f6f4',6);
     limb([[hx+150,735+br],[hx+215,722+br],[hx+262,738+br]],26,PEOPLE[e.who].sleeve);hand(hx+275,744+br,.3,PEOPLE[e.who].skin,'relax',1,.8);};
-  const draw1=e=>{if(e.lie){sleeper(e);return;}if(e.swim){swimmer(e,st);return;}
+  const sleeveArm=(who,sh,hn,bend,ang,sc)=>{const d=PEOPLE[who],E=[(sh[0]+hn[0])/2+bend[0],(sh[1]+hn[1])/2+bend[1]];limb([sh,E],40*sc,d.sleeve);limb([E,hn],29*sc,d.skin);hand(hn[0],hn[1],ang,d.skin,'relax',hn[0]>sh[0]?1:-1,sc);};
+  const shoulders=e=>{const d=PEOPLE[e.who],sc=e.s*d.s,cr=e.crouch?70:0;return[-1,1].map(q=>[e.x+q*66*sc,e.y+(-250+cr+(e.crouch?18:0))*sc]);};
+  const cycleAt=(x,y,f,s)=>{g.save();g.translate(x,y);g.scale(f*s*1.15,s*1.15);prop({name:'cycle',x:0,y:0,s:1},{...st,roll:x/70});g.restore();};
+  const holding=e=>{const h=e.held_dog,sc=e.s*PEOPLE[e.who].s,[l,r]=shoulders(e),cx=e.x+84,cy=e.y-92*sc+Math.sin(st.t*3)*3;
+    sleeveArm(e.who,r,[cx+75,cy-70],[46,36],-.6,1);
+    g.save();g.translate(cx,cy);dog({...h,f:1,turn:.1,walk:0,t:st.t,sniff:false,bob:0},['#c9803e','#8a4a24']);g.restore();
+    sleeveArm(e.who,l,[cx+28,cy-52],[-34,66],-.2,1.05);
+    for(let k=0;k<6;k++)ell(cx-70+k*30,cy-20+((st.t*90+k*37)%110),4,8,'rgba(220,242,255,.95)',0);};
+  const spinDog=e=>{const q=e.spin,a=q*TAU;g.save();g.translate(e.x+Math.sin(a)*120,e.y+(Math.cos(a)-1)*34);g.scale(e.s,e.s);
+    for(let i=0;i<3;i++){g.beginPath();g.ellipse(-Math.sin(a)*30,-70-i*52,165-i*14,36,0,a+i*2,a+i*2+2.1);g.lineWidth=8;g.strokeStyle='rgba(255,255,255,.9)';g.stroke();}
+    if(q>.36&&q<.64)dogBack(['#c9803e','#8a4a24']);else figure_({...e,t:st.t,f:q<.5?1:-1,turn:q<.5?.6:-.6,walk:st.t*20});g.restore();};
+  const draw1=e=>{if(e.spin!==undefined){spinDog(e);return;}
+    if(e.cycle&&!e.sit){if(e.ride)cycleAt(e.x+e.f*37*e.s,e.y,e.f,e.s);else if(e.arm=='bars')cycleAt(e.x+e.f*62*e.s,e.y,e.f,e.s);else cycleAt(e.cyc_at,e.y,e.f,e.s);}
+    if(e.lie){sleeper(e);return;}if(e.swim){swimmer(e,st);return;}
     g.save();if(e.win){path(()=>g.rect(...WIN));g.clip();}if(e.clip){path(()=>g.rect(X0,-900,X1-X0,e.clip+900));g.clip();}g.translate(e.x,e.y);g.scale(e.s,e.s);
     if(!e.sit&&!e.clip&&!e.win){g.fillStyle='rgba(20,5,30,.25)';path(()=>g.ellipse(0,0,110,18,0,0,TAU));g.fill();}figure_({...e,t:st.t});g.restore();
-    if(e.win)bigWindowFrame();};
+    if(e.win)bigWindowFrame();
+    if(e.cycle&&e.arm=='bars'&&!e.ride){const sc=e.s;cycleAt(e.x+e.f*62*sc,e.y,e.f,sc);}
+    if(e.held_dog)holding(e);
+    if(e.sniff){for(let k=0;k<3;k++){const u=(st.t*2+k/3)%1;g.beginPath();g.arc(e.x+e.f*(130+u*60),e.y-40-k*16,10+u*16,e.f>0?-.8:2.3,e.f>0?.8:3.9);g.lineWidth=5;g.strokeStyle='rgba(255,255,255,'+(1-u)+')';g.stroke();}}};
   const wins=st.ch.filter(e=>e.win),rest=st.ch.filter(e=>!e.win);
   for(const e of wins)softly(st.focus&&st.focus!=e.who?5:0,()=>draw1(e));
   for(const e of rest){softly(st.focus&&st.focus!=e.who?5:0,()=>draw1(e));if(st.set=='teashop'&&e.who=='chaya'){rr(-905,610,570,48,8,'#c9b79c');rr(-885,656,530,200,6,'#8a5a36');for(let i=1;i<6;i++)line([[-885+i*88,660],[-885+i*88,850]],4);}}
+  for(const e of rest)if(e.grab){const[l,r]=shoulders(e),t=e.grab;sleeveArm(e.who,l,[t[0],t[1]],[10,60],.2,.95);sleeveArm(e.who,r,[t[2],t[3]],[0,-50],.6,.95);}
   if(TABLE_SETS.includes(st.set))table();
   for(const p of st.front)prop(p,st);
   X.setTransform(1,0,0,1,0,0);
