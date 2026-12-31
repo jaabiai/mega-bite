@@ -2,6 +2,7 @@
 title: How to compare prices on this site (and how I choose products)
 date: 2026-12-17
 description: A quick guide to finding the best price on this site, what the buttons do and how I decide which products to list.
+image: /images/blog/welcome-1.webp
 ---
 Welcome! This is a short guide to getting the most out of {{name}}, so you can find the right product at the right price quickly.
 

@@ -2,6 +2,7 @@
 title: Ya Ummi | കരഞ്ഞ കണ്ണുകളാൽ എപ്പോഴും | Karanja Kannukalal Eppozhum Lyrics | Malayalam Nasheed | Miraya Studio
 date: 2026-10-20
 description: ❤️ Ya Ummi | يا أمي ❤️ ഒരു ഉമ്മയുടെ സ്നേഹം വാക്കുകളിൽ വിവരിക്കാൻ കഴിയുമോ? സ്വന്തം സ്വപ്നങ്ങൾ മാറ്റിവെച്ച് മക്കളുടെ ഭാവി പൂവണിയിച്ച, ഉറക്കമില്ലാ രാത്രികൾ…
+image: /images/blog/ya-ummi-karanja-kannukalal-eppozhum-1.webp
 labels: ISLAMIC SONG LYRICS
 source: https://raabso.blogspot.com/2026/10/ya-ummi-karanja-kannukalal-eppozhum.html
 ---

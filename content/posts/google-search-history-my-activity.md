@@ -2,6 +2,7 @@
 title: Google Search History എങ്ങനെ ലോക്ക് ചെയ്യാം? | My Activity Verification Step by Step
 date: 2026-10-27
 description: നിങ്ങളുടെ ഫോൺ വീട്ടിലുള്ളവരോ സുഹൃത്തുക്കളോ ഇടയ്ക്ക് എടുക്കാറുണ്ടോ? ഷെയർ ചെയ്യുന്ന ലാപ്ടോപ്പിൽ Google അക്കൗണ്ട് ലോഗിൻ ചെയ്തിട്ടുണ്ടോ? എങ്കിൽ ഒരു കാര്യം…
+image: /images/blog/google-search-history-my-activity-1.webp
 labels: TIPS & TRICKS
 source: https://raabso.blogspot.com/2026/10/google-search-history-my-activity.html
 ---
