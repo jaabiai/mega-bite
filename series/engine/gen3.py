@@ -7,7 +7,7 @@ exec(g[g.index('def find'):g.index('stop = []')])
 NEW={'ആഖ്യാതാവ്':'Charon','അപ്പു':'Puck','സുധ':'Kore','കുട്ടൻ':'Puck','അമ്മിണിയമ്മ':'Gacrux','മണിയൻ':'Puck','രാഘവൻ മാഷ്':'Rasalgethi','റാണി':'Leda','അജ്ഞാതൻ':'Alnilam','നായ 1':'Algenib','നായ 2':'Achird','ഫോണിലെ ശബ്ദം':'Iapetus'}
 PERSONA={'നായ 1':'a talking cartoon dog calling a warning at night, eerie and dramatic, every word clear','നായ 2':'a frightened talking cartoon dog, trembling, urgent, every word clear','ഫോണിലെ ശബ്ദം':'a weak, urgent adult man calling from far away, mysterious, every word clear','അമ്മിണിയമ്മ':'a healthy energetic sixty year old Kerala village woman, talks fast','റാണി':'a small sly cat, high light voice, mischievous and knowing, quick'}
 S.update({3:'ominous at the end',65:'mysterious, lively',88:'uneasy'})
-SAMPLE={1:'01-narrator_2',11:'02-appu_2',39:'03-sudha_2',44:'04-kuttan_2',69:'05-amminiyamma_1',70:'07-maniyan_2',31:'08-mash_2',65:'09-rani_3',0:'10-stranger_3'}
+SAMPLE={1:'01-narrator_2',11:'02-appu_2',39:'03-sudha_2',69:'05-amminiyamma_1',70:'07-maniyan_2',31:'08-mash_2',65:'09-rani_3',0:'10-stranger_3'}
 NAT=' Speak Malayalam like a real person in everyday conversation: natural brisk pace, not slow, not like reading aloud.'
 for i,s in SAMPLE.items(): shutil.copy(f'vs/wav/{s}.wav',f'voice_new/{i:03d}.wav')
 stop=[]
