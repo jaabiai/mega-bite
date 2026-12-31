@@ -4,9 +4,11 @@ import json, os, subprocess, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 FPS, SR = 12, 48000
-LINES = json.load(open(os.path.join(ROOT, 'lines.json')))
+LINES = json.load(open(os.path.join(ROOT, os.environ.get('LINES') or 'lines.json')))
+VOICE = os.environ.get('VOICE') or 'voice'
+EPISODE = int(os.environ.get('EPISODE') or 1)
 WHO = {'ആഖ്യാതാവ്': None, 'അപ്പു': 'appu', 'സുധ': 'amma', 'കുട്ടൻ': 'dog', 'അമ്മിണിയമ്മ': 'gran', 'നീതു': 'neethu', 'മണിയൻ': 'maniyan',
-       'രാഘവൻ മാഷ്': 'mash', 'റാണി': 'cat', 'അജ്ഞാതൻ': 'suresh', 'ഫോണിലെ ശബ്ദം': None, 'നായ 1': 'dog2', 'നായ 2': 'dog'}
+       'രാഘവൻ മാഷ്': 'mash', 'റാണി': 'cat', 'അജ്ഞാതൻ': 'suresh', 'ഫോണിലെ ശബ്ദം': None, 'നായ 1': 'dog2', 'നായ 2': 'dog', 'ചായക്കടക്കാരൻ': 'chaya'}
 _cache = {}
 
 
@@ -16,13 +18,15 @@ def load(f):
     return _cache[f]
 
 
+TITLES = {1: ('എപ്പിസോഡ് 1: അവൻ തിരിച്ചുവന്നു', 'ആരാണ് തിരിച്ചുവന്നത്?\nനിങ്ങളുടെ ഊഹം കമന്റിൽ പറയൂ'),
+          2: ('എപ്പിസോഡ് 2: നനഞ്ഞ കാൽപ്പാടുകൾ', 'സുധയെ വിളിക്കുന്നത് ആരാണ്?\nനിങ്ങളുടെ ഊഹം കമന്റിൽ പറയൂ')}
 PREVIEW = bool(os.environ.get('PREVIEW'))
 
 
 def clip(i):
-    if PREVIEW and not os.path.exists(os.path.join(ROOT, 'voice', f'{i:03d}.wav')):
+    if PREVIEW and not os.path.exists(os.path.join(ROOT, VOICE, f'{i:03d}.wav')):
         return np.zeros(int((.8 + .075 * len(LINES[i][3])) * SR), np.float32), 0
-    a = load(os.path.join(ROOT, 'voice', f'{i:03d}.wav'))
+    a = load(os.path.join(ROOT, VOICE, f'{i:03d}.wav'))
     w = SR // 100
     env = np.array([np.sqrt(np.mean(a[j:j + w] ** 2)) for j in range(0, len(a) - w, w)])
     on = np.where(env > .012)[0]
@@ -60,7 +64,7 @@ def C(name, dur=None, line=None, **kw):
     B('none', None, line, dur, card=name, **kw)
 
 
-exec(open(os.path.join(HERE, 'story.py')).read())
+exec(open(os.path.join(ROOT, os.environ.get('STORY') or 'ep1/story.py')).read())
 
 
 def when(b, w):
@@ -77,7 +81,7 @@ def when(b, w):
 def build():
     al = {}
     if os.path.exists(os.path.join(ROOT, 'align1.json')):
-        al = json.load(open(os.path.join(ROOT, 'align1.json')))
+        al = json.load(open(os.path.join(ROOT, f'align{EPISODE}.json'))) if os.path.exists(os.path.join(ROOT, f'align{EPISODE}.json')) else {}
     t = 0.0
     # until every take exists, stop at the first beat whose voice is missing
     for k, b in enumerate([] if PREVIEW else BEATS):
@@ -86,7 +90,7 @@ def build():
             break
     for b in BEATS:
         i = b['line']
-        if i is not None and i != 48:
+        if i is not None and not (EPISODE == 1 and i == 48):
             x, shift = clip(i)
             b['audio'], b['adur'] = x, len(x) / SR
             b['chars_t'] = [(c, ct - shift) for c, ct in al.get(str(i), [])]

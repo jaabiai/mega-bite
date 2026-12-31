@@ -132,7 +132,7 @@ def onsets(name, length, gap=.34):
 
 
 STEPS = {k: onsets('step_' + k, .3) for k in ('gravel', 'grass', 'wood', 'concrete')}
-SURFACE = {'yard': 'gravel', 'drain': 'gravel', 'teashop': 'gravel', 'yard_night': 'gravel', 'village': 'grass', 'dam_night': 'concrete',
+SURFACE = {'shore_night': 'grass', 'shore_eve': 'grass', 'yard': 'gravel', 'drain': 'gravel', 'teashop': 'gravel', 'yard_night': 'gravel', 'village': 'grass', 'dam_night': 'concrete',
            'dam_eve': 'concrete', 'doorstep': 'concrete'}
 
 
@@ -222,17 +222,17 @@ water, birds = sfx('water', 3, 50), sfx('birds', 20, 60)
 for b in beats:
     if b['card']:
         continue
-    if b['set'] in ('dam_night', 'dam_eve', 'drain'):
+    if b['set'] in ('dam_night', 'dam_eve', 'drain', 'shore_night', 'shore_eve'):
         add(amb, loop(water, b['dur'] + .2), b['t0'], .15)
-    elif b['set'] in ('yard', 'teashop', 'village', 'room_morning') and 'rain' not in b['fx']:
+    elif b['set'] in ('yard', 'teashop', 'village', 'room_morning', 'kitchen') and 'rain' not in b['fx']:
         add(amb, loop(birds, b['dur'] + .2), b['t0'], .1)
 env = lowpass(np.abs(voice), SR // 5)
 duck = 1 - .55 * np.clip(env / .03, 0, 1)
 mix = voice * 1.15 + (fxa + amb) * duck
 mix = np.tanh(mix * 1.1) * .9
-mix.astype(np.float32).tofile(os.path.join(HERE, 'mix.f32'))
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', os.path.join(HERE, 'mix.f32'),
-                '-af', 'loudnorm=I=-15:TP=-2', '-ar', str(SR), os.path.join(HERE, 'mix.wav')], check=True)
+mix.astype(np.float32).tofile(os.path.join(HERE, f'mix{TL.EPISODE}.f32'))
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', os.path.join(HERE, f'mix{TL.EPISODE}.f32'),
+                '-af', 'loudnorm=I=-15:TP=-2', '-ar', str(SR), os.path.join(HERE, f'mix{TL.EPISODE}.wav')], check=True)
 if sys.argv[1:] == ['audio']:
     sys.exit()
 
@@ -325,7 +325,7 @@ def card(b, t):
         rain_lines(d, t, 90, (40, 46, 80))
         text(im, (640, 330), '2:17', font(int(230 + 20 * u)), (int(255 * k), int(227 * k), int(107 * k)), 10, '#3a0a12')
         if t > 1.1:
-            text(im, (640, 520), 'എപ്പിസോഡ് 1: അവൻ തിരിച്ചുവന്നു', font(46), '#d8def5', 4)
+            text(im, (640, 520), TL.TITLES[TL.EPISODE][0], font(46), '#d8def5', 4)
     elif name == 'underwater':
         for y in range(H):
             k = y / H
@@ -405,7 +405,7 @@ def card(b, t):
         rain_lines(d, t, 90, (40, 46, 80))
         text(im, (640, 250), 'തുടരും...', font(110), '#ffe36b', 8, '#3a0a12')
         if t > 1.6:
-            text(im, (640, 480), 'ആരാണ് തിരിച്ചുവന്നത്?\nനിങ്ങളുടെ ഊഹം കമന്റിൽ പറയൂ', font(48), 'white', 4)
+            text(im, (640, 480), TL.TITLES[TL.EPISODE][1], font(48), 'white', 4)
     return im
 
 
@@ -416,7 +416,7 @@ def ease(x):
 
 nframes = sum(b['n'] for b in beats)
 ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                       '-i', os.path.join(HERE, 'mix.wav'), '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-pix_fmt', 'yuv420p', '-r', '24',
+                       '-i', os.path.join(HERE, f'mix{TL.EPISODE}.wav'), '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-pix_fmt', 'yuv420p', '-r', '24',
                        '-af', 'volume=-1dB', '-c:a', 'aac', '-b:a', '160k', '-t', str(nframes / FPS), '-movflags', '+faststart',
                        os.environ.get('OUT') or os.path.join(HERE, '217-episode1.mp4')], stdin=subprocess.PIPE)
 yy, xx = np.mgrid[0:H, 0:W]

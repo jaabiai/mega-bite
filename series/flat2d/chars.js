@@ -99,6 +99,8 @@ function held(p,h,f,st){const[x,y]=h;const n=p.name;
   if(n=='phone'){const sk=PEOPLE[st.who].skin;g.save();g.translate(x,y-30);g.rotate(st.arm=='ear'||st.arm=='call'?-f*.3:f*.08);rr(-25,-48,50,90,10,'#1b1730',6);rr(-19,-41,38,72,5,st.arm=='ear'||st.arm=='call'?'#3a3560':'#9fe0ff',0);
     for(let k=0;k<3;k++){limb([[-f*34,2+k*17],[-f*17,6+k*17]],13,sk);}limb([[f*20,44],[f*27,22],[f*14,10]],15,sk);ell(f*4,48,22,14,sk,5);g.restore();}
   else if(n=='paper'){g.save();g.translate(x+f*10,y-34);g.rotate(f*.12);rr(-34,-46,68,88,4,'#fffdf2',5);for(let i=0;i<5;i++)line([[-22,-28+i*13],[20-(i%2)*10,-28+i*13]],4,'#8a86a0');g.restore();}
+  else if(n=='boat'){g.save();g.translate(x+f*22,y-4);g.scale(.75,.75);prop({name:'boat',x:0,y:0,s:1},st);g.restore();}
+  else if(n=='fish'){g.save();g.translate(x+f*34,y-6);g.rotate(.15);ell(0,0,36,14,'#b9c6d8',5);poly([[34*f,0],[56*f,-15],[56*f,15]],'#8fa0b8',5);ell(-22*f,-3,4,4,INK,0);g.restore();}
   else if(n=='torch'){rr(x-f*5-(f<0?70:0),y-16,75,32,8,'#c9c3d4',6);const q=g.createLinearGradient(x+f*70,0,x+f*520,0);q.addColorStop(0,'rgba(255,240,170,.65)');q.addColorStop(1,'rgba(255,240,170,0)');g.fillStyle=q;path(()=>{g.moveTo(x+f*68,y-14);g.lineTo(x+f*520,y-110);g.lineTo(x+f*520,y+150);g.lineTo(x+f*68,y+14);});g.fill();}
   else if(n=='ladle'){limb([[x,y+20],[x+f*30,y-60]],10,'#8a5a34');ell(x+f*36,y-72,22,16,'#c9d2de',6);}
   else if(n=='brush'){limb([[x-f*10,y+12],[x+f*44,y-30]],9,'#3aa0e0');rr(x+f*40-10,y-48,22,16,4,'#fff',5);}

@@ -12,6 +12,9 @@ function prop(p,st){const n=p.name;g.save();g.translate(p.x,p.y);g.scale(p.s,p.s
   else if(n=='splash_old'){const u=0;g.globalAlpha=Math.max(0,1-u/1.6);for(const k of[0,.45,.9]){path(()=>g.ellipse(0,0,60+(u+k)*170,(60+(u+k)*170)*.3,0,0,TAU));g.lineWidth=9;g.strokeStyle='#dff4ff';g.stroke();}for(let i=0;i<14;i++){const a=-Math.PI*(i/13),v=130+((i*53)%90);ell(Math.cos(a)*v*u,Math.sin(a)*v*u*1.6+u*u*140,10,14,'#cfeaff',3);}g.globalAlpha=1;}
   else if(n=='bananas')bananas(0,0);
   else if(n=='cloth'){rr(-17,-55,34,110,15,'#f4f8ff',6);line([[-4,-40],[-4,40]],4,'#bfd8ee');}
+  else if(n=='fishbone'){line([[-45,0],[40,0]],6,'#f4f0e8');for(let i=-3;i<3;i++)line([[i*12,-13],[i*12+8,0],[i*12,13]],5,'#f4f0e8');ell(-52,0,13,10,'#f4f0e8',4);}
+  else if(n=='prints'){for(let i=0;i<7;i++){const x=-190+i*65,y=(i%2?-20:18)-i*9;ell(x,y,30,16,'#3a2a2a',0);for(let k=0;k<4;k++)ell(x+34,y-13+k*9,5,4,'#3a2a2a',0);}}
+  else if(n=='vallam'||n=='vallam_amma'){const b=Math.sin(st.t*2)*5;g.translate(0,b);if(n=='vallam_amma'){g.save();path(()=>g.rect(-300,-600,600,560));g.clip();g.translate(-40,70);g.scale(.62,.62);figure_({who:'amma',f:1,turn:.6,emo:'scared',arm:'hold',arm0:'hold',au:1,open:0,shape:'mid',lx:.5,ly:0,tiltH:0,blink:0,bob:0,walk:0,props:[],t:st.t});g.restore();}poly([[-170,-40],[170,-40],[110,22],[-110,22]],'#6b4226',7);line([[-150,-22],[150,-22]],6,'#8a5a34');line([[60,-40],[170,-150]],10,'#8a5a34');for(const k of[1,1.35])line([[-200*k,28+k*6],[200*k,28+k*6]],5,'rgba(220,240,255,.45)');}
   else if(n=='tawa'){ell(0,0,110,26,'#2e2a36');ell(0,-6,80,17,'#e8ad48',5);}
   else if(n=='shards'){for(const[x,y]of[[-60,0],[-10,14],[34,-6],[70,10],[10,-20]])poly([[x,y-18],[x+24,y+8],[x-16,y+10]],'rgba(210,240,255,.9)',4);}
   else if(n=='steps_wet'){for(let i=0;i<6;i++){const y=250-i*48,x=(i%2?26:-26);g.fillStyle='rgba(120,190,235,.75)';path(()=>g.ellipse(x,y,17*(1-i*.05),26*(1-i*.05),0,0,TAU));g.fill();for(let k=0;k<4;k++){path(()=>g.arc(x-16+k*11,y-34,5,0,TAU));g.fill();}}}
@@ -32,7 +35,7 @@ function swimmer(e,st){const hx=e.x+e.f*82,wl=e.y-118,b=Math.sin(st.t*5)*9;
   for(let i=0;i<9;i++)ell(hx-80+i*20,wl+4+Math.sin(st.t*7+i*2)*6,22,9,'rgba(90,140,175,.95)',0);
   for(const s of[-1,1]){const up=Math.max(0,Math.sin(st.t*7+s*1.6));ell(hx+s*92,wl-up*28,22,15,'#c9803e',6);for(let k=0;k<4;k++)ell(hx+s*(98+k*14),wl-40*up-((st.t*90+k*31)%55),5,8,'rgba(225,244,255,'+(up*.9)+')',0);}}
 function drawWorld(st){SETS[st.set](st);}
-const cache={};const WATERY=['dam_night','dam_eve','village','drain'];
+const cache={};const WATERY=['dam_night','dam_eve','village','drain','shore_night','shore_eve'];
 function bgImage(st){const wp=WATERY.includes(st.set)?Math.floor(st.gt*12)%24:0;WT=wp/24;const key=st.set+'|'+wp+'|'+st.blur+'|'+(st.door||0).toFixed(2)+'|'+(st.figure||0).toFixed(1);if(!cache[key]){const keys=Object.keys(cache);if(keys.length>28)delete cache[keys[0]];
   const c=document.createElement('canvas');c.width=2400;c.height=1500;const k=c.getContext('2d');k.scale(.5,.5);k.translate(-X0,900);g=k;drawWorld(st);
   if(st.blur){const c2=document.createElement('canvas');c2.width=2400;c2.height=1500;const k2=c2.getContext('2d');k2.drawImage(c,0,0);k2.filter=`blur(${st.blur}px)`;k2.drawImage(c,0,0);cache[key]=c2;}else cache[key]=c;g=X;}return cache[key];}

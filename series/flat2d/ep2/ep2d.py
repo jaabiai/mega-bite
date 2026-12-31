@@ -1,10 +1,12 @@
 import os,sys,json,math,subprocess,base64
 import numpy as np
 os.environ['PREVIEW']='1'; sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../ep1'))
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
+SRC=os.path.dirname(os.path.abspath(__file__))
+os.chdir(os.environ.get('WORK') or SRC)
 import ep1 as TL
 FPS,SR=TL.FPS,TL.SR; U=235; GY=900
 beats,TOTAL=TL.build()
+EP=TL.EPISODE
 TABLE=('dining','dining_night'); DARK=('dam_night','yard_night','room_night','dining_night','doorstep')
 BEDX={'home_room':-70,'room_morning':-80,'room_night':0}
 clamp=lambda v,a,b:max(a,min(b,v))
@@ -76,7 +78,7 @@ def entity(b,who,p,t,gt,k):
     if b['who']==who:
         st['open'],st['shape']=vis(b,t)
         if st['open']>0: st['tiltH']=.03*math.sin((t-b['pre'])*5)
-    if b['line']==48 and who=='dog': st['open']=.9 if (t%.5)<.22 and t<1.6 else 0
+    if EP==1 and b['line']==48 and who=='dog': st['open']=.9 if (t%.5)<.22 and t<1.6 else 0
     ph=(k*1.3+len(who)*.7)
     q=(gt+ph)%3.4; st['blink']=1 if q<.1 else .5 if q<.18 else 0
     st['bob']=3*math.sin(gt*2.1+ph)
@@ -100,7 +102,7 @@ def entity(b,who,p,t,gt,k):
     for ts in p.get('spins',[]):
         q=(t-(ts-.1))/.7
         if 0<=q<1: st['spin']=q
-    if b['set']=='teashop' and b['line'] in (22,23) and who=='maniyan': st['x']=-285
+    if EP==1 and b['set']=='teashop' and b['line'] in (22,23) and who=='maniyan': st['x']=-285
     if set_=='room_morning' and who=='dog' and y0>.5:
         st.update(win=True,f=-1,turn=-.6 if st['turn']<0 else st['turn']*.5,x=640+82,y=705,s=1,clip=0,walk=0); st['lx']=-.7
     for pr in b['props']:
@@ -121,7 +123,9 @@ FREE={0:((-330,720,.72),(-200,700,.86),0),2:((100,640,2.2),(100,630,2.5),3),4:((
  130:((0,620,1.08),(0,630,1.16),0),137:((120,600,1.15),(220,590,1.3),0),141:((-80,670,1.35),(-80,670,1.5),0),148:((-200,700,1.2),(-400,720,1.45),0),
  152:((0,540,1.05),(0,540,1.15),0),153:((0,700,1.15),(0,760,1.45),0),154:((0,850,2.2),(0,845,2.7),0),155:((0,660,1.4),(0,650,1.65),0)}
 def camera(k,b,ents,t,u):
-    if k in FREE:
+    if b['cam'][0]=='px':
+        _,x,y,z=b['cam']; return [x,y,z*(1+.06*u)],0
+    if EP==1 and k in FREE:
         a,z,bl=FREE[k]; e=ease(u); return [a[i]+(z[i]-a[i])*e for i in range(3)],bl
     cam=b['cam']; kind=cam[0]; by={e['who']:e for e in ents}; push=1+.05*u
     if kind in ('cu','med') and cam[1] in by:
@@ -153,6 +157,11 @@ def props_world(b,t,u,k):
         it=dict(name=n,x=x*U,y=GY-y*55-z*230,s=depth(y)*pr.get('scale',1) if n!='pocketboat' else .5,roll=x*4)
         if n=='chain' and b['set']=='drain' and b['chars'].get('dog',{}).get('swim'): it.update(x=150,y=805,s=1)
         if n=='key' and b['set']=='drain': it.update(x=-190+10*math.sin(u*6),y=790+min(1,u*1.2)*60,s=.75)
+        if EP==2 and n in ('boat',): it.update(y=880,x=0,s=1.1)
+        if EP==2 and n in ('tawa',): it.update(y=632,x=-330)
+        if n=='prints': it.update(x=x*U,y=985,s=1)
+        if n=='fishbone': it.update(y=935)
+        if n in ('vallam','vallam_amma'): it.update(y=770,s=1)
         if n=='cloth': it.update(x=-397,y=728,s=1)
         if n=='splash' and b['set']=='dam_night': it.update(y=1740,s=1.4)
         if n=='pocketboat': it.update(x=36,y=705)
@@ -170,7 +179,7 @@ def props_world(b,t,u,k):
         if n=='steps_wet': it.update(y=880)
         if n in ('boat',) and b['set']=='doorstep': it.update(y=880,x=0,s=1.1)
         if n=='sandal' and b['set']=='yard': it.update(y=900-200,x=x*U-60)
-        fr=((y<=-.26 or (n=='chain' and b['set']=='drain')) or n in ('blanket','drawer','key','shards','cloth','boat') or b['set'] in TABLE) and n!='steps_wet'
+        fr=((y<=-.26 or (n=='chain' and b['set']=='drain')) or n in ('fishbone','prints','vallam','vallam_amma') or n in ('blanket','drawer','key','shards','cloth','boat') or b['set'] in TABLE) and n!='steps_wet'
         (front if fr else back).append(it)
     return back,front,door
 states=[]; gt_frames=0
@@ -195,7 +204,7 @@ for k,b in enumerate(beats):
             a,g_=by['appu'],by['dog']; a.update(arm='hold',arm0='hold',f=1,turn=.3,held_dog=dict(g_)); a['x']=-400; a['y']=GY
             ents=[x for x in ents if x['who']!='dog']
             back_extra=True
-        if b['line']==9 and 'appu' in by: by['appu']['props'].append(dict(name='paper',i=1))
+        if EP==1 and b['line']==9 and 'appu' in by: by['appu']['props'].append(dict(name='paper',i=1))
         cam,blur=camera(k,b,ents,t,u)
         focus=None
         if any(e.get('win') for e in ents) and b['cam'][0]!='wide' and b['who'] in ('dog','appu','amma'):
@@ -216,7 +225,7 @@ for k,b in enumerate(beats):
                 if t>b['dur']*.42: p.update(x=d['x']+d['f']*90,y=d['y']-140)
                 else: p.update(x=-9999)
         states.append(dict(file=f'b{k:03d}_{f:04d}',mid=f==int(b['n']*.6),set=b['set'],cam=cam,blur=blur,focus=focus,ch=ents,back=back,front=front,door=door,
-            figure=ease((u-.25)*2.5) if 'figure' in b['fx'] else 0,rain='rain' in b['fx'],night='night' in b['fx'] and b['set'] not in DARK,t=t,gt=gt))
+            figure=1 if 'figure_full' in b['fx'] else ease((u-.25)*2.5) if 'figure' in b['fx'] else 0,rain='rain' in b['fx'],night='night' in b['fx'] and b['set'] not in DARK,t=t,gt=gt))
 if __name__=='__main__':
     mode=sys.argv[1] if len(sys.argv)>1 else 'all'
     sel=states
@@ -228,7 +237,7 @@ if __name__=='__main__':
     with open(out+'.jsonl','w') as fh:
         for s in sel: fh.write(json.dumps(s)+'\n')
     font=base64.b64encode(open('/usr/share/fonts/truetype/malayalam/Uroob-Regular.ttf','rb').read()).decode()
-    js=''.join(open(f'../{n}').read() for n in ('lib.js','sets.js','chars.js','page.js'))
+    js=''.join(open(f'{SRC}/../{n}').read() for n in ('lib.js','sets.js','chars.js','page.js'))
     open('page.html','w').write('<!doctype html><meta charset=utf-8><style>@font-face{font-family:Uroob;src:url(data:font/ttf;base64,'+font+')}body{margin:0}</style><canvas id=c width=1280 height=720></canvas><script>'+js+'</script>')
     open('cap.js','w').write('''const {chromium}=require('playwright'),fs=require('fs');
 (async()=>{const [src,out,a,n]=process.argv.slice(2);const S=fs.readFileSync(src,'utf8').trim().split('\\n');const b=await chromium.launch();const p=await b.newPage();
