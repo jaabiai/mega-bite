@@ -150,10 +150,36 @@
   const galThumbs = (root) => $$('.sg-thumb, .thumb', root);
   const galIndex = (track) => (track.clientWidth ? Math.max(0, Math.min(track.children.length - 1, Math.round(track.scrollLeft / track.clientWidth))) : 0);
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // A product video is the last slide of the gallery. It is only a picture with a play button until the button is pressed:
+  // then the YouTube player (youtube-nocookie.com) is put in its place, and it is taken out again when another slide is shown.
+  function galPlay(box) {
+    if (!box || box.classList.contains('is-playing') || !box.dataset.yt) return;
+    box.dataset.orig = box.innerHTML;
+    const frame = document.createElement('iframe');
+    frame.src = `https://www.youtube-nocookie.com/embed/${box.dataset.yt}?autoplay=1&rel=0&playsinline=1&modestbranding=1`;
+    frame.title = box.dataset.title || 'Video';
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.setAttribute('allowfullscreen', '');
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'gv-close';
+    close.setAttribute('aria-label', box.dataset.closelabel || 'Close video');
+    close.textContent = `\u2715 ${box.dataset.closelabel || 'Close video'}`; // text, so it is not mistaken for the popup's own close button
+    box.textContent = '';
+    box.append(frame, close);
+    box.classList.add('is-playing');
+  }
+  function galStop(box) {
+    if (!box || !box.classList.contains('is-playing')) return;
+    box.innerHTML = box.dataset.orig || '';
+    box.classList.remove('is-playing');
+  }
   function galSync(track) {
     const root = galRoot(track);
     if (!root) return;
     const i = galIndex(track);
+    $$('.gal-video.is-playing', track).forEach((box) => { if (box !== track.children[i]) galStop(box); });
     const n = track.children.length;
     const count = $('.gal-count', root);
     if (count) count.textContent = `${i + 1} / ${n}`;
@@ -191,7 +217,16 @@
     event.preventDefault();
     galGo(track, galIndex(track) + (event.key === 'ArrowRight' ? 1 : -1));
   });
+  document.addEventListener('close', (event) => { if (event.target instanceof HTMLDialogElement) $$('.gal-video.is-playing', event.target).forEach(galStop); }, true);
   document.addEventListener('click', (event) => {
+    const play = event.target.closest('.gv-play');
+    if (play) {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; // "open in new tab" keeps the link
+      event.preventDefault();
+      galPlay(play.closest('.gal-video'));
+      return;
+    }
+    if (event.target.closest('.gv-close')) { galStop(event.target.closest('.gal-video')); return; }
     const nav = event.target.closest('.gal-nav');
     if (nav) {
       const track = $('.gal-track', galRoot(nav));

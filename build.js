@@ -76,6 +76,9 @@ const UI_DEFAULTS = {
   nextSlide: 'Next',
   prevPhoto: 'Previous photo',
   nextPhoto: 'Next photo',
+  playVideo: 'Play video',
+  closeVideo: 'Close video',
+  videoLabel: 'Video',
   newItems: 'New arrivals',
   all: 'All',
   categories: 'Categories',
@@ -459,6 +462,15 @@ function u(p) {
   return (depth === 0 ? './' : '../'.repeat(depth)) + q;
 }
 
+// A product can have one video (YouTube) as the last slide of its photo gallery: "video": "https://www.youtube.com/watch?v=..." (or the 11-letter id)
+// and, optionally, "videoPoster": "/images/videos/....webp" (a picture saved on the site, so nothing is loaded from YouTube until the play button is pressed).
+function youtubeVideo(p) {
+  const raw = String(p.video || '').trim();
+  const m = raw.match(/^([\w-]{11})$/) || raw.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
+  if (!m) return null;
+  const poster = String(p.videoPoster || '').trim();
+  return { id: m[1], poster: poster || `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`, page: `https://www.youtube.com/watch?v=${m[1]}` };
+}
 const absolute = (p) => (/^https?:\/\//i.test(p) ? p : BASE ? `${BASE}/${p.replace(/^\//, '')}` : '');
 
 /* ------------------------------------------------------------- filesystem */
@@ -1038,6 +1050,7 @@ rawProducts.forEach((p, i) => {
     highlights: (Array.isArray(p.highlights) ? p.highlights : []).map((h) => String(h).trim()).filter(Boolean),
     tags: (Array.isArray(p.tags) ? p.tags : []).map((t) => String(t).trim()).filter(Boolean),
     reel: /^https?:\/\//i.test(String(p.reel || '')) ? String(p.reel).trim() : '',
+    video: youtubeVideo(p),
     images: images.length ? images : [placeholder(title, `p${i + 1}`)],
     trending: Boolean(p.trending),
     added: /^\d{4}-\d{2}-\d{2}$/.test(String(p.added || '')) ? String(p.added) : '',
@@ -1639,14 +1652,14 @@ function sheetHtml(p) {
     : '';
   // The popup is the whole product: pictures and details first, then where to buy (as before), then the long text.
   const gal =
-    `<div class="sheet-gal"><div class="sheet-main">${galTrackHtml(p)}${galNavHtml(p.images.length)}</div>` +
-    (p.images.length > 1
+    `<div class="sheet-gal"><div class="sheet-main">${galTrackHtml(p)}${galNavHtml(slideCount(p))}</div>` +
+    (slideCount(p) > 1
       ? `<div class="sheet-thumbs js-only">${p.images
           .map(
             (src, i) =>
               `<button type="button" class="sg-thumb" data-src="${esc(u(src))}" aria-label="Image ${i + 1}" aria-current="${i === 0}"><img src="${u(src)}" alt="" width="56" height="56" loading="lazy" decoding="async"></button>`,
           )
-          .join('')}</div>`
+          .join('')}${galVideoThumb(p, 'sg-thumb', 56)}</div>`
       : '') +
     '</div>';
   const info =
@@ -1776,8 +1789,20 @@ function galTrackHtml(p, eager) {
         `<img src="${u(src)}" alt="${esc(n > 1 ? `${p.title} (${i + 1}/${n})` : p.title)}" width="800" height="800"${eager && i === 0 ? '' : ' loading="lazy"'} decoding="async">`,
     )
     .join('');
-  return `<div class="gal-track">${imgs}</div>`;
+  const v = p.video
+    ? `<div class="gal-video" data-yt="${esc(p.video.id)}" data-title="${esc(p.title)}" data-closelabel="${esc(ui.closeVideo)}">` +
+      `<img class="gv-poster" src="${u(p.video.poster)}" alt="${esc(`${ui.videoLabel}: ${p.title}`)}" width="1280" height="720" loading="lazy" decoding="async">` +
+      `<span class="gv-chip">${esc(ui.videoLabel)}</span>` +
+      `<a class="gv-play" href="${esc(p.video.page)}" target="_blank" rel="noopener" aria-label="${esc(ui.playVideo)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></a>` +
+      `</div>`
+    : '';
+  return `<div class="gal-track">${imgs}${v}</div>`;
 }
+const slideCount = (p) => p.images.length + (p.video ? 1 : 0);
+const galVideoThumb = (p, cls, size) =>
+  p.video
+    ? `<button type="button" class="${cls} thumb--video" data-src="" aria-label="${esc(ui.videoLabel)}" aria-current="false"><img src="${u(p.video.poster)}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async"></button>`
+    : '';
 const galNavHtml = (count) =>
   count > 1
     ? `<button type="button" class="slide-nav gal-nav slide-nav--prev js-only" aria-label="${esc(ui.prevPhoto)}" disabled>${chevron('M15 5l-7 7 7 7')}</button>` +
@@ -1953,14 +1978,14 @@ function productBody(p) {
   } <span>›</span> <span aria-current="page">${esc(p.title)}</span></nav>`;
 
   const gallery =
-    `<div class="gallery"><div class="gallery-main">${galTrackHtml(p, true)}${galNavHtml(p.images.length)}${productSharePin(p)}</div>` +
-    (p.images.length > 1
+    `<div class="gallery"><div class="gallery-main">${galTrackHtml(p, true)}${galNavHtml(slideCount(p))}${productSharePin(p)}</div>` +
+    (slideCount(p) > 1
       ? `<div class="thumbs">${p.images
           .map(
             (src, i) =>
               `<button type="button" class="thumb" data-src="${esc(u(src))}" aria-label="Image ${i + 1}" aria-current="${i === 0}"><img src="${u(src)}" alt="" width="64" height="64" loading="lazy"></button>`,
           )
-          .join('')}</div>`
+          .join('')}${galVideoThumb(p, 'thumb', 64)}</div>`
       : '') +
     '</div>';
 
