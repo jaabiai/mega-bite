@@ -993,6 +993,45 @@ body::before {
 .btn-outline { color: var(--ink); }
 .btn[data-fav][aria-pressed="true"] { box-shadow: var(--lg-contact), var(--lg-edge), inset 0 0 0 1.5px #d6285f; }
 
+/* ---------- the Buy buttons: clear liquid glass lit with each store's colour ----------
+   Same glass as the other buttons (clear body, a thick lit rim, the shade inside the rim, light gathered at the far edge,
+   the white glint, the pink / blue fringe), but the glass holds the store's colour: it is clear in the middle and the colour
+   gathers near the edges and at the bottom, like coloured glass. Amazon = orange, Flipkart = blue, Meesho = purple-pink.
+   Other stores keep the dark glass. */
+.btn-solid[data-store="amazon"], .btn-solid[data-store="flipkart"], .btn-solid[data-store="meesho"] {
+  color: var(--st-ink);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .7), 0 0 8px rgba(255, 255, 255, .5);
+  background:
+    radial-gradient(90% 120% at 50% 130%, rgba(var(--st-glow), .75), rgba(var(--st-glow), 0) 62%),
+    linear-gradient(180deg, rgba(var(--st-tint), .2), rgba(var(--st-tint), .44)),
+    var(--lg-body);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  box-shadow:
+    0 0 0 .6px rgba(var(--st-deep), .3),
+    0 1px 1px rgba(var(--st-deep), .25),
+    0 12px 22px -9px rgba(var(--st-deep), .55),
+    inset 1.5px 1.5px 0 -.5px rgba(255, 255, 255, 1),
+    inset -1.5px -1.5px 0 -.5px rgba(255, 255, 255, .9),
+    inset 0 0 0 1px rgba(255, 255, 255, .5),
+    inset 0 0 0 2.5px rgba(var(--st-tint), .4),
+    inset 2px 4px 8px -3px rgba(var(--st-deep), .4),
+    inset -3px -6px 10px -4px rgba(255, 255, 255, .95),
+    inset 0 -12px 14px -10px rgba(var(--st-glow), .9),
+    inset 0 0 18px 1px rgba(var(--st-tint), .45),
+    var(--lg-fringe);
+}
+.btn-solid[data-store="amazon"]::before, .btn-solid[data-store="flipkart"]::before, .btn-solid[data-store="meesho"]::before { opacity: 1; }
+.btn-solid[data-store="amazon"]:hover, .btn-solid[data-store="flipkart"]:hover, .btn-solid[data-store="meesho"]:hover {
+  background:
+    radial-gradient(90% 120% at 50% 130%, rgba(var(--st-glow), .9), rgba(var(--st-glow), 0) 66%),
+    linear-gradient(180deg, rgba(var(--st-tint), .28), rgba(var(--st-tint), .52)),
+    var(--lg-body);
+}
+.btn-solid[data-store="amazon"] { --st-tint: 255, 153, 0; --st-glow: 255, 196, 92; --st-deep: 150, 74, 0; --st-ink: #2c1700; }
+.btn-solid[data-store="flipkart"] { --st-tint: 40, 116, 240; --st-glow: 120, 182, 255; --st-deep: 12, 52, 150; --st-ink: #0a2d86; }
+.btn-solid[data-store="meesho"] { --st-tint: 196, 44, 168; --st-glow: 246, 130, 214; --st-deep: 96, 12, 84; --st-ink: #5a0b4e; }
+
 /* ---------- category chips, tags, sizes ---------- */
 .chip, .tag, .size-chip { transition: transform .35s var(--lg-spring), color .2s; }
 .chip[aria-pressed="true"], .tag[aria-current], .prose a.tag[aria-current], .size-chip[aria-current] {
