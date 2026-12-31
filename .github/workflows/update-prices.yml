@@ -15,6 +15,9 @@ on:
   schedule:
     - cron: '23 */3 * * *' # every 3 hours (UTC). Change "*/3" to "*/6" for every 6 hours.
   workflow_dispatch: {} # lets you press "Run workflow" by hand
+  push: # a product added or changed on main gets its prices straight away (the bot only saves data/prices.json, so this does not loop)
+    branches: [main]
+    paths: [data/products.json]
 
 permissions:
   contents: write
