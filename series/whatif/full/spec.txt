@@ -97,9 +97,9 @@ I leaving|2.5|door|A man with dark teal hair and mustard jacket seen from behind
 
 # ---------- scene 6
 S 6|rain=1|music=warm|ദിവസം 9  •  ബാക്കി 36 ദിവസം|DAY 9 • 36 DAYS LEFT
-I stallwide|3.0||Wide shot of a tiny noodle stall with a red awning on a rainy night street, a short old woman cooking, a thin tired man sitting slumped on the kerb beside it.
+I stallwide|3.0||Wide shot of a tiny noodle stall with a red awning on a rainy night street, a short old woman cooking, a thin young man with dark teal hair and mustard jacket sitting slumped on the kerb beside it.
 P rosa6|rosa|stall|holding a steaming bowl of noodles forward, kind gruff face
-G rosa6b|rosa6|She holds both open hands up beside her shoulders, frozen, eyes wide and frightened
+G rosa6b|rosa6|She grips a steaming bowl of noodles tightly with both hands against her chest, shoulders raised, frozen, eyes wide and frightened
 P sam6|sam|stall|sitting, weak hungry face with dark circles
 P rosa6c|rosa|stall|holding a small worn brown notebook in both hands, serious caring face
 rosa6: Here, son, eat this. One look at your face and I know you haven't had a thing. || മോനേ, ഈ നൂഡിൽസ് കഴിക്ക്. നിന്റെ മുഖം കണ്ടാൽ അറിയാം ഒന്നും കഴിച്ചിട്ടില്ലെന്ന്. || Gruff but very kind.
@@ -111,7 +111,7 @@ sam6: Do you know him? || നിങ്ങൾക്ക് അയാളെ അറ�
 rosa6>rosa6b: I know him. That's for later. Who stitched the tear on your jacket so beautifully? || അറിയും. അത് പിന്നെ പറയാം. നിന്റെ ജാക്കറ്റിലെ കീറൽ ആരാണ് ഇത്ര ഭംഗിയായി തുന്നിയത്? || Long hesitation, then changing the subject carefully.
 sam6: I did. My mom was a seamstress. She's been teaching me since I was eight. || ഞാൻ തന്നെ. അമ്മ തയ്യൽക്കാരിയായിരുന്നു. എട്ട് വയസ്സ് മുതൽ എന്നെ പഠിപ്പിച്ചതാണ്. || A little shy.
 rosa6c: And you're out there carrying sacks? It rains every day in this city. Everybody's raincoat is torn. Put a stool next to my stall and start stitching. || എന്നിട്ടാണോ നീ ചാക്ക് ചുമക്കുന്നത്? ഈ നഗരത്തിൽ എന്നും മഴയാണ്. എല്ലാവരുടെയും റെയിൻകോട്ട് കീറിയിട്ടുണ്ട്. എന്റെ കടയുടെ അരികിൽ ഒരു സ്റ്റൂൾ ഇട്ട് തുന്നാൻ തുടങ്ങ്. || Lively, challenging, warm.
-I book|2.5||Close-up of wrinkled old hands placing a small worn brown notebook into a young man's hands on a noodle counter.
+I book|2.5||Extreme close-up seen from above, only hands and forearms, no faces and no heads: two wrinkled old hands with dark blue sleeves place a small worn brown notebook into two young hands with yellow-brown jacket sleeves, on a wooden noodle counter.
 sam6: What's this for? || ഇത് എന്തിനാണ്? || Curious.
 rosa6c: For your accounts. Who paid you, how much. Who you paid, what day. Every dollar you give Vale goes in there. Every word he says goes in there. One day this book will save you. || കണക്ക് എഴുതാൻ. ആരിൽ നിന്ന് എത്ര കിട്ടി, ആർക്ക് എത്ര കൊടുത്തു, ഏത് ദിവസം. വെയ്ലിന് കൊടുക്കുന്ന ഓരോ ഡോളറും എഴുതണം. അയാൾ പറയുന്ന ഓരോ വാക്കും എഴുതണം. ഒരു ദിവസം ഈ പുസ്തകം നിന്നെ രക്ഷിക്കും. || Slow, serious, each sentence deliberate.
 

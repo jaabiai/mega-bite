@@ -177,7 +177,14 @@ def render_scene(s):
         if len(E)!=len(Ml): E,Ml=[it['en']],[it['ml']]
         starts=[]; c=0
         for x in E: starts.append(at+w_[min(c,len(w_)-1)][1]); c+=wcount(x)
-        for i,x in enumerate(Ml): add(starts[i],starts[i+1] if i+1<len(Ml) else end,'M','{\\pos(640,840)}'+x)
+        for i,x in enumerate(Ml):   # long text goes on screen in short pieces, timed by length
+            b0=starts[i]; b1=starts[i+1] if i+1<len(Ml) else end; cut=['']
+            for q in x.split():
+                if cut[-1] and len(cut[-1])+len(q)>(62 if len(x)>100 else 100): cut.append(q)
+                else: cut[-1]=(cut[-1]+' '+q).strip()
+            tot=sum(map(len,cut)); at_=b0
+            for c_ in cut:
+                to_=at_+(b1-b0)*len(c_)/tot; add(at_,to_,'M','{\\pos(640,840)}'+c_); at_=to_
         add(at+w_[0][1],end,'T',NAME[it['char']]+(' - ഫോണിൽ' if it['phone'] else ''))
     open('out/sub.ass','w').write(f'''[Script Info]
 ScriptType: v4.00+
