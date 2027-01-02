@@ -1,0 +1,309 @@
+V sam|41|A thirty two year old man with a slightly rough, tired American voice.
+V vale|11|A seventy year old man with a soft, gentle, polite voice.
+V nina|21|A thirty year old woman with a clear, soft, mid-pitched American voice.
+V amma|31|A sixty year old woman with a low, firm, motherly voice.
+V mia|91|A six year old girl with a small, high, innocent child voice.
+V rosa|11|A seventy two year old woman with a husky, warm voice, wise like a grandmother.
+V leo|51|A thirty year old man with a bright, higher-pitched, smooth American voice.
+V rider|61|A young man in his early twenties with a plain, friendly, working-class voice.
+V police|73|A fifty year old police officer with a deep, dry, authoritative voice.
+V law|71|A man in his late twenties with a crisp, precise, educated voice.
+V girl|81|A nineteen year old girl with a small, thin, young voice.
+C sam|../img/c_hero.png|the man with dark teal hair, beard stubble and mustard jacket
+C vale|../img/c_vale.png|the old man with white hair and black suit
+C nina|../img/c_nina.png|the woman with a black bun and green cardigan
+C amma|../img/c_mother.png|the older woman with a grey bun and round glasses
+C mia|../img/c_mia.png|the little girl with two black pigtails and a yellow dress
+C rosa|../img/c_rosa.png|the short old woman with a red scarf and brown apron
+C leo|../img/c_leo.png|the slim blond man in a teal jacket
+C rider|new|a young delivery rider with short black hair, a dark helmet and an olive green shirt
+C police|new|a stocky middle aged police officer with a grey moustache and dark blue uniform
+C law|new|a young man with black hair, thin glasses and a navy suit
+C girl|new|a nineteen year old girl with long wet black hair and a thin grey jacket
+L dinner|a warm small family dining room at night, wooden table, yellow lamp, dark window with rain
+L kitchen|a dim home kitchen at night, wooden cabinets, single warm bulb
+L dark|a dark kitchen at two in the morning lit only by cold blue light
+L morning|a home kitchen in soft morning light, wooden cabinets, window
+L stall|a small street noodle stall at night in rain, red awning, paper lanterns, steaming pots
+L table|a tiny street sewing table under a red awning at golden evening, market street behind
+L home|a family living room at night, warm lamp, sewing machine on a table behind
+L store|a narrow storeroom with shelves of folded yellow rain capes, one window, cold night light
+L leoroom|a shabby dark room with a single harsh lamp and closed curtains
+L study|a dark wood study lit by a warm red lamp, bookshelves
+L bridge|a long city bridge at midnight in heavy rain, blurred city lights
+L police|a police station office at night, desk lamp, grey walls, filing cabinets
+L rosam|the same small noodle stall in bright morning light, red awning, market street
+L shop|a small cosy tailoring shop at night, warm light, sewing machines, rain on the window
+
+# ---------- scene 2
+S 2|rain=1|music=tense|ദിവസം 1  •  ബാക്കി 45 ദിവസം|DAY 1 • 45 DAYS LEFT
+I house|3.0|thunder|A small blue two storey house with warm lit windows on a rainy night, a tall dark figure of an old man with an umbrella watching from the street.
+P nina2|nina|dinner|sitting at the table, looking across with a puzzled worried face
+P sam2|sam|dinner|sitting at the table holding a smartphone, anxious distracted face
+P amma2|amma|dinner|sitting at the table, stern disapproving face
+P mia2|mia|dinner|sitting at the table, curious innocent face
+P vale2|vale|dinner|sitting back in a wooden chair like he owns the house, calm thin smile
+G vale2b|vale2|he raises a small old brass door key between two fingers beside his face
+nina2: You've been staring at that phone since we sat down. Your food's gone cold. Who are you calling? || ഭക്ഷണം മുന്നിൽ വെച്ച് നിങ്ങൾ എത്ര നേരമായി ഫോണിൽ നോക്കിയിരിക്കുന്നു. ആരെയാ വിളിക്കുന്നത്? || Gently scolding, a little worried.
+sam2: Leo. He hasn't picked up since this morning. || ലിയോയെ. രാവിലെ മുതൽ അവൻ ഫോൺ എടുക്കുന്നില്ല. || Distracted, uneasy, quiet.
+amma2: That friend of yours? You threw away a good job to start a business with him. I didn't like it then, and I don't like it now. || നിന്റെ ആ കൂട്ടുകാരനോ? അവന്റെ കൂടെ ബിസിനസ് തുടങ്ങാൻ നീ നല്ലൊരു ജോലി കളഞ്ഞു. എനിക്ക് അന്നേ ഇഷ്ടപ്പെട്ടില്ല. || Firm, disapproving.
+mia2: Daddy, a grandpa gave me a candy at the school gate. He knows my name. Look, he's standing outside our house right now. || അച്ഛാ, സ്കൂളിന്റെ ഗേറ്റിൽ ഒരു അപ്പൂപ്പൻ എനിക്ക് മിഠായി തന്നു. അയാൾക്ക് എന്റെ പേര് അറിയാം. ദേ, ഇപ്പോൾ നമ്മുടെ വീടിന് പുറത്ത് നിൽക്കുന്നു. || Cheerful and innocent, not knowing anything is wrong.
+~ sam2|2.0|knock
+I door|2.5|knock|Inside a dark hallway, the front door slowly opening, a tall old man in a black suit with white hair standing in the rain outside, backlit.
+vale2: Good evening, everyone. Sam, you can stop calling your friend. He left the city this morning. And the thirty thousand dollars you borrowed from me and handed to him left with him. || എല്ലാവർക്കും നമസ്കാരം. സാം, നിന്റെ കൂട്ടുകാരനെ ഇനി വിളിക്കണ്ട. അവൻ ഇന്ന് രാവിലെ നഗരം വിട്ടു. നീ എന്റെ കൈയിൽ നിന്ന് വാങ്ങി അവനെ ഏൽപ്പിച്ച മുപ്പതിനായിരം ഡോളറും അവന്റെ കൂടെ പോയി. || Pleasant, slow, enjoying himself.
+nina2: What thirty thousand dollars? Sam, what is this man talking about? || എന്ത് മുപ്പതിനായിരം ഡോളർ? സാം, ഇയാൾ എന്താ പറയുന്നത്? || Shocked, voice rising.
+vale2: Oh. So you haven't told your wife. Did you also not mention that you pledged this house to get it? || അപ്പോൾ ഭാര്യയോടും പറഞ്ഞിട്ടില്ല. ഈ വീട് പണയം വെച്ചാണ് പണം വാങ്ങിയതെന്നും പറഞ്ഞിട്ടില്ലേ? || Mock surprise, soft and cruel.
+amma2: What house? My house? || ഏത് വീട്? എന്റെ വീടോ? || Stunned, disbelieving.
+vale2>vale2b: Forty five days. If the money isn't back by then, the house is mine. And don't worry that you didn't offer me tea. || നാൽപ്പത്തിയഞ്ച് ദിവസം. അതിനുള്ളിൽ പണം തിരിച്ചു തന്നില്ലെങ്കിൽ വീട് എന്റേതാണ്. ചായ തരാത്തതിൽ പരാതിയില്ല. || Quiet, cold threat with a smile.
+amma2: Sam. That key. That's the key to our house. || സാം, ആ താക്കോൽ... അത് നമ്മുടെ വീടിന്റെ താക്കോലാണ്. || Barely above a whisper, horrified.
+
+# ---------- scene 3
+S 3|rain=1|music=sad|അതേ രാത്രി  •  അടുക്കള|THAT NIGHT
+P nina3|nina|kitchen|standing with arms folded, hurt and angry face
+G nina3b|nina3|she points one finger toward herself, eyes wet with tears
+P sam3|sam|kitchen|standing with shoulders slumped, ashamed face
+G sam3b|sam3|he spreads both open hands at chest height, explaining
+P amma3|amma|kitchen|standing, deeply hurt stern face
+nina3: I want all of it, and I want the truth. What did you do? || എനിക്ക് ഒന്നും ഒളിക്കാതെ പറയണം. എന്താണ് നിങ്ങൾ ചെയ്തത്? || Controlled anger, quiet.
+sam3>sam3b: Leo and I wanted to start a business. Drones that deliver to the stalls at the night market. We needed money for the drones, and the bank said no. Leo was the one who took me to Vale. || ഞാനും ലിയോയും രാത്രി ചന്തയിലെ കടകൾക്ക് ഡ്രോൺ വഴി സാധനം എത്തിക്കുന്ന ഒരു ബിസിനസ് തുടങ്ങാൻ നോക്കി. ഡ്രോൺ വാങ്ങാൻ പണം വേണമായിരുന്നു. ബാങ്ക് തരില്ല. ലിയോ ആണ് വെയ്ലിനെ പരിചയപ്പെടുത്തിയത്. || Explaining slowly, ashamed.
+amma3: And how did that man get the papers to my house? || എന്റെ വീടിന്റെ പേപ്പർ അയാൾക്ക് എങ്ങനെ കിട്ടി? || Low and sharp.
+sam3: I took them from your cupboard, Mom. He asked for a key too, as security. I thought I'd have it all back in two months. || അമ്മയുടെ അലമാരയിൽ നിന്ന് ഞാൻ എടുത്തതാണ്. ഒരു ഉറപ്പിന് താക്കോലും വേണമെന്ന് പറഞ്ഞു. രണ്ട് മാസം കൊണ്ട് തിരിച്ചെടുക്കാമെന്ന് കരുതി. || Very ashamed, voice low.
+amma3: Your father worked twenty six years for this house. And you gave it away without asking me a single word. || നിന്റെ അച്ഛൻ ഇരുപത്തിയാറ് കൊല്ലം പണിയെടുത്താണ് ഈ വീട് ഉണ്ടാക്കിയത്. നീ അത് എന്നോട് ഒരു വാക്ക് ചോദിക്കാതെ കൊടുത്തു. || Hurt, heavy, slow.
+nina3: What if we go to the police? || പോലീസിൽ പോയാലോ? || Quick, hopeful.
+sam3: I signed the papers myself. Nobody forced me. There's no way out except to pay. || പേപ്പറിൽ ഒപ്പിട്ടത് ഞാൻ തന്നെയാണ്. ആരും എന്നെ നിർബന്ധിച്ചിട്ടില്ല. പണം അടയ്ക്കുകയല്ലാതെ വേറെ വഴിയില്ല. || Defeated.
+nina3>nina3b: I can live with losing money, Sam. But you looked me in the face for weeks and lied. I won't forget that quickly. || പണം പോയത് ഞാൻ സഹിക്കും സാം. പക്ഷേ ഇത്രയും ദിവസം എന്റെ മുഖത്ത് നോക്കി നിങ്ങൾ നുണ പറഞ്ഞു. അത് ഞാൻ പെട്ടെന്ന് മറക്കില്ല. || Deeply hurt, each word slow.
+~ sam3|2.0|
+
+# ---------- scene 4
+S 4|rain=1|music=tense|ദിവസം 6  •  ബാക്കി 39 ദിവസം  •  വെളുപ്പിന് 2 മണി|DAY 6 • 39 DAYS LEFT • 2 A.M.
+I sacks|3.0||A tired man with dark teal hair and mustard jacket carrying a huge heavy rice sack on his shoulder in a crowded daytime market, sweating.
+P sam4|sam|dark|sitting hunched, staring down at a glowing smartphone held in both hands, blue light on his tired face
+G sam4b|sam4|he leans forward with wide excited eyes and a wild grin
+sam4: I need six hundred and sixty seven dollars a day. I'm making ninety. At this rate, I'll never get there. || ദിവസം 667 ഡോളർ വേണം. എനിക്ക് കിട്ടുന്നത് 90. ഈ കണക്കിന് ഒരിക്കലും തികയില്ല. || Whispering to himself, exhausted.
+I message|2.5|message|Close-up of a smartphone glowing in a dark kitchen, screen showing bright golden coins and a large glowing button, a man's thumb above it.
+sam4>sam4b: Put in fifty, clear your debt tonight. It's only fifty. If it's gone, it's gone. Two hundred! Oh my God, nine hundred! If I put Mom's tin money in too, it's all finished by morning. I'll put it back the moment I win. || അമ്പത് ഡോളർ ഇടൂ, ഇന്ന് രാത്രി കടം തീർക്കൂ. അമ്പത് അല്ലേ, പോയാൽ പോട്ടെ. ഇരുനൂറ്! ദൈവമേ, തൊള്ളായിരം! അമ്മയുടെ ടിന്നിലെ പണം കൂടി ഇട്ടാൽ രാവിലേക്ക് എല്ലാം തീരും. കിട്ടിയ ഉടനെ തിരിച്ചു വെക്കാം. || Starts doubtful, grows wildly excited, feverish whisper.
+~ sam4|2.0|message|സ്ക്രീനിൽ: ബാക്കി 0|BALANCE: 0
+~ sam4|3.5|thunder|പുതിയ മെസേജ്: "ആദ്യം നിന്നെ ജയിപ്പിച്ചത് ഞാനാണ്, സാം. — വെയ്ൽ"|"I let you win first, Sam. — V"
+
+# ---------- scene 5
+S 5|rain=0|music=sad|ദിവസം 6  •  രാവിലെ|DAY 6 • MORNING
+I tin|2.5||Close-up of an empty open round metal biscuit tin on a wooden kitchen counter in morning light, a few crumbs inside.
+P amma5|amma|morning|holding an empty round biscuit tin in her hands, shocked upset face
+P sam5|sam|morning|looking down and away, guilty red eyes, unshaven
+amma5: Sam. My biscuit tin is empty. There were twelve hundred dollars in it. That was for my medicine. || സാം, എന്റെ ബിസ്കറ്റ് ടിൻ കാലിയാണ്. അതിൽ എന്റെ മരുന്നിന് വെച്ച ആയിരത്തി ഇരുനൂറ് ഡോളർ ഉണ്ടായിരുന്നു. || Confused, then hurt.
+sam5: I... I'll put it back, Mom. || ഞാൻ... ഞാൻ തിരിച്ചു വെക്കാം അമ്മേ. || Stammering, barely audible.
+amma5: First my house. Now my medicine. What is left for you to take? || ആദ്യം വീട്, ഇപ്പോൾ എന്റെ മരുന്നിന്റെ പണം. ഇനി എന്താണ് ബാക്കിയുള്ളത്? || Voice breaking, bitter.
+I leaving|2.5|door|A man with dark teal hair and mustard jacket seen from behind walking out of an open front door into grey morning light, head down.
+
+# ---------- scene 6
+S 6|rain=1|music=warm|ദിവസം 9  •  ബാക്കി 36 ദിവസം|DAY 9 • 36 DAYS LEFT
+I stallwide|3.0||Wide shot of a tiny noodle stall with a red awning on a rainy night street, a short old woman cooking, a thin tired man sitting slumped on the kerb beside it.
+P rosa6|rosa|stall|holding a steaming bowl of noodles forward, kind gruff face
+G rosa6b|rosa6|she freezes, eyes wide and frightened, mouth closed
+P sam6|sam|stall|sitting, weak hungry face with dark circles
+P rosa6c|rosa|stall|holding a small worn brown notebook in both hands, serious caring face
+rosa6: Here, son, eat this. One look at your face and I know you haven't had a thing. || മോനേ, ഈ നൂഡിൽസ് കഴിക്ക്. നിന്റെ മുഖം കണ്ടാൽ അറിയാം ഒന്നും കഴിച്ചിട്ടില്ലെന്ന്. || Gruff but very kind.
+sam6: No, auntie. I don't have any money. || വേണ്ട അമ്മച്ചീ, എന്റെ കൈയിൽ പൈസയില്ല. || Weak, embarrassed.
+rosa6: Did I ask for money? Who is it you owe? || ഞാൻ പൈസ ചോദിച്ചോ? ആർക്കാണ് നീ കൊടുക്കാനുള്ളത്? || Matter of fact.
+sam6: A man called Vale. || വെയ്ൽ എന്ന ഒരാൾക്ക്. || Tired, flat.
+I bowl|2.5|crash|A ceramic bowl shattering on wet pavement, noodles spilling, under a red awning at night.
+sam6: Do you know him? || നിങ്ങൾക്ക് അയാളെ അറിയുമോ? || Surprised, alert.
+rosa6>rosa6b: I know him. That's for later. Who stitched the tear on your jacket so beautifully? || അറിയും. അത് പിന്നെ പറയാം. നിന്റെ ജാക്കറ്റിലെ കീറൽ ആരാണ് ഇത്ര ഭംഗിയായി തുന്നിയത്? || Long hesitation, then changing the subject carefully.
+sam6: I did. My mom was a seamstress. She's been teaching me since I was eight. || ഞാൻ തന്നെ. അമ്മ തയ്യൽക്കാരിയായിരുന്നു. എട്ട് വയസ്സ് മുതൽ എന്നെ പഠിപ്പിച്ചതാണ്. || A little shy.
+rosa6c: And you're out there carrying sacks? It rains every day in this city. Everybody's raincoat is torn. Put a stool next to my stall and start stitching. || എന്നിട്ടാണോ നീ ചാക്ക് ചുമക്കുന്നത്? ഈ നഗരത്തിൽ എന്നും മഴയാണ്. എല്ലാവരുടെയും റെയിൻകോട്ട് കീറിയിട്ടുണ്ട്. എന്റെ കടയുടെ അരികിൽ ഒരു സ്റ്റൂൾ ഇട്ട് തുന്നാൻ തുടങ്ങ്. || Lively, challenging, warm.
+I book|2.5||Close-up of wrinkled old hands placing a small worn brown notebook into a young man's hands on a noodle counter.
+sam6: What's this for? || ഇത് എന്തിനാണ്? || Curious.
+rosa6c: For your accounts. Who paid you, how much. Who you paid, what day. Every dollar you give Vale goes in there. Every word he says goes in there. One day this book will save you. || കണക്ക് എഴുതാൻ. ആരിൽ നിന്ന് എത്ര കിട്ടി, ആർക്ക് എത്ര കൊടുത്തു, ഏത് ദിവസം. വെയ്ലിന് കൊടുക്കുന്ന ഓരോ ഡോളറും എഴുതണം. അയാൾ പറയുന്ന ഓരോ വാക്കും എഴുതണം. ഒരു ദിവസം ഈ പുസ്തകം നിന്നെ രക്ഷിക്കും. || Slow, serious, each sentence deliberate.
+
+# ---------- scene 7
+S 7|rain=0|music=tense|ദിവസം 18  •  ബാക്കി 27 ദിവസം|DAY 18 • 27 DAYS LEFT
+I queue|3.0||A man with dark teal hair sewing a raincoat at a tiny street table while a line of people holding torn raincoats waits, golden evening market.
+P rider7|rider|table|holding a mended raincoat, big friendly grin
+P sam7|sam|table|sitting at a sewing table holding needle and cloth, looking up
+G sam7b|sam7|he jumps up angry and alarmed, clutching a tiny child's pink glove in his fist
+P vale7|vale|table|leaning in, holding up a tiny child's pink glove, polite cold smile
+rider7: Brother, that coat you stitched yesterday didn't let in a single drop. I've sent my friends your way. || ചേട്ടാ, ഇന്നലെ തുന്നിത്തന്ന കോട്ടിലൂടെ ഒരു തുള്ളി വെള്ളം കയറിയില്ല. എന്റെ കൂട്ടുകാരെയും ഇങ്ങോട്ട് പറഞ്ഞുവിട്ടിട്ടുണ്ട്. || Cheerful, loud.
+I glove|2.5||Close-up of a tiny child's pink wool glove dropped on a wooden sewing table next to thread spools, an old man's hand in a black sleeve above it.
+vale7: Could you mend this one for me? || ഇതൊന്ന് തുന്നിത്തരാമോ? || Soft, polite, slow.
+sam7>sam7b: That's... that's my daughter's glove! How did you get it? || ഇത്... ഇത് എന്റെ മോളുടെ കൈയുറയാണ്! ഇത് നിങ്ങളുടെ കൈയിൽ എങ്ങനെ വന്നു? || Alarm turning to anger.
+vale7: Found it outside her school. Children should take care of their things. And the people taking care of children should pay their debts on time. || സ്കൂളിന്റെ മുന്നിൽ വീണുകിട്ടി. കുട്ടികൾ അവരുടെ സാധനങ്ങൾ സൂക്ഷിക്കണം. അവരെ സൂക്ഷിക്കേണ്ടവർ കടം സമയത്ത് തീർക്കണം. || Very soft, slow, menacing.
+I run|3.0|thunder|A man with dark teal hair and mustard jacket running desperately down a wet market street at dusk, phone at his ear, motion blur.
+
+# ---------- scene 8
+S 8|rain=1|music=sad|അതേ രാത്രി  •  വീട്|THAT NIGHT • HOME
+I suitcase|3.0||An open suitcase on a bed with folded clothes, a little girl asleep in the background under a blanket, warm night lamp.
+P nina8|nina|home|holding folded clothes, tense guarded face
+P sam8|sam|home|breathing hard, wet hair, frightened face
+P nina8b|nina|home|looking directly, softened surprised face with wet eyes
+G nina8c|nina8b|she holds out one open hand, asking for something
+P nina8d|nina|home|holding a small brown notebook open and reading it, focused frowning face
+sam8: Where is she? Why didn't you pick up when I called? || മോൾ എവിടെ? ഞാൻ വിളിച്ചിട്ട് നീ എന്താ എടുക്കാത്തത്? || Out of breath, panicked.
+nina8: She's asleep. My phone was charging. Why are you panting like that? || അവൾ ഉറങ്ങുകയാണ്. ഫോൺ ചാർജിൽ ആയിരുന്നു. എന്താ നിങ്ങൾ ഇങ്ങനെ കിതയ്ക്കുന്നത്? || Cold, then concerned.
+sam8: Vale came to me with her glove. || വെയ്ൽ അവളുടെ കൈയുറയുമായി എന്റെ അടുത്ത് വന്നു. || Low, shaken.
+nina8: He got close to our child. I'm taking her to my parents' house first thing tomorrow. || അയാൾ നമ്മുടെ കുഞ്ഞിന്റെ അടുത്ത് എത്തി, അല്ലേ? ഞാൻ നാളെ രാവിലെ മോളെയും കൊണ്ട് എന്റെ വീട്ടിലേക്ക് പോകും. || Firm, frightened mother.
+sam8: You should. It's safer for you both. I won't stop you. || പോകണം. അതാണ് നിങ്ങൾക്ക് സുരക്ഷിതം. ഞാൻ തടയില്ല. || Quiet, resigned, loving.
+nina8b: I thought you'd tell me not to go. I thought you'd try to stop me. || ഞാൻ കരുതി പോകരുതെന്ന് പറഞ്ഞ് നിങ്ങൾ എന്നെ തടയുമെന്ന്. || Surprised, voice softening.
+sam8: What right do I have to stop you? But if I'm honest, Nina, I can't do this alone. I'm scared. || തടയാൻ എനിക്ക് എന്ത് അവകാശമാണ് ഉള്ളത്? പക്ഷേ സത്യം പറഞ്ഞാൽ നീന, ഇത് എനിക്ക് ഒറ്റയ്ക്ക് പറ്റുന്നില്ല. എനിക്ക് പേടിയാണ്. || Breaking down, honest, slow.
+nina8b: That's the first time in all these days you've told me the truth. || ഇത്രയും ദിവസത്തിനിടെ ആദ്യമായാണ് നിങ്ങൾ എന്നോട് സത്യം പറയുന്നത്. || Quiet, moved.
+nina8b>nina8c: What's that book in your pocket? || നിങ്ങളുടെ പോക്കറ്റിൽ എന്താണ് ആ പുസ്തകം? || Curious.
+sam8: Rosa gave it to me. Every day's income and spending is in there. || റോസ തന്ന കണക്കുപുസ്തകം. ഓരോ ദിവസത്തെ വരവും ചെലവും ഇതിലാണ്. || Simple, tired.
+nina8d: Give it here, let me see. You're charging only four dollars to repair a whole coat? || ഇങ്ങ് താ, ഞാൻ നോക്കട്ടെ. ഒരു കോട്ട് തുന്നാൻ നിങ്ങൾ വെറും നാല് ഡോളറാണോ വാങ്ങുന്നത്? || Reading, then incredulous.
+sam8: I was afraid nobody would come if I asked for more. || അതിൽ കൂടുതൽ ചോദിച്ചാൽ ആളുകൾ വരുമോ എന്ന് പേടിച്ചു. || Sheepish.
+nina8d: A new coat costs thirty dollars. People will happily pay eight to mend one. From now on I'll handle the accounts. You just stitch. || പുതിയ ഒരു കോട്ടിന് മുപ്പത് ഡോളറുണ്ട്. കീറൽ അടയ്ക്കാൻ എട്ട് ഡോളർ ആരും സന്തോഷത്തോടെ തരും. ഇനി മുതൽ കണക്ക് ഞാൻ നോക്കിക്കോളാം. നിങ്ങൾ തുന്നിയാൽ മതി. || Brisk, confident, taking charge.
+sam8: So you're not leaving? || അപ്പോൾ നീ പോകുന്നില്ലേ? || Hopeful, small.
+nina8: My aunt will take her to school tomorrow, and I'll bring her back myself. I'm not going anywhere. But that doesn't mean I've forgiven you. || മോളെ നാളെ അമ്മായിയുടെ കൂടെ സ്കൂളിൽ വിടും, ഞാൻ തന്നെ തിരിച്ചു കൊണ്ടുവരും. ഞാൻ എവിടെയും പോകുന്നില്ല. പക്ഷേ നിങ്ങളോട് ക്ഷമിച്ചു എന്ന് അതിന് അർത്ഥമില്ല. || Firm and clear, not unkind.
+
+# ---------- scene 9
+S 9|rain=1|music=hope|അതേ രാത്രി  •  അമ്മയുടെ മുറി|THAT NIGHT
+I phonecall|2.5|beep|An older woman with a grey bun and round glasses putting down a telephone in a small bedroom with a bedside lamp.
+P amma9|amma|home|standing calm and determined, arms at her sides
+G amma9b|amma9|she raises one hand with the index finger up, explaining firmly
+P nina9|nina|home|attentive face with raised eyebrows
+P sam9|sam|home|astonished face
+amma9: I heard every word. Needle repairs alone will never make thirty thousand. So I just called Adaeze. || നിങ്ങൾ സംസാരിച്ചതെല്ലാം ഞാൻ കേട്ടു. തുന്നൽ കൊണ്ട് മാത്രം മുപ്പതിനായിരം ഉണ്ടാകില്ല. ഞാൻ ഇപ്പോൾ അഡേസിയെ വിളിച്ചു. || Calm, firm.
+nina9: Who's Adaeze? || ആരാണ് അഡേസി? || Curious.
+amma9>amma9b: Years ago I sewed her daughter's wedding dress. Now she runs the harbour festival. Their volunteers need nine hundred rain capes, and the company that promised them backed out yesterday. || പണ്ട് അവളുടെ മകളുടെ കല്യാണവസ്ത്രം തുന്നിക്കൊടുത്തത് ഞാനാണ്. ഇപ്പോൾ അവളാണ് തുറമുഖത്തെ ഉത്സവം നടത്തുന്നത്. ഉത്സവത്തിന് വളണ്ടിയർമാർക്ക് തൊള്ളായിരം റെയിൻകേപ്പ് വേണം. കൊടുക്കാമെന്നേറ്റ കമ്പനി ഇന്നലെ പിന്മാറി. || Explaining clearly, purposeful.
+sam9: Nine hundred! How much time is there? || തൊള്ളായിരം! എത്ര ദിവസമുണ്ട്? || Astonished.
+amma9: Three weeks. They supply the cloth. Twenty dollars for every cape we stitch. || മൂന്നാഴ്ച. തുണി അവർ തരും. ഒരെണ്ണം തുന്നിക്കൊടുത്താൽ ഇരുപത് ഡോളർ. || Matter of fact.
+nina9: Nine hundred times twenty... eighteen thousand dollars. || തൊള്ളായിരം ഗുണം ഇരുപത്... പതിനെട്ടായിരം ഡോളർ. || Calculating, then amazed.
+sam9: How can the three of us finish that? || നമ്മൾ മൂന്ന് പേർ എങ്ങനെ തീർക്കും? || Doubtful.
+amma9: For thirty years I've sewn for everyone on this street. If I call, they will come. I'm still angry with you. But I am not giving up my house. || മുപ്പത് കൊല്ലം ഞാൻ ഈ തെരുവിലെ എല്ലാവർക്കും വേണ്ടി തുന്നിയിട്ടുണ്ട്. വിളിച്ചാൽ അവർ വരും. നിന്നോടുള്ള ദേഷ്യം മാറിയിട്ടില്ല. പക്ഷേ എന്റെ വീട് ഞാൻ വിട്ടുകൊടുക്കില്ല. || Proud, steel in her voice.
+I sewing|3.5|machine|A family living room full of neighbours sewing bright yellow rain capes on several sewing machines, busy and warm.
+
+# ---------- scene 10
+S 10|rain=1|music=tense|ദിവസം 32  •  ബാക്കി 13 ദിവസം|DAY 32 • 13 DAYS LEFT
+I capes|2.5|ring|Tall neat stacks of folded yellow rain capes in a narrow storeroom at night, a phone glowing and ringing on a shelf.
+P sam10|sam|store|holding a smartphone to his ear, startled face
+G sam10b|sam10|he grips the phone tighter with an angry clenched jaw
+P leo10|leo|leoroom|holding a phone to his ear, terrified sweating face, looking over his shoulder
+leo10: phone: Sam... it's me. Don't hang up. || സാം, ഞാനാണ്. ഫോൺ വെക്കരുത്. || Breathless, whispering, terrified.
+sam10>sam10b: Leo! Where is my money? || ലിയോ! എന്റെ പണം എവിടെ? || Furious.
+leo10: I never took it. Vale took it back from me that very night. I owed him too. He said if I brought you to him, he'd wipe out my debt. || അത് ഞാൻ കൊണ്ടുപോയിട്ടില്ല. അന്ന് രാത്രി തന്നെ വെയ്ൽ എന്റെ കൈയിൽ നിന്ന് തിരിച്ചു വാങ്ങി. എനിക്കും അയാളോട് കടമുണ്ടായിരുന്നു. നിന്നെ അയാളുടെ അടുത്ത് എത്തിച്ചാൽ എന്റെ കടം ഒഴിവാക്കാമെന്ന് പറഞ്ഞു. || Rushed, guilty, scared.
+sam10: So you set me up. What does he want? || അപ്പോൾ നീ എന്നെ ചതിച്ചതാണ്. അയാൾക്ക് എന്താണ് വേണ്ടത്? || Bitter, then urgent.
+leo10: Not money. He wants someone drowning in debt that nobody would suspect. Someone to carry his things. When that time comes, don't take the bag, Sam... || പണമല്ല. കടത്തിൽ മുങ്ങിയ, ആരും സംശയിക്കാത്ത ഒരാളെ. അയാളുടെ സാധനം കൊണ്ടുനടക്കാൻ. ആ സമയം വരുമ്പോൾ ബാഗ് വാങ്ങരുത്, സാം... || Hushed, urgent, frightened warning.
+~ leo10|1.5|knock
+~ sam10|2.5|beep|കോൾ കട്ടായി|CALL LOST
+
+# ---------- scene 11
+S 11|rain=0|music=warm|ദിവസം 35  •  മിയയുടെ പിറന്നാൾ|DAY 35 • MIA'S BIRTHDAY
+I cake|3.0||A tiny homemade birthday cake made of stacked pancakes with one candle on a family table, paper decorations, warm light.
+P mia11|mia|dinner|hopeful questioning face, looking up
+P sam11|sam|dinner|gentle sad smile
+P mia11b|mia|dinner|delighted, wearing a bright yellow rain cape with the hood down
+mia11: Daddy, where's my bicycle? You promised. || അച്ഛാ, എന്റെ സൈക്കിൾ എവിടെ? അച്ഛൻ വാക്ക് തന്നതല്ലേ? || Hopeful and innocent.
+sam11: I couldn't get it this time, sweetheart. But I made you something with my own hands. || ഇത്തവണ അച്ഛന് വാങ്ങാൻ പറ്റിയില്ല മോളേ. പക്ഷേ അച്ഛൻ സ്വന്തം കൈകൊണ്ട് ഒരു സാധനം ഉണ്ടാക്കിയിട്ടുണ്ട്. || Gentle, holding back sadness.
+mia11b: A yellow coat! It's got my name inside! It's so pretty, Daddy. But I wanted the bicycle too. || മഞ്ഞ കോട്ട്! അകത്ത് എന്റെ പേരും ഉണ്ട്! ഭംഗിയുണ്ട് അച്ഛാ. പക്ഷേ എനിക്ക് സൈക്കിളും വേണമായിരുന്നു. || Excited, then a little sad.
+~ sam11|2.5|
+
+# ---------- scene 12
+S 12|rain=1|music=sad|ദിവസം 38  •  വെളുപ്പിന് 3 മണി|DAY 38 • 3 A.M.
+I flood|3.5|water|A storeroom at night with the window wide open, rain pouring in, soaked yellow rain capes lying in water on the floor.
+P nina12|nina|store|horrified shocked face
+P sam12|sam|store|wet hair, devastated face
+P mia12|mia|store|crying face with tears, holding a teddy bear
+P sam12b|sam|store|kneeling close, tender face with tears
+P amma12|amma|home|sitting at a sewing machine, tired but fierce determined face
+nina12: Sam, come quickly! All the rain has come inside! || സാം, ഓടിവാ! മഴവെള്ളം മുഴുവൻ അകത്ത് കയറി. || Shouting in alarm.
+sam12: I locked that door myself. This latch only opens from inside. Someone in this house opened it. || വാതിൽ ഞാൻ പൂട്ടിയിരുന്നു. ജനലിന്റെ കുറ്റി അകത്തുനിന്നേ എടുക്കാൻ പറ്റൂ. വീട്ടിലുള്ള ആരോ ആണ് ഇത് തുറന്നത്. || Stunned, slow, suspicious.
+mia12: It was me, Daddy. The grandpa at school said if I opened that window at night, you'd get money for my bicycle. || ഞാനാണ് അച്ഛാ. സ്കൂളിലെ അപ്പൂപ്പൻ പറഞ്ഞു, രാത്രി ആ ജനൽ തുറന്നു വെച്ചാൽ അച്ഛന് എന്റെ സൈക്കിൾ വാങ്ങാൻ പണം കിട്ടുമെന്ന്. || Sobbing, frightened child.
+~ sam12|2.0|thunder
+sam12b: You did nothing wrong, sweetheart. Daddy is the one who didn't keep his promise. || മോൾ ഒരു തെറ്റും ചെയ്തിട്ടില്ല. വാക്ക് പാലിക്കാത്തത് അച്ഛനാണ്. || Tender, choked, soft.
+sam12: It's over, Nina. He won. I'll take the morning bus and go somewhere. || കഴിഞ്ഞു നീന. അയാൾ ജയിച്ചു. രാവിലത്തെ ബസ്സിന് ഞാൻ എവിടെയെങ്കിലും പോകും. || Empty, broken.
+nina12: Like Leo? Then our daughter will believe all her life that you left because she opened a window. || ലിയോയെ പോലെ? അപ്പോൾ മോൾ ജീവിതകാലം മുഴുവൻ കരുതും അവൾ ജനൽ തുറന്നതുകൊണ്ടാണ് അച്ഛൻ പോയതെന്ന്. || Sharp, intense, through tears.
+~ sam12|2.5|machine
+amma12: There's no time to sit and cry. Put everything wet under the fans. Whatever dries, dries. || ഇരുന്ന് കരയാൻ സമയമില്ല. നനഞ്ഞതെല്ലാം ഫാനിന്റെ ചുവട്ടിൽ ഇട്. ഉണങ്ങുന്നത് ഉണങ്ങട്ടെ. || Strong, brisk, no nonsense.
+
+# ---------- scene 13
+S 13|rain=0|music=tense|ദിവസം 44  •  വൈകിട്ട്|DAY 44 • EVENING
+I valeroom|3.0||A dark wood study with a red lamp, an old man in a black suit seated behind a large desk, a man in a mustard jacket standing before him holding an envelope.
+P sam13|sam|study|standing, tired pleading but steady face
+P vale13|vale|study|seated behind a desk, sympathetic false smile
+G vale13b|vale13|he places a black duffel bag on the desk in front of him with both hands
+sam13: I've got twenty two thousand. Give me one more month for the other eight. || എന്റെ കൈയിൽ ഇരുപത്തിരണ്ടായിരം ഉണ്ട്. ബാക്കി എട്ടായിരത്തിന് ഒരു മാസം കൂടി തരണം. || Pleading but holding himself together.
+vale13>vale13b: Not one day. But it hurts me to watch you struggle. Take this across the bridge tonight. Forget all thirty thousand. And keep your twenty two. || ഒരു ദിവസം പോലും ഇല്ല. പക്ഷേ നീ കഷ്ടപ്പെടുന്നത് കണ്ടിട്ട് എനിക്ക് വിഷമമുണ്ട്. ഇന്ന് രാത്രി ഇത് പാലത്തിനപ്പുറം എത്തിക്ക്. മുപ്പതിനായിരവും മറന്നേക്കാം. നിന്റെ ഇരുപത്തിരണ്ടായിരവും നിനക്ക് വെക്കാം. || Soft, tempting, slow.
+sam13: What's inside it? || ഇതിനകത്ത് എന്താണ്? || Wary.
+vale13: Your house is inside it. Take it, and the house is yours. Leave it, and the house is mine. || നിന്റെ വീടാണ് ഇതിനകത്ത്. എടുത്താൽ വീട് നിനക്ക്, എടുത്തില്ലെങ്കിൽ എനിക്ക്. || Cold, quiet.
+I takebag|3.0|heartbeat|Close-up of a young man's hand slowly closing on the handles of a black duffel bag on a dark desk under a red lamp.
+
+# ---------- scene 14
+S 14|rain=1|music=tense|ദിവസം 44  •  രാത്രി 12 മണി  •  പാലം|DAY 44 • MIDNIGHT • THE BRIDGE
+I bridgewide|3.0|thunder|A man with a black duffel bag walking on a long city bridge at midnight in heavy rain, a red car with headlights waiting at the far end, a short old woman running behind him.
+P rosa14|rosa|bridge|soaked in rain, out of breath, urgent frightened face
+G rosa14b|rosa14|she reaches one open hand forward to stop him
+P sam14|sam|bridge|soaked in rain, holding a black bag strap on his shoulder, shocked face
+P sam14b|sam|bridge|holding a smartphone to his ear, calm resolved face, rain
+rosa14>rosa14b: Sam, stop! I saw you pass my stall with that bag. Five years ago, my son was carrying one just like it. || സാം, നിൽക്ക്! നീ ആ ബാഗുമായി എന്റെ കടയുടെ മുന്നിലൂടെ പോകുന്നത് ഞാൻ കണ്ടു. അഞ്ച് കൊല്ലം മുമ്പ് എന്റെ മകന്റെ കൈയിലും ഇതുപോലൊരു ബാഗ് ഉണ്ടായിരുന്നു. || Shouting over rain, desperate.
+sam14: And then? || എന്നിട്ട്? || Quiet, dreading the answer.
+rosa14: His debt was cleared that same day. That same night the police took him. He's still in prison. He told them Vale's name, but nobody believed him. There was no proof. || അന്നുതന്നെ അവന്റെ കടം തീർന്നു. അതേ രാത്രി അവൻ പോലീസ് പിടിയിലായി. ഇന്നും ജയിലിലാണ്. വെയ്ലിന്റെ പേര് പറഞ്ഞിട്ട് ആരും വിശ്വസിച്ചില്ല. തെളിവില്ലായിരുന്നു. || Grieving, slow, voice cracking.
+~ sam14b|2.0|ring
+vale2: phone: Why have you stopped? Walk, Sam. Think of your little girl. || എന്താ നിന്നത്? നടക്ക് സാം. നിന്റെ മോളെ ഓർക്ക്. || Phone call, calm, menacing.
+sam14b: She's exactly who I'm thinking of. She is not going to visit her father in a prison. || അവളെ തന്നെയാണ് ഓർത്തത്. ജയിലിൽ വന്ന് അച്ഛനെ കാണേണ്ട ഗതി അവൾക്ക് വരരുത്. || Steady, firm, calm courage.
+~ sam14|2.5|beep
+I turnback|3.5|thunder|A man with a black duffel bag seen from behind walking away from a waiting red car, back toward warm city lights, heavy rain on a bridge.
+
+# ---------- scene 15
+S 15|rain=0|music=tense|അതേ രാത്രി  •  2 മണി  •  പോലീസ് സ്റ്റേഷൻ|THAT NIGHT • 2 A.M. • POLICE STATION
+I station|3.0||A police station office at night, a police officer behind a desk with a black duffel bag on it, a man, a woman and an old woman sitting opposite.
+P police15|police|police|seated at a desk, serious tired face, hands folded
+P sam15|sam|police|sitting, determined face
+G sam15b|sam15|he opens one side of his jacket and points to the lining inside
+P nina15|nina|police|worried confused face
+P law15|law|police|composed precise face, holding a folder
+police15: We've suspected Vale for years. But we need to hear it from his own mouth that this bag is his. || വെയ്ലിനെ ഞങ്ങൾക്ക് വർഷങ്ങളായി സംശയമുണ്ട്. പക്ഷേ ഈ ബാഗ് അയാളുടേതാണെന്ന് അയാളുടെ വായിൽ നിന്ന് തന്നെ കേൾക്കണം. || Dry, authoritative.
+sam15>sam15b: I'm going to pay him in the morning. I'll stitch a recorder inside the lining of my jacket myself. Nobody will find it. || ഞാൻ നാളെ പണം കൊടുക്കാൻ പോകും. ഒരു റെക്കോർഡർ എന്റെ ജാക്കറ്റിന്റെ ഉള്ളിൽ വെച്ച് ഞാൻ തന്നെ തുന്നാം. ആരും കണ്ടുപിടിക്കില്ല. || Confident, quick, a plan forming.
+nina15: Why pay him at all tomorrow? || നാളെയും എന്തിനാണ് പണം കൊടുക്കുന്നത്? || Confused, worried.
+law15: The debt Sam signed is still legal. If it's paid on time, Vale has no claim on the house. The bag is a separate case. || സാം ഒപ്പിട്ട കടം നിയമപരമായി നിലനിൽക്കും. അത് സമയത്ത് അടച്ചാൽ വീടിന്മേൽ വെയ്ലിന് ഒരു അവകാശവും ഇല്ല. ബാഗിന്റെ കേസ് വേറെയാണ്. || Precise, clear, explaining.
+nina15: But we're eight thousand short. And we have seven hours. || പക്ഷേ നമുക്ക് എട്ടായിരം കുറവാണ്. സമയം ഏഴ് മണിക്കൂർ. || Anxious, low.
+~ sam15|2.5|heartbeat
+
+# ---------- scene 16
+S 16|rain=0|music=hope|ദിവസം 45  •  രാവിലെ 8.15|DAY 45 • 8:15 A.M.
+I counting|3.0|coins|Close-up of hands counting stacks of banknotes and coins on a noodle stall counter in morning light next to a brown notebook.
+P nina16|nina|rosam|tired hopeless face holding money
+P rider16|rider|rosam|eager bright face holding out cash
+P sam16|sam|rosam|proud hurt face, shaking his head
+P rosa16|rosa|rosam|warm wise smile
+nina16: I've counted it all again. It's still twenty two thousand. There's no way left, Sam. || എല്ലാം വീണ്ടും എണ്ണി. ഇരുപത്തിരണ്ടായിരം തന്നെ. ഇനി വഴിയില്ല സാം. || Exhausted, close to tears.
+rider16: There is, sister. Rosa called everyone last night. We'll pay you now for a whole year of stitching. || വഴിയുണ്ട് ചേച്ചീ. റോസമ്മ രാത്രി തന്നെ എല്ലാവരെയും വിളിച്ചു. അടുത്ത ഒരു കൊല്ലത്തെ തുന്നലിന്റെ പണം ഞങ്ങൾ ഇപ്പോഴേ തരാം. || Enthusiastic, loud, warm.
+I line|3.5||A very long cheerful queue of neighbours holding money and torn raincoats stretching down a sunny market street to a noodle stall.
+sam16: I don't want charity. || എനിക്ക് ദാനം വേണ്ട. || Proud, moved.
+rosa16: This isn't charity, son. You finished every job on the day you promised, so they trust you. You'll be stitching to repay it. || ഇത് ദാനമല്ല മോനേ. പറഞ്ഞ ദിവസം പണി തീർത്തു കൊടുത്തതുകൊണ്ട് ഇവർക്ക് നിന്നെ വിശ്വാസമാണ്. നീ ഇത് തുന്നി വീട്ടേണ്ടിവരും. || Warm, wise, firm.
+
+# ---------- scene 17
+S 17|rain=0|music=tense|രാവിലെ 8.55|8:55 A.M.
+I outside|3.0|heartbeat|A man in a mustard jacket walking up to a dark old office door in morning light, two police cars hidden around the corner.
+P sam17|sam|study|standing straight, calm confident face
+P vale17|vale|study|seated behind a desk, smug smile
+P law17|law|study|calm sharp face holding up a small brown notebook
+P vale17b|vale|study|smile gone, angry narrowed eyes
+G vale17c|vale17b|he slams one palm down on the desk, furious
+P leo17|leo|study|bruised cheek and cut lip, brave steady face
+P police17|police|study|stern face, holding an open black bag
+sam17: Here's thirty thousand. You can count it. || ഇതാ മുപ്പതിനായിരം. എണ്ണി നോക്കാം. || Calm, steady.
+vale17: Very good. And the interest? Another ten thousand. You have five minutes. || കൊള്ളാം. പക്ഷേ പലിശ? പതിനായിരം കൂടി വേണം. സമയം അഞ്ച് മിനിറ്റ്. || Smug, silky, slow.
+law17: There is not one word about interest in the contract. And every sum you demanded, with its date, is written in this book. || കരാറിൽ പലിശ എന്നൊരു വാക്ക് ഇല്ല. കൂടാതെ നിങ്ങൾ പറഞ്ഞ തുകയും തീയതിയും എല്ലാം ഈ പുസ്തകത്തിലുണ്ട്. || Cool, precise, sharp.
+vale17b: All right. Where is my bag? || ശരി. എന്റെ ബാഗ് എവിടെ? || Smile gone, cold.
+sam17: What bag? || ഏത് ബാഗ്? || Innocent, deliberate.
+vale17b>vale17c: The bag I put in your hands yesterday! You have no idea what's inside it. If that gets out, we both go down! || ഇന്നലെ ഞാൻ നിന്റെ കൈയിൽ തന്ന ബാഗ്! അതിലുള്ളത് എന്താണെന്ന് നിനക്ക് അറിയില്ല. അത് പുറത്തറിഞ്ഞാൽ നമ്മൾ രണ്ടുപേരും അകത്താകും. || Losing control, furious, shouting.
+I burst|2.5|door|An office door bursting open, a police officer and a blond man with a bruised face entering, morning light behind them.
+leo17: Only you go down. I've already told them everything. || അകത്താകുന്നത് നിങ്ങൾ മാത്രമാണ്. എല്ലാം ഞാൻ പറഞ്ഞു കഴിഞ്ഞു. || Shaky but brave.
+police17: Fifty forged passports. Vale, you're coming with us. || അമ്പത് വ്യാജ പാസ്‌പോർട്ടുകൾ. വെയ്ൽ, ഞങ്ങളുടെ കൂടെ വരണം. || Deep, final, official.
+I papers|3.5||Close-up of a young man's hand placing a house document and a brass key into the wrinkled hands of an older woman.
+
+# ---------- scene 18
+S 18|rain=1|music=hope|ആറ് മാസം കഴിഞ്ഞ്|SIX MONTHS LATER
+I bike|3.5||A happy little girl with two black pigtails riding a shiny red bicycle in circles outside a small lit tailoring shop at dusk.
+I newspaper|3.0|thunder|A newspaper on a wet shop counter with a large photo of an old man with white hair leaving a courthouse.
+I arrive|3.0||A thin nineteen year old girl with wet long black hair standing in the rain outside a warm tailoring shop window, holding a paper with a red wax seal.
+P sam18|sam|shop|gentle welcoming smile
+P girl18|girl|shop|soaked, ashamed frightened face, holding a paper with a red seal
+P sam18b|sam|shop|holding a smartphone to his ear, firm protective face
+G sam18c|sam18b|he places a small brown notebook forward with his free hand
+sam18: Come inside. Have you eaten anything? || അകത്തേക്ക് വാ. നീ വല്ലതും കഴിച്ചോ? || Kind, gentle.
+girl18: No. And I don't have any money. || ഇല്ല. എന്റെ കൈയിൽ പൈസയുമില്ല. || Tiny, ashamed, shaky.
+sam18: I didn't ask. That paper with the red seal, who gave it to you? || ഞാൻ ചോദിച്ചില്ലല്ലോ. കൈയിലെ ആ ചുവന്ന സീലുള്ള കടലാസ് ആരാണ് തന്നത്? || Gentle then serious.
+girl18: An old man with white hair. He already knew my name. || വെളുത്ത മുടിയുള്ള ഒരു അപ്പൂപ്പൻ. എന്റെ പേര് അയാൾക്ക് അറിയാമായിരുന്നു. || Small, uneasy.
+~ sam18b|2.5|ring
+vale2: phone: Forgotten me, Sam? Come and have a cup of tea. || എന്നെ മറന്നോ സാം? ഒരു ചായ കുടിക്കാൻ വരുന്നോ? || Phone call, very soft, smiling menace.
+sam18b>sam18c: This time, she is not alone. || ഇത്തവണ ഈ കുട്ടി ഒറ്റയ്ക്കല്ല. || Slow, strong, protective.
+~ sam18c|3.0|thunder
