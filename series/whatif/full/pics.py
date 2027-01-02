@@ -1,5 +1,6 @@
 # draws everything the given scenes need; skips finished files
 import sys,os,gc,json,time,zlib,torch
+import numpy as np
 from PIL import Image
 from diffusers import Flux2KleinPipeline
 torch.set_num_threads(4); P=json.load(open('plan.json')); want={int(x) for x in sys.argv[1:]}
@@ -26,8 +27,8 @@ for p in poses:
     c,l,e=owner(p)
     if p in P['P']:
         J.append((f'pose/{p}.png',ST+f'Image 1 shows {P["C"][c][1]}; keep exactly the same face, hair and clothes. Image 2 is the location, use it as a softly blurred background. Medium close-up, head and shoulders, facing the viewer, head in the centre of the picture, only this one person, mouth closed. The person is {e}.',[cref(c),f'loc/{l}.png'],(1024,576),None))
-    else:
-        J.append((f'pose/{p}.png',f'Keep this picture exactly the same: same person, same face, same framing, same background. Change only the pose: {e}. Mouth closed.',[f'pose/{P["G"][p][0]}.png'],(1024,576),None))
+    else:   # edits of a pose kept the arms as they were: draw it afresh, same layout and seed as the base pose
+        J.append((f'pose/{p}.png',ST+f'Image 1 shows {P["C"][c][1]}; keep exactly the same face, hair and clothes. Image 2 is the location, use it as a softly blurred background. Medium shot from the waist up, facing the viewer, head in the upper centre of the picture, only this one person, mouth closed. {P["G"][p][1]}. The hands are clearly visible and well drawn with five fingers.',[cref(c),f'loc/{l}.png'],(1024,576),None))
 K='Keep this picture exactly the same, same face, same head position, same framing. Change only '
 talk={i['pose'] for i in items if i['t']=='line'}
 for p in poses:
@@ -40,6 +41,7 @@ for i in items:
     if i['t']=='ins':
         refs=list(dict.fromkeys(cref(c) for k,c in WHO if k in i['prompt'].lower()))[:3]
         J.append((f"ins/{i['name']}.png",ST+('Use the same characters as in the reference images. ' if refs else '')+i['prompt'],refs,(1024,576),None))
+SEED={f'pose/{g}.png':f'pose/{v[0]}.png' for g,v in P['G'].items()}
 J=[j for j in J if not os.path.exists(j[0])]
 print('todo',len(J),flush=True)
 if not J: sys.exit()
@@ -52,7 +54,7 @@ del p; gc.collect(); print('encoded',len(E),flush=True)
 p=Flux2KleinPipeline.from_pretrained(M,text_encoder=None,tokenizer=None,torch_dtype=dt,local_files_only=True)
 for out,text,refs,(w,h),crop in J:
     t=time.time()
-    kw=dict(prompt_embeds=E[text],width=w,height=h,num_inference_steps=4,guidance_scale=1.0,generator=torch.Generator().manual_seed(zlib.crc32(out.encode())%10**6))
+    kw=dict(prompt_embeds=E[text],width=w,height=h,num_inference_steps=4,guidance_scale=1.0,generator=torch.Generator().manual_seed(zlib.crc32(SEED.get(out,out).encode())%10**6))
     if refs:
         ims=[Image.open(r).convert('RGB') for r in refs]
         if crop: full=ims[0]; ims=[full.crop(CROP)]

@@ -43,7 +43,7 @@ P sam2|sam|dinner|sitting at the table holding a smartphone, anxious distracted 
 P amma2|amma|dinner|sitting at the table, stern disapproving face
 P mia2|mia|dinner|sitting at the table, curious innocent face
 P vale2|vale|dinner|sitting back in a wooden chair like he owns the house, calm thin smile
-G vale2b|vale2|he raises a small old brass door key between two fingers beside his face
+G vale2b|vale2|He holds up a small old brass door key in his right hand, raised high beside his face so the key is clearly seen
 nina2: You've been staring at that phone since we sat down. Your food's gone cold. Who are you calling? || ഭക്ഷണം മുന്നിൽ വെച്ച് നിങ്ങൾ എത്ര നേരമായി ഫോണിൽ നോക്കിയിരിക്കുന്നു. ആരെയാ വിളിക്കുന്നത്? || Gently scolding, a little worried.
 sam2: Leo. He hasn't picked up since this morning. || ലിയോയെ. രാവിലെ മുതൽ അവൻ ഫോൺ എടുക്കുന്നില്ല. || Distracted, uneasy, quiet.
 amma2: That friend of yours? You threw away a good job to start a business with him. I didn't like it then, and I don't like it now. || നിന്റെ ആ കൂട്ടുകാരനോ? അവന്റെ കൂടെ ബിസിനസ് തുടങ്ങാൻ നീ നല്ലൊരു ജോലി കളഞ്ഞു. എനിക്ക് അന്നേ ഇഷ്ടപ്പെട്ടില്ല. || Firm, disapproving.
@@ -60,9 +60,9 @@ amma2: Sam. That key. That's the key to our house. || സാം, ആ താക�
 # ---------- scene 3
 S 3|rain=1|music=sad|അതേ രാത്രി  •  അടുക്കള|THAT NIGHT
 P nina3|nina|kitchen|standing with arms folded, hurt and angry face
-G nina3b|nina3|she points one finger toward herself, eyes wet with tears
+G nina3b|nina3|She presses one hand flat on her own chest over her heart, her other arm hanging down, eyes wet with tears
 P sam3|sam|kitchen|standing with shoulders slumped, ashamed face
-G sam3b|sam3|he spreads both open hands at chest height, explaining
+G sam3b|sam3|He holds both open hands in front of his chest, palms up, explaining, ashamed face
 P amma3|amma|kitchen|standing, deeply hurt stern face
 nina3: I want all of it, and I want the truth. What did you do? || എനിക്ക് ഒന്നും ഒളിക്കാതെ പറയണം. എന്താണ് നിങ്ങൾ ചെയ്തത്? || Controlled anger, quiet.
 sam3>sam3b: Leo and I wanted to start a business. Drones that deliver to the stalls at the night market. We needed money for the drones, and the bank said no. Leo was the one who took me to Vale. || ഞാനും ലിയോയും രാത്രി ചന്തയിലെ കടകൾക്ക് ഡ്രോൺ വഴി സാധനം എത്തിക്കുന്ന ഒരു ബിസിനസ് തുടങ്ങാൻ നോക്കി. ഡ്രോൺ വാങ്ങാൻ പണം വേണമായിരുന്നു. ബാങ്ക് തരില്ല. ലിയോ ആണ് വെയ്ലിനെ പരിചയപ്പെടുത്തിയത്. || Explaining slowly, ashamed.
@@ -78,7 +78,7 @@ nina3>nina3b: I can live with losing money, Sam. But you looked me in the face f
 S 4|rain=1|music=tense|ദിവസം 6  •  ബാക്കി 39 ദിവസം  •  വെളുപ്പിന് 2 മണി|DAY 6 • 39 DAYS LEFT • 2 A.M.
 I sacks|3.0||A tired man with dark teal hair and mustard jacket carrying a huge heavy rice sack on his shoulder in a crowded daytime market, sweating.
 P sam4|sam|dark|sitting hunched, staring down at a glowing smartphone held in both hands, blue light on his tired face
-G sam4b|sam4|he leans forward with wide excited eyes and a wild grin
+G sam4b|sam4|He grips a glowing smartphone in one hand and raises the other fist in excitement, wide eyes and a wild grin, dark room, blue light on his face
 sam4: I need six hundred and sixty seven dollars a day. I'm making ninety. At this rate, I'll never get there. || ദിവസം 667 ഡോളർ വേണം. എനിക്ക് കിട്ടുന്നത് 90. ഈ കണക്കിന് ഒരിക്കലും തികയില്ല. || Whispering to himself, exhausted.
 I message|2.5|message|Close-up of a smartphone glowing in a dark kitchen, screen showing bright golden coins and a large glowing button, a man's thumb above it.
 sam4>sam4b: Put in fifty, clear your debt tonight. It's only fifty. If it's gone, it's gone. Two hundred! Oh my God, nine hundred! If I put Mom's tin money in too, it's all finished by morning. I'll put it back the moment I win. || അമ്പത് ഡോളർ ഇടൂ, ഇന്ന് രാത്രി കടം തീർക്കൂ. അമ്പത് അല്ലേ, പോയാൽ പോട്ടെ. ഇരുനൂറ്! ദൈവമേ, തൊള്ളായിരം! അമ്മയുടെ ടിന്നിലെ പണം കൂടി ഇട്ടാൽ രാവിലേക്ക് എല്ലാം തീരും. കിട്ടിയ ഉടനെ തിരിച്ചു വെക്കാം. || Starts doubtful, grows wildly excited, feverish whisper.
@@ -99,7 +99,7 @@ I leaving|2.5|door|A man with dark teal hair and mustard jacket seen from behind
 S 6|rain=1|music=warm|ദിവസം 9  •  ബാക്കി 36 ദിവസം|DAY 9 • 36 DAYS LEFT
 I stallwide|3.0||Wide shot of a tiny noodle stall with a red awning on a rainy night street, a short old woman cooking, a thin tired man sitting slumped on the kerb beside it.
 P rosa6|rosa|stall|holding a steaming bowl of noodles forward, kind gruff face
-G rosa6b|rosa6|she freezes, eyes wide and frightened, mouth closed
+G rosa6b|rosa6|She holds both open hands up beside her shoulders, frozen, eyes wide and frightened
 P sam6|sam|stall|sitting, weak hungry face with dark circles
 P rosa6c|rosa|stall|holding a small worn brown notebook in both hands, serious caring face
 rosa6: Here, son, eat this. One look at your face and I know you haven't had a thing. || മോനേ, ഈ നൂഡിൽസ് കഴിക്ക്. നിന്റെ മുഖം കണ്ടാൽ അറിയാം ഒന്നും കഴിച്ചിട്ടില്ലെന്ന്. || Gruff but very kind.
@@ -120,7 +120,7 @@ S 7|rain=0|music=tense|ദിവസം 18  •  ബാക്കി 27 ദിവ�
 I queue|3.0||A man with dark teal hair sewing a raincoat at a tiny street table while a line of people holding torn raincoats waits, golden evening market.
 P rider7|rider|table|holding a mended raincoat, big friendly grin
 P sam7|sam|table|sitting at a sewing table holding needle and cloth, looking up
-G sam7b|sam7|he jumps up angry and alarmed, clutching a tiny child's pink glove in his fist
+G sam7b|sam7|He stands, angry and alarmed, holding up a tiny child's pink glove in his clenched fist beside his face
 P vale7|vale|table|leaning in, holding up a tiny child's pink glove, polite cold smile
 rider7: Brother, that coat you stitched yesterday didn't let in a single drop. I've sent my friends your way. || ചേട്ടാ, ഇന്നലെ തുന്നിത്തന്ന കോട്ടിലൂടെ ഒരു തുള്ളി വെള്ളം കയറിയില്ല. എന്റെ കൂട്ടുകാരെയും ഇങ്ങോട്ട് പറഞ്ഞുവിട്ടിട്ടുണ്ട്. || Cheerful, loud.
 I glove|2.5||Close-up of a tiny child's pink wool glove dropped on a wooden sewing table next to thread spools, an old man's hand in a black sleeve above it.
@@ -135,7 +135,7 @@ I suitcase|3.0||An open suitcase on a bed with folded clothes, a little girl asl
 P nina8|nina|home|holding folded clothes, tense guarded face
 P sam8|sam|home|breathing hard, wet hair, frightened face
 P nina8b|nina|home|looking directly, softened surprised face with wet eyes
-G nina8c|nina8b|she holds out one open hand, asking for something
+G nina8c|nina8b|She holds out one open hand toward the viewer, palm up, asking for something, softened face with wet eyes
 P nina8d|nina|home|holding a small brown notebook open and reading it, focused frowning face
 sam8: Where is she? Why didn't you pick up when I called? || മോൾ എവിടെ? ഞാൻ വിളിച്ചിട്ട് നീ എന്താ എടുക്കാത്തത്? || Out of breath, panicked.
 nina8: She's asleep. My phone was charging. Why are you panting like that? || അവൾ ഉറങ്ങുകയാണ്. ഫോൺ ചാർജിൽ ആയിരുന്നു. എന്താ നിങ്ങൾ ഇങ്ങനെ കിതയ്ക്കുന്നത്? || Cold, then concerned.
@@ -157,7 +157,7 @@ nina8: My aunt will take her to school tomorrow, and I'll bring her back myself.
 S 9|rain=1|music=hope|അതേ രാത്രി  •  അമ്മയുടെ മുറി|THAT NIGHT
 I phonecall|2.5|beep|An older woman with a grey bun and round glasses putting down a telephone in a small bedroom with a bedside lamp.
 P amma9|amma|home|standing calm and determined, arms at her sides
-G amma9b|amma9|she raises one hand with the index finger up, explaining firmly
+G amma9b|amma9|She raises one hand with the index finger pointing up beside her face, explaining firmly
 P nina9|nina|home|attentive face with raised eyebrows
 P sam9|sam|home|astonished face
 amma9: I heard every word. Needle repairs alone will never make thirty thousand. So I just called Adaeze. || നിങ്ങൾ സംസാരിച്ചതെല്ലാം ഞാൻ കേട്ടു. തുന്നൽ കൊണ്ട് മാത്രം മുപ്പതിനായിരം ഉണ്ടാകില്ല. ഞാൻ ഇപ്പോൾ അഡേസിയെ വിളിച്ചു. || Calm, firm.
@@ -174,7 +174,7 @@ I sewing|3.5|machine|A family living room full of neighbours sewing bright yello
 S 10|rain=1|music=tense|ദിവസം 32  •  ബാക്കി 13 ദിവസം|DAY 32 • 13 DAYS LEFT
 I capes|2.5|ring|Tall neat stacks of folded yellow rain capes in a narrow storeroom at night, a phone glowing and ringing on a shelf.
 P sam10|sam|store|holding a smartphone to his ear, startled face
-G sam10b|sam10|he grips the phone tighter with an angry clenched jaw
+G sam10b|sam10|He holds a smartphone to his ear with one hand and clenches the other fist in front of his chest, angry clenched jaw
 P leo10|leo|leoroom|holding a phone to his ear, terrified sweating face, looking over his shoulder
 leo10: phone: Sam... it's me. Don't hang up. || സാം, ഞാനാണ്. ഫോൺ വെക്കരുത്. || Breathless, whispering, terrified.
 sam10>sam10b: Leo! Where is my money? || ലിയോ! എന്റെ പണം എവിടെ? || Furious.
@@ -218,7 +218,7 @@ S 13|rain=0|music=tense|ദിവസം 44  •  വൈകിട്ട്|DAY 44
 I valeroom|3.0||A dark wood study with a red lamp, an old man in a black suit seated behind a large desk, a man in a mustard jacket standing before him holding an envelope.
 P sam13|sam|study|standing, tired pleading but steady face
 P vale13|vale|study|seated behind a desk, sympathetic false smile
-G vale13b|vale13|he places a black duffel bag on the desk in front of him with both hands
+G vale13b|vale13|He is behind a desk, both hands resting on a black duffel bag that sits on the desk in front of him, sympathetic false smile
 sam13: I've got twenty two thousand. Give me one more month for the other eight. || എന്റെ കൈയിൽ ഇരുപത്തിരണ്ടായിരം ഉണ്ട്. ബാക്കി എട്ടായിരത്തിന് ഒരു മാസം കൂടി തരണം. || Pleading but holding himself together.
 vale13>vale13b: Not one day. But it hurts me to watch you struggle. Take this across the bridge tonight. Forget all thirty thousand. And keep your twenty two. || ഒരു ദിവസം പോലും ഇല്ല. പക്ഷേ നീ കഷ്ടപ്പെടുന്നത് കണ്ടിട്ട് എനിക്ക് വിഷമമുണ്ട്. ഇന്ന് രാത്രി ഇത് പാലത്തിനപ്പുറം എത്തിക്ക്. മുപ്പതിനായിരവും മറന്നേക്കാം. നിന്റെ ഇരുപത്തിരണ്ടായിരവും നിനക്ക് വെക്കാം. || Soft, tempting, slow.
 sam13: What's inside it? || ഇതിനകത്ത് എന്താണ്? || Wary.
@@ -229,7 +229,7 @@ I takebag|3.0|heartbeat|Close-up of a young man's hand slowly closing on the han
 S 14|rain=1|music=tense|ദിവസം 44  •  രാത്രി 12 മണി  •  പാലം|DAY 44 • MIDNIGHT • THE BRIDGE
 I bridgewide|3.0|thunder|A man with a black duffel bag walking on a long city bridge at midnight in heavy rain, a red car with headlights waiting at the far end, a short old woman running behind him.
 P rosa14|rosa|bridge|soaked in rain, out of breath, urgent frightened face
-G rosa14b|rosa14|she reaches one open hand forward to stop him
+G rosa14b|rosa14|Soaked in rain, she reaches one open hand forward toward the viewer to stop him, urgent frightened face
 P sam14|sam|bridge|soaked in rain, holding a black bag strap on his shoulder, shocked face
 P sam14b|sam|bridge|holding a smartphone to his ear, calm resolved face, rain
 rosa14>rosa14b: Sam, stop! I saw you pass my stall with that bag. Five years ago, my son was carrying one just like it. || സാം, നിൽക്ക്! നീ ആ ബാഗുമായി എന്റെ കടയുടെ മുന്നിലൂടെ പോകുന്നത് ഞാൻ കണ്ടു. അഞ്ച് കൊല്ലം മുമ്പ് എന്റെ മകന്റെ കൈയിലും ഇതുപോലൊരു ബാഗ് ഉണ്ടായിരുന്നു. || Shouting over rain, desperate.
@@ -246,7 +246,7 @@ S 15|rain=0|music=tense|അതേ രാത്രി  •  2 മണി  •  പ
 I station|3.0||A police station office at night, a police officer behind a desk with a black duffel bag on it, a man, a woman and an old woman sitting opposite.
 P police15|police|police|seated at a desk, serious tired face, hands folded
 P sam15|sam|police|sitting, determined face
-G sam15b|sam15|he opens one side of his jacket and points to the lining inside
+G sam15b|sam15|He holds one side of his jacket open with one hand and points at the inside lining with the other, determined face
 P nina15|nina|police|worried confused face
 P law15|law|police|composed precise face, holding a folder
 police15: We've suspected Vale for years. But we need to hear it from his own mouth that this bag is his. || വെയ്ലിനെ ഞങ്ങൾക്ക് വർഷങ്ങളായി സംശയമുണ്ട്. പക്ഷേ ഈ ബാഗ് അയാളുടേതാണെന്ന് അയാളുടെ വായിൽ നിന്ന് തന്നെ കേൾക്കണം. || Dry, authoritative.
@@ -276,7 +276,7 @@ P sam17|sam|study|standing straight, calm confident face
 P vale17|vale|study|seated behind a desk, smug smile
 P law17|law|study|calm sharp face holding up a small brown notebook
 P vale17b|vale|study|smile gone, angry narrowed eyes
-G vale17c|vale17b|he slams one palm down on the desk, furious
+G vale17c|vale17b|He is behind a desk, slamming one palm down flat on the desk, furious angry face
 P leo17|leo|study|bruised cheek and cut lip, brave steady face
 P police17|police|study|stern face, holding an open black bag
 sam17: Here's thirty thousand. You can count it. || ഇതാ മുപ്പതിനായിരം. എണ്ണി നോക്കാം. || Calm, steady.
@@ -298,7 +298,7 @@ I arrive|3.0||A thin nineteen year old girl with wet long black hair standing in
 P sam18|sam|shop|gentle welcoming smile
 P girl18|girl|shop|soaked, ashamed frightened face, holding a paper with a red seal
 P sam18b|sam|shop|holding a smartphone to his ear, firm protective face
-G sam18c|sam18b|he places a small brown notebook forward with his free hand
+G sam18c|sam18b|He holds a smartphone to his ear with one hand and with the other hand holds out a small brown notebook, firm protective face
 sam18: Come inside. Have you eaten anything? || അകത്തേക്ക് വാ. നീ വല്ലതും കഴിച്ചോ? || Kind, gentle.
 girl18: No. And I don't have any money. || ഇല്ല. എന്റെ കൈയിൽ പൈസയുമില്ല. || Tiny, ashamed, shaky.
 sam18: I didn't ask. That paper with the red seal, who gave it to you? || ഞാൻ ചോദിച്ചില്ലല്ലോ. കൈയിലെ ആ ചുവന്ന സീലുള്ള കടലാസ് ആരാണ് തന്നത്? || Gentle then serious.
